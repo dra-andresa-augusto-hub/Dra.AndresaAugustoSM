@@ -157,6 +157,8 @@ h2{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;color:v
 .s-body li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
 .home{margin-top:12px;background:#f7f8fb;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;color:#33415c}
 .home b{color:var(--navy)}
+.estimate-note{margin-top:12px;background:#fbf7ec;border:1px solid #ecdfc0;border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.55;color:#6b5a33}
+.next .estimate-note{background:rgba(255,255,255,.08);border-color:rgba(230,200,122,.45);color:#f3e9cf;position:relative;z-index:1}
 .goals{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .goal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
 .ic{width:42px;height:42px;border-radius:12px;background:#f3ead3;display:flex;align-items:center;justify-content:center}
@@ -284,6 +286,7 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
       <h3 id="nextTitle">—</h3>
       <p class="when" id="nextWhen">—</p>
       <ul id="nextItems"></ul>
+      <p class="estimate-note">Plano estimado — esta conduta pode ser ajustada no momento, conforme a avaliação da fisioterapeuta e a sua necessidade naquele dia.</p>
       <div class="actions">
         <button class="btn btn-gold" id="btnFui" type="button">Sim, fui ✓</button>
         <button class="btn btn-no" id="btnNao" type="button">Não fui</button>
@@ -324,7 +327,7 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
 
   <section>
     <div class="sec-head"><span class="n">02</span><h2>Plano de 24 semanas</h2></div>
-    <p class="sec-sub">Seis blocos de 4 semanas, com reavaliação ao fim de cada bloco. Toque em um bloco e em cada sessão para ver o que será trabalhado e a orientação para casa. A carga e os desafios sobem de forma gradual, sempre conforme a sua resposta — a dra. ajusta o plano a cada encontro. Sessões em feriado são remarcadas em comum acordo, sem perder a semana.</p>
+    <p class="sec-sub">Seis blocos de 4 semanas, com reavaliação ao fim de cada bloco. Toque em um bloco e em cada sessão para ver o que será trabalhado e a orientação para casa. O que está escrito em cada dia é uma <b>estimativa</b>: se, ao te avaliar naquele momento, a dra. perceber que você precisa de outra coisa, é essa outra coisa que será trabalhada — com carinho e pensando no que o seu corpo pede naquele dia. A carga e os desafios sobem de forma gradual, sempre conforme a sua resposta. Sessões em feriado são remarcadas em comum acordo, sem perder a semana.</p>
     <div id="timeline"></div>
   </section>
 
@@ -639,7 +642,8 @@ PHASES.forEach(function(ph,phi){
       "<span class='s-date'><span class='d'>"+d.getDate()+"</span><span class='m'>"+MESES[d.getMonth()]+"</span></span>"+
       "<span class='s-main'><span class='t'>"+s.title+"</span><span class='s'>"+fmt(s.date)+"</span></span>"+badge+"</button>"+
       "<div class='s-body'><ul>"+items.map(function(it){return "<li>"+it+"</li>";}).join("")+"</ul>"+
-      "<div class='home'><b>Para casa:</b> "+s.home+"</div></div>";
+      "<div class='home'><b>Para casa:</b> "+s.home+"</div>"+
+      "<p class='estimate-note'>Plano estimado — esta conduta pode ser ajustada no momento, conforme a avaliação da fisioterapeuta e a sua necessidade naquele dia.</p></div>";
     el.querySelector(".s-head").addEventListener("click",function(){
       var open=el.classList.toggle("open");this.setAttribute("aria-expanded",open?"true":"false");
     });
