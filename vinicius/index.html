@@ -357,6 +357,7 @@ body.locked{overflow:hidden}
 .gate-form input{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;font-family:inherit;font-size:17px;color:var(--ink);background:#fff;min-height:54px}
 .gate-form input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
 #accessCode{text-transform:uppercase;letter-spacing:.08em}
+#accessCode.masked{-webkit-text-security:disc}
 .gate-hint{display:block;font-size:13px;font-weight:400;color:var(--muted);line-height:1.45;margin-top:5px}
 .pw-wrap{position:relative}
 .pw-wrap input{padding-right:96px}
@@ -390,14 +391,14 @@ body.locked{overflow:hidden}
         <label for="accessLogin">Login
           <span class="gate-hint">Seu nome + sua data de nascimento, tudo junto e sem espaços. Ex.: Maria150390</span>
         </label>
-        <input id="accessLogin" name="login" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="30" placeholder="Nome + nascimento">
+        <input id="accessLogin" name="login" type="text" inputmode="text" enterkeyhint="next" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="30" placeholder="Nome + nascimento">
       </div>
       <div>
         <label for="accessCode">Código de acesso
-          <span class="gate-hint">Começa com ASM, seguido de números. Ex.: ASM0000</span>
+          <span class="gate-hint" id="accessCodeHint">Começa com ASM, seguido de números. Ex.: ASM0000</span>
         </label>
         <div class="pw-wrap">
-          <input id="accessCode" name="codigo" type="password" autocomplete="current-password" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" placeholder="ASM + números">
+          <input id="accessCode" class="masked" name="codigo-acesso" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" placeholder="ASM + números" aria-describedby="accessCodeHint">
           <button class="pw-toggle" id="btnShowCode" type="button" aria-pressed="false">Mostrar</button>
         </div>
       </div>
@@ -2351,7 +2352,7 @@ if(ni0>=0)document.getElementById("session-"+ni0).classList.add("open");
     gate.hidden=false;
     document.body.classList.add("locked");
     document.body.style.overflow="";
-    login.value="";code.value="";code.type="password";
+    login.value="";code.value="";code.classList.add("masked");
     toggle.textContent="Mostrar";toggle.setAttribute("aria-pressed","false");
     error.classList.remove("show");
     window.scrollTo(0,0);
@@ -2379,8 +2380,8 @@ if(ni0>=0)document.getElementById("session-"+ni0).classList.add("open");
     }
   });
   toggle.addEventListener("click",function(){
-    var show=code.type==="password";
-    code.type=show?"text":"password";
+    var show=code.classList.contains("masked");
+    code.classList.toggle("masked",!show);
     toggle.textContent=show?"Ocultar":"Mostrar";
     toggle.setAttribute("aria-pressed",show?"true":"false");
     code.focus();
