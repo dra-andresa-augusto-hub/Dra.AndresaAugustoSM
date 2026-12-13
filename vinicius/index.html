@@ -432,17 +432,18 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
     <div class="card pdf-card">
       <div class="sun" aria-hidden="true">🌻</div>
       <h3>Leve seu plano com você</h3>
-      <p>Um relatório visual, com pouco texto e muitos gráficos: seu girassol nascendo parte a parte, o equilíbrio dos pilares, quanto da 1ª fase já foi feito e quanto ainda falta. Toque para abrir aqui mesmo — e, se quiser guardar, baixe em PDF.</p>
+      <p>Um relatório visual, com pouco texto e muitos gráficos: seu girassol nascendo parte a parte, o equilíbrio dos pilares, quanto da 1ª fase já foi feito e quanto ainda falta. Toque para abrir aqui mesmo — e, se quiser guardar, abra em PDF e salve pelo botão de compartilhar do seu celular.</p>
       <div class="actions">
         <button class="btn btn-gold" id="btnPdf" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
           Abrir meu relatório</button>
         <button class="btn btn-pdf" id="btnPdfDownload" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>
-          Baixar em PDF</button>
+          Abrir em PDF</button>
         <a class="btn btn-wa" href="https://wa.me/5531997867911?text=Ol%C3%A1%2C%20dra.%20Andresa!%20Sou%20o%20Vin%C3%ADcius%20e%20quero%20falar%20sobre%20meu%20plano%20de%20tratamento." target="_blank" rel="noopener">Falar com a dra.</a>
       </div>
       <p id="pdfMsg" role="status" style="min-height:22px;font-size:14px;color:var(--gold2)"></p>
+      <p id="pdfLinkWrap" style="display:none;margin-top:6px"><a id="pdfLink" class="btn btn-gold" href="#" target="_blank" rel="noopener">📄 Toque aqui para abrir o PDF</a></p>
     </div>
   </section>
 
@@ -502,10 +503,11 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
     <div class="report-actions">
       <button class="btn btn-gold" id="btnRptDownload" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>
-        Baixar este relatório em PDF</button>
+        Abrir este relatório em PDF</button>
       <a class="btn btn-wa" href="https://wa.me/5531997867911?text=Ol%C3%A1%2C%20dra.%20Andresa!%20Sou%20o%20Vin%C3%ADcius%20e%20estou%20vendo%20meu%20relat%C3%B3rio%20de%20evolu%C3%A7%C3%A3o." target="_blank" rel="noopener">Falar com a dra.</a>
     </div>
     <p id="rptMsg" role="status" style="min-height:22px;font-size:14px;color:#6b5a33;text-align:center;margin-top:10px"></p>
+    <p id="rptLinkWrap" style="display:none;text-align:center;margin-top:6px"><a id="rptLink" class="btn btn-gold" href="#" target="_blank" rel="noopener">📄 Toque aqui para abrir o PDF</a></p>
     <div class="report-foot">
       <a href="https://wa.me/5531997867911" target="_blank" rel="noopener" aria-label="WhatsApp da dra. Andresa">
         <svg viewBox="0 0 24 24" fill="#1faa59" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2zm4.52 14.37c-.16.44-.91.84-1.27.89-.32.05-.73.07-1.18-.07-.27-.09-.62-.2-1.07-.4-1.88-.81-3.11-2.68-3.2-2.83-.09-.15-.76-1.01-.76-2.35s.38-1.59.64-1.9c.26-.31.56-.47.98-.3.42.18.91.99 1.65 1.65.95.84 1.75 1.1 2 1.23.25.12.4.1.54-.06.14-.17.62-.73.78-.97.17-.25.33-.21.56-.13.22.09 1.44.68 1.69.81.25.12.38.17.43.25.05.08.05.46-.11.9z"/></svg>
@@ -1341,22 +1343,40 @@ function setPdfMsg(t){
     var el=document.getElementById(id);if(el)el.textContent=t;
   });
 }
+/* Abre o PDF na tela (não baixa em silêncio): no celular, download via
+   blob muitas vezes não mostra nada. Gera o arquivo, deixa um link real
+   e tocável como reserva e tenta abrir numa nova aba na hora do toque. */
+var lastPdfUrl=null;
 function downloadPDF(){
   try{
     var blob=buildReportPDF();
-    var url=URL.createObjectURL(blob);
-    var a=document.createElement("a");
-    a.href=url;a.download="relatorio-evolucao-vinicius.pdf";
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(function(){URL.revokeObjectURL(url);},60000);
-    setPdfMsg("PDF gerado! Se ele não abrir sozinho, toque no arquivo baixado (relatorio-evolucao-vinicius.pdf) nos downloads do seu celular.");
+    if(lastPdfUrl)URL.revokeObjectURL(lastPdfUrl);
+    lastPdfUrl=URL.createObjectURL(blob);
+    [["pdfLink","pdfLinkWrap"],["rptLink","rptLinkWrap"]].forEach(function(pair){
+      var a=document.getElementById(pair[0]),w=document.getElementById(pair[1]);
+      if(a&&w){a.href=lastPdfUrl;w.style.display="block";}
+    });
+    /* Sem abertura automática: ela pode ser bloqueada ou travar em
+       navegadores internos de aplicativo. O toque direto no link é o
+       caminho que sempre abre. */
+    setPdfMsg("Seu PDF está pronto 🌻 Toque no botão dourado abaixo para abrir. Para guardar, use o botão de compartilhar/salvar do seu celular.");
   }catch(e){
-    setPdfMsg("Não foi possível gerar o PDF agora. O relatório continua aberto aqui na tela — você pode tirar um print ou falar com a dra. pelo WhatsApp.");
+    setPdfMsg("Não foi possível gerar o PDF agora. Toque em “Abrir meu relatório” para ver aqui na tela, ou fale com a dra. pelo WhatsApp.");
   }
 }
 /* Relatório abre aqui mesmo, na tela: clicar sempre mostra o relatório,
    sem depender de download nem de internet. */
 function openReport(){
+  /* Mostra a folha primeiro: o toque sempre abre algo visível, mesmo se
+     algum preenchimento falhar depois. */
+  var overlay=document.getElementById("reportOverlay");
+  overlay.classList.add("show");
+  overlay.style.display="block";
+  document.body.style.overflow="hidden";
+  document.querySelector(".report-sheet").scrollTop=0;
+  try{fillReport();}catch(e){/* folha já aberta com o conteúdo anterior */}
+}
+function fillReport(){
   var doneList=sessions.filter(function(s){return s.done;});
   var done=doneList.length,pct=Math.round(done/TOTAL*100),left=100-pct;
   var ni=nextIndex(),hoje=new Date();
@@ -1431,7 +1451,9 @@ function openReport(){
   document.querySelector(".report-sheet").scrollTop=0;
 }
 function closeReport(){
-  document.getElementById("reportOverlay").classList.remove("show");
+  var overlay=document.getElementById("reportOverlay");
+  overlay.classList.remove("show");
+  overlay.style.display="none";
   document.body.style.overflow="";
 }
 document.getElementById("btnPdf").addEventListener("click",openReport);
