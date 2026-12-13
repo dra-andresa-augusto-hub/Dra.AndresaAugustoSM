@@ -264,8 +264,6 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
 .report-foot{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:10px 26px;font-size:14.5px}
 .report-foot a{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--navy);padding:6px 0}
 .report-foot svg{width:20px;height:20px;flex:0 0 20px}
-.btn-test{background:none;border:1px dashed #cbbd93;color:#8a7434;font-family:inherit;font-size:13px;font-weight:600;border-radius:999px;padding:8px 16px;margin:0 0 12px;cursor:pointer;min-height:40px}
-.btn-test:active{transform:scale(.98)}
 .demo-overlay{position:fixed;inset:0;z-index:210;background:rgba(10,31,68,.65);display:none}
 .demo-overlay.show{display:block}
 .demo-sheet{background:var(--bg);height:100%;max-width:680px;margin:0 auto;display:flex;flex-direction:column}
@@ -275,7 +273,6 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
 .demo-explain{background:#fffaf0;border:1.5px solid #f0d9ae;border-radius:16px;padding:13px 16px;font-size:14px;line-height:1.55;color:#5c4d22;margin-bottom:12px}
 .demo-explain b{color:var(--navy)}
 .demo-overlay .sunflower-box{max-width:212px;margin:0 auto}
-.demo-overlay .btn-test{display:none}
 .demo-counter{text-align:center;font-weight:700;color:var(--navy);font-size:16px;margin:14px 0 4px;line-height:1.5}
 .demo-counter small{display:block;font-weight:500;color:var(--muted);font-size:13.5px}
 .demo-log-wrap{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:12px}
@@ -298,6 +295,8 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
 .water-ic svg{width:30px;height:30px;fill:#fff}
 .water-head h2{line-height:1.05}
 .water-head p{color:var(--muted);font-size:15px;line-height:1.55;margin-top:5px;max-width:640px}
+.water-form-title{font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:700;color:var(--navy);line-height:1.1;margin-top:26px}
+.water-form-sub{color:var(--muted);font-size:14.5px;line-height:1.55;margin-top:4px}
 .water-form{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;margin-top:20px}
 .water-form label{display:block;font-weight:600;color:var(--navy);font-size:14.5px;margin-bottom:7px}
 .water-form input,.water-remind select{width:100%;border:1.5px solid #c8dcee;border-radius:14px;padding:13px 14px;font-family:inherit;font-size:17px;color:var(--ink);background:#fff;min-height:52px}
@@ -320,14 +319,14 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
 .wt-today small{display:block;font-family:'Outfit',sans-serif;font-size:14.5px;font-weight:500;color:var(--muted);margin-top:4px}
 .wt-streak{display:none;margin:10px auto 0;background:#fdf3d7;border:1px solid #ecdfc0;color:#7a5c14;font-weight:600;font-size:14px;border-radius:999px;padding:8px 16px;width:fit-content;max-width:100%}
 .wt-streak.show{display:block}
-.glasses{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:16px auto 4px;max-width:560px}
+.glasses{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px auto 6px;max-width:640px}
 .glass-btn{background:none;border:none;cursor:pointer;padding:5px 3px 2px;border-radius:12px;font-family:inherit}
 .glass-btn:active{transform:scale(.94)}
-.glass{display:block;position:relative;width:36px;height:46px;border:2.5px solid #7fb3d5;border-radius:4px 4px 13px 13px;overflow:hidden;background:#fff;margin:0 auto}
+.glass{display:block;position:relative;width:54px;height:70px;border:3px solid #7fb3d5;border-radius:5px 5px 17px 17px;overflow:hidden;background:#fff;margin:0 auto}
 .glass::before{content:"";position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#7dd3fc,#0284c7);transition:height .45s cubic-bezier(.22,1,.36,1)}
 .glass-btn.full .glass{border-color:#0369a1}
 .glass-btn.full .glass::before{height:84%}
-.glass-n{display:block;font-size:11px;color:var(--muted);margin-top:3px;font-weight:600}
+.glass-n{display:block;font-size:13px;color:var(--muted);margin-top:3px;font-weight:600}
 .glass-btn.full .glass-n{color:#0369a1}
 .water-bar{height:16px;background:#e2eef7;border-radius:999px;overflow:hidden;margin-top:14px}
 .water-bar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#0369a1);transition:width .7s cubic-bezier(.22,1,.36,1)}
@@ -501,7 +500,6 @@ body.locked{overflow:hidden}
         </svg>
         <div class="sf-stage" id="sfStage">O esboço do seu girassol</div>
         <div class="sf-next" id="sfNext">Ele ainda é só um desenho apagado, do tamanho que vai ficar. A cada sessão que você for, uma parte dele nasce. 0 de 48 partes.</div>
-        <button class="btn-test" id="btnTestFlower" type="button">Testar girassol</button>
       </div>
       <div>
         <div class="pc-label">Seu progresso no plano de 24 semanas</div>
@@ -524,21 +522,9 @@ body.locked{overflow:hidden}
         <div class="water-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.7c3.2 3.9 6.5 8.1 6.5 11.6a6.5 6.5 0 1 1-13 0C5.5 10.8 8.8 6.6 12 2.7Z"/></svg></div>
         <div>
           <h2>Sua meta de água</h2>
-          <p>Vinícius, beber água ao longo do dia também faz parte do seu cuidado. Coloque sua idade, seu peso e sua altura: eu calculo sua meta do dia e você vai marcando cada copo aqui. Um copo de cada vez, sem pressa. 🌻</p>
+          <p>Vinícius, beber água ao longo do dia também faz parte do seu cuidado. <b>Marque aqui cada copo que você beber hoje</b> — toque no copinho ou no botão azul. Logo abaixo dos copos, coloque sua idade, seu peso e sua altura para descobrir <b>quantos copos são a sua meta do dia</b>. Um copo de cada vez, sem pressa. 🌻</p>
         </div>
       </div>
-
-      <form class="water-form" id="aguaForm" novalidate>
-        <div><label for="aguaIdade">Idade (anos)</label>
-          <input id="aguaIdade" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="Ex.: 34"></div>
-        <div><label for="aguaPeso">Peso (kg)</label>
-          <input id="aguaPeso" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Ex.: 70"></div>
-        <div><label for="aguaAltura">Altura (cm)</label>
-          <input id="aguaAltura" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Ex.: 175"></div>
-        <button class="btn btn-water" id="btnAguaCalc" type="submit">Calcular minha meta</button>
-      </form>
-      <p class="water-error" id="aguaErro" role="alert" aria-live="polite"></p>
-      <p class="water-note">A conta é uma estimativa geral: <b>35 ml de água por kg de peso, por dia</b>. Se a dra. Andresa ou sua equipe médica te passou outra quantidade, vale a deles — fale com a dra. antes de mudar. Seus dados e seus copos ficam salvos <b>neste aparelho, neste navegador</b>, para você continuar de onde parou ao abrir o plano de novo.</p>
 
       <div class="water-result" id="aguaResultado" aria-live="polite">
         <div class="wr-label">Sua meta de água do dia</div>
@@ -565,6 +551,20 @@ body.locked{overflow:hidden}
           </div>
         </div>
       </div>
+
+      <h3 class="water-form-title" id="aguaFormTitulo">Quantos copos são os seus?</h3>
+      <p class="water-form-sub">Preencha uma vez e a página guarda neste aparelho: sua meta é calculada pelo seu peso (35 ml por kg, por dia) e os copinhos acima passam a ser exatamente a sua meta.</p>
+      <form class="water-form" id="aguaForm" novalidate>
+        <div><label for="aguaIdade">Idade (anos)</label>
+          <input id="aguaIdade" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="Ex.: 34"></div>
+        <div><label for="aguaPeso">Peso (kg)</label>
+          <input id="aguaPeso" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Ex.: 70"></div>
+        <div><label for="aguaAltura">Altura (cm)</label>
+          <input id="aguaAltura" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Ex.: 175"></div>
+        <button class="btn btn-water" id="btnAguaCalc" type="submit">Calcular minha meta</button>
+      </form>
+      <p class="water-error" id="aguaErro" role="alert" aria-live="polite"></p>
+      <p class="water-note">A conta é uma estimativa geral: <b>35 ml de água por kg de peso, por dia</b>. Se a dra. Andresa ou sua equipe médica te passou outra quantidade, vale a deles — fale com a dra. antes de mudar. Seus dados e seus copos ficam salvos <b>neste aparelho, neste navegador</b>, para você continuar de onde parou ao abrir o plano de novo.</p>
 
       <div class="water-grid" id="aguaGrid">
         <div class="water-box">
@@ -2003,7 +2003,7 @@ document.getElementById("btnReportClose").addEventListener("click",closeReport);
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape")closeReport();
 });
-/* Modo demonstração (botão discreto "Testar girassol" ou ?teste=1):
+/* Modo demonstração escondido (só abrindo o link com ?teste=1, sem botão na página do paciente):
    simula Sim/Não só na tela, com variáveis próprias — não altera as
    sessões reais, não envia WhatsApp e some ao fechar. */
 var demoOpen=false,demoLevel=0,demoPending=0,demoYes=0,demoNo=0,demoResched=0;
@@ -2073,7 +2073,6 @@ function demoSimNo(){
   }
   demoUpdate();
 }
-document.getElementById("btnTestFlower").addEventListener("click",openDemo);
 document.getElementById("btnDemoClose").addEventListener("click",closeDemo);
 document.getElementById("btnDemoYes").addEventListener("click",demoSimYes);
 document.getElementById("btnDemoNo").addEventListener("click",demoSimNo);
@@ -2195,10 +2194,44 @@ function renderAgua(comemorar){
   aguaDiaRenderizado=aguaHojeIso();
   var temMeta=agua.coposMeta>0;
   document.getElementById("btnAguaCalc").textContent=temMeta?"Atualizar minha meta":"Calcular minha meta";
-  document.getElementById("aguaResultado").classList.toggle("show",temMeta);
-  document.getElementById("aguaTracker").classList.toggle("show",temMeta);
+  document.getElementById("aguaResultado").classList.add("show");
+  document.getElementById("aguaTracker").classList.add("show");
   document.getElementById("aguaGrid").classList.toggle("show",temMeta);
-  if(!temMeta)return;
+  document.getElementById("aguaFormTitulo").textContent=temMeta?"Sua meta, calculada pelo seu peso":"Quantos copos são os seus?";
+  if(!temMeta){
+    var hoje0=aguaCoposHoje();
+    document.getElementById("aguaMetaLitros").textContent="?";
+    document.getElementById("aguaMetaDetalhe").innerHTML=
+      "Sua meta ainda não foi calculada. Preencha <b>idade, peso e altura</b> logo abaixo dos copinhos: a conta é <b>35 ml de água por kg de peso, por dia</b> — aí os copinhos viram exatamente a sua meta. Enquanto isso, <b>já pode marcar os copos que beber hoje</b> aqui embaixo. 💧";
+    document.getElementById("aguaHojeTexto").textContent=
+      "Hoje: "+hoje0+(hoje0===1?" copo":" copos");
+    document.getElementById("aguaHojeDetalhe").textContent=
+      aguaLitros(hoje0*250)+" L até agora · toque em um copinho a cada copo de 250 ml que beber";
+    document.getElementById("aguaStreak").classList.remove("show");
+    var copos0=document.getElementById("aguaCopos");copos0.innerHTML="";
+    var total0=Math.max(10,hoje0);
+    for(var i0=0;i0<total0;i0++){
+      (function(idx){
+        var b=document.createElement("button");
+        b.type="button";b.className="glass-btn"+(idx<hoje0?" full":"");
+        b.setAttribute("aria-label","Marcar "+(idx+1)+" copos de água hoje");
+        b.setAttribute("aria-pressed",idx<hoje0?"true":"false");
+        b.innerHTML="<span class='glass'></span><span class='glass-n'>"+(idx+1)+"</span>";
+        b.addEventListener("click",function(){aguaSetCopos(hoje0===idx+1?idx:idx+1);});
+        copos0.appendChild(b);
+      })(i0);
+    }
+    document.getElementById("aguaBarraWrap").style.display="none";
+    document.getElementById("aguaNudge").textContent=hoje0===0?
+      "Comece com o primeiro copo agora e toque no copinho 1. Depois preencha idade, peso e altura para ver sua meta. 🌻":
+      "Boa, Vinícius! Já foram "+hoje0+(hoje0===1?" copo":" copos")+" hoje. Preencha idade, peso e altura logo abaixo para descobrir sua meta do dia.";
+    document.getElementById("btnAguaMenos").disabled=hoje0===0;
+    document.getElementById("btnAguaMeta").style.display="none";
+    document.getElementById("aguaParabens").classList.remove("show");
+    return;
+  }
+  document.getElementById("aguaBarraWrap").style.display="";
+  document.getElementById("btnAguaMeta").style.display="";
   document.getElementById("aguaMetaLitros").textContent=aguaLitros(agua.metaMl);
   document.getElementById("aguaMetaDetalhe").innerHTML=
     "Conta: 35 ml × "+aguaFmt(aguaNum(agua.peso))+" kg = "+agua.metaMl.toLocaleString("pt-BR")+" ml. "+
@@ -2285,17 +2318,16 @@ function renderAgua(comemorar){
     " de "+metaSemana+" copos.");
 }
 function aguaSetCopos(n){
-  if(!agua.coposMeta)return;
   var antes=aguaCoposHoje();
-  n=clamp(Math.round(n),0,agua.coposMeta+10);
+  n=clamp(Math.round(n),0,agua.coposMeta?agua.coposMeta+10:20);
   agua.dias[aguaHojeIso()]=n;
   aguaSave();
-  renderAgua(antes<agua.coposMeta&&n>=agua.coposMeta);
+  renderAgua(!!agua.coposMeta&&antes<agua.coposMeta&&n>=agua.coposMeta);
   if(n>antes&&agua.lembreteAtivo)aguaAgendar(agua.lembreteMin);
 }
 document.getElementById("btnAguaMais").addEventListener("click",function(){aguaSetCopos(aguaCoposHoje()+1);});
 document.getElementById("btnAguaMenos").addEventListener("click",function(){aguaSetCopos(aguaCoposHoje()-1);});
-document.getElementById("btnAguaMeta").addEventListener("click",function(){aguaSetCopos(agua.coposMeta);});
+document.getElementById("btnAguaMeta").addEventListener("click",function(){if(agua.coposMeta)aguaSetCopos(agua.coposMeta);});
 document.getElementById("aguaForm").addEventListener("submit",function(e){
   e.preventDefault();
   var erro=document.getElementById("aguaErro");
@@ -2449,7 +2481,7 @@ render();
 var ni0=nextIndex();
 if(ni0>=0)document.getElementById("session-"+ni0).classList.add("open");
 try{
-  if(window.__planUnlocked&&(new URLSearchParams(location.search).get("teste")==="1"||location.hash==="#teste"))openDemo();
+  if(window.__planUnlocked&&(new URLSearchParams(location.search).get("teste")==="1"))openDemo();
 }catch(e){}
 </script>
 <script>
@@ -2487,7 +2519,7 @@ try{
     var h=document.querySelector(".hero h1");
     if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}
     try{
-      if(new URLSearchParams(location.search).get("teste")==="1"||location.hash==="#teste")openDemo();
+      if(new URLSearchParams(location.search).get("teste")==="1")openDemo();
     }catch(e){}
   }
   function lock(){
