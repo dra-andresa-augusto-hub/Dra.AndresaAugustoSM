@@ -264,29 +264,6 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
 .report-foot{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:10px 26px;font-size:14.5px}
 .report-foot a{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--navy);padding:6px 0}
 .report-foot svg{width:20px;height:20px;flex:0 0 20px}
-.demo-overlay{position:fixed;inset:0;z-index:210;background:rgba(10,31,68,.65);display:none}
-.demo-overlay.show{display:block}
-.demo-sheet{background:var(--bg);height:100%;max-width:680px;margin:0 auto;display:flex;flex-direction:column}
-.demo-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 10px}
-.demo-top b{font-family:'Cormorant Garamond',serif;font-size:27px;color:var(--navy)}
-.demo-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 18px 20px}
-.demo-explain{background:#fffaf0;border:1.5px solid #f0d9ae;border-radius:16px;padding:13px 16px;font-size:14px;line-height:1.55;color:#5c4d22;margin-bottom:12px}
-.demo-explain b{color:var(--navy)}
-.demo-overlay .sunflower-box{max-width:212px;margin:0 auto}
-.demo-counter{text-align:center;font-weight:700;color:var(--navy);font-size:16px;margin:14px 0 4px;line-height:1.5}
-.demo-counter small{display:block;font-weight:500;color:var(--muted);font-size:13.5px}
-.demo-log-wrap{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:12px}
-.demo-log-wrap>b{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#9a7a2e}
-.demo-log-wrap ul{list-style:none;margin-top:8px;display:grid;gap:6px}
-.demo-log-wrap li{font-size:14.5px;line-height:1.5;color:#33415c;padding-left:20px;position:relative}
-.demo-log-wrap li::before{content:"🌻";position:absolute;left:0;font-size:11px;top:3px}
-.demo-log-wrap li:first-child{font-weight:600;color:var(--navy)}
-.demo-slider-label{display:block;font-weight:600;color:var(--navy);font-size:15px;margin:20px 0 2px}
-.demo-scroll input[type=range]{width:100%;height:44px;accent-color:var(--gold);cursor:pointer}
-.demo-extra{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
-.demo-extra .btn{flex:1 1 150px;font-size:14.5px;padding:12px 10px}
-.demo-actions{display:flex;gap:10px;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.demo-actions .btn{flex:1;padding:12px 6px;font-size:15px;line-height:1.25;text-align:center}
 /* Meta de água */
 .water-sec{scroll-margin-top:18px}
 .water-card{background:linear-gradient(180deg,#eef6fd 0%,#fff 46%);border:1px solid #cfe3f2;border-radius:var(--radius);padding:24px;box-shadow:0 10px 30px rgba(10,31,68,.06);position:relative;overflow:hidden}
@@ -833,31 +810,6 @@ body.locked{overflow:hidden}
       <a href="https://dra-andresa-augusto-hub.github.io/Site/" target="_blank" rel="noopener">Site da dra. Andresa</a>
     </div>
   </div></div>
-</div>
-
-<div class="demo-overlay" id="demoOverlay" role="dialog" aria-modal="true" aria-label="Demonstração: testar como o girassol cresce">
-  <div class="demo-sheet">
-    <div class="demo-top"><b>Testar o girassol 🌻</b>
-      <button class="btn-close" id="btnDemoClose" type="button">Fechar ✕</button></div>
-    <div class="demo-scroll">
-      <p class="demo-explain"><b>Modo demonstração — só para a dra. testar.</b> <b>“Sim, fui”</b> faz nascer uma parte por sessão simulada (caule, folha, centro, folhinhas e pétalas); <b>“Não fui”</b> sem reagendar apaga a última; <b>reagendada</b> não perde nada. <b>Nada aqui altera o plano real do Vinícius nem é enviado</b> — ao fechar, o girassol volta ao estado real. Quando ele responder de verdade, a mensagem no seu WhatsApp diz quantas partes já nasceram.</p>
-      <div id="demoFlowerSlot"></div>
-      <div class="demo-counter" id="demoCounter"></div>
-      <div class="demo-log-wrap"><b>O que aconteceu no teste</b><ul id="demoLog"></ul></div>
-      <label class="demo-slider-label" for="demoSlider">Ou arraste para ver cada etapa, de 0 a 48 partes</label>
-      <input type="range" id="demoSlider" min="0" max="48" step="1" value="0">
-      <div class="demo-extra">
-        <button class="btn btn-ghost" id="btnDemoResched" type="button">Não fui, mas reagendou</button>
-        <button class="btn btn-ghost" id="btnDemo10" type="button">Simular +10 sessões</button>
-        <button class="btn btn-ghost" id="btnDemoFull" type="button">Ver flor completa (48)</button>
-        <button class="btn btn-ghost" id="btnDemoReset" type="button">Recomeçar o teste</button>
-      </div>
-    </div>
-    <div class="demo-actions">
-      <button class="btn btn-gold" id="btnDemoYes" type="button">Sim, fui ✓ (simular)</button>
-      <button class="btn btn-no-sticky" id="btnDemoNo" type="button">Não fui (simular)</button>
-    </div>
-  </div>
 </div>
 
 <div class="water-toast" id="aguaToast" role="alertdialog" aria-labelledby="aguaToastTitulo" aria-describedby="aguaToastTexto">
@@ -2003,108 +1955,6 @@ document.getElementById("btnReportClose").addEventListener("click",closeReport);
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape")closeReport();
 });
-/* Modo demonstração escondido (só abrindo o link com ?teste=1, sem botão na página do paciente):
-   simula Sim/Não só na tela, com variáveis próprias — não altera as
-   sessões reais, não envia WhatsApp e some ao fechar. */
-var demoOpen=false,demoLevel=0,demoPending=0,demoYes=0,demoNo=0,demoResched=0;
-var demoBox=document.querySelector(".sunflower-box");
-var demoBoxHome=demoBox.parentNode,demoBoxNext=demoBox.nextSibling;
-function demoLog(msg){
-  var ul=document.getElementById("demoLog");
-  var li=document.createElement("li");li.textContent=msg;
-  ul.insertBefore(li,ul.firstChild);
-  while(ul.children.length>6)ul.removeChild(ul.lastChild);
-}
-function demoUpdate(){
-  drawSunflower(demoLevel,demoPending);
-  document.getElementById("demoCounter").innerHTML=
-    demoLevel+" de 48 partes nascidas no teste"+
-    "<small>"+demoYes+" presença(s) simulada(s) · "+demoNo+" falta(s) sem reagendar · "+
-    demoResched+" reagendada(s) — nada disso é real</small>";
-  document.getElementById("demoSlider").value=demoLevel;
-  document.getElementById("btnDemoYes").disabled=demoLevel>=FLOWER_TOTAL&&demoPending===0;
-}
-function demoReset(announce){
-  demoLevel=0;demoPending=0;demoYes=0;demoNo=0;demoResched=0;
-  document.getElementById("demoLog").innerHTML="";
-  demoLog("Teste recomeçado do esboço apagado: 0 de 48 partes. Toque em “Sim, fui” e veja a primeira parte nascer.");
-  demoUpdate();
-}
-function openDemo(){
-  if(demoOpen)return;
-  demoOpen=true;
-  document.getElementById("demoFlowerSlot").appendChild(demoBox);
-  var overlay=document.getElementById("demoOverlay");
-  overlay.classList.add("show");
-  document.body.style.overflow="hidden";
-  document.querySelector(".demo-scroll").scrollTop=0;
-  demoReset();
-  document.getElementById("btnDemoClose").focus();
-}
-function closeDemo(){
-  if(!demoOpen)return;
-  demoOpen=false;
-  demoBoxHome.insertBefore(demoBox,demoBoxNext);
-  document.getElementById("demoOverlay").classList.remove("show");
-  document.body.style.overflow="";
-  drawSunflower(flowerLevel); /* volta ao girassol real */
-}
-function demoSimYes(){
-  if(demoLevel>=FLOWER_TOTAL&&demoPending===0)return;
-  var restored=demoPending>0;
-  demoYes++;
-  demoLevel=Math.min(FLOWER_TOTAL,demoLevel+1);
-  if(demoPending>0)demoPending--;
-  demoLog(restored?
-    "Ele voltou! Renasceu só a parte que tinha apagado: "+partName(demoLevel)+". Agora são "+demoLevel+" de 48.":
-    "Sim, fui ✓ Nasceu "+partName(demoLevel)+". Agora são "+demoLevel+" de 48 partes.");
-  demoUpdate();
-}
-function demoSimNo(){
-  /* Cada toque é uma nova sessão faltada: apaga uma parte por falta,
-     até voltar ao esboço. */
-  demoNo++;
-  if(demoLevel>0){
-    var lost=partName(demoLevel);
-    demoLevel--;demoPending++;
-    demoLog("Não fui, sem reagendar: "+lost+" apagou do desenho. Restam "+demoLevel+" de 48 — e ela renasce quando ele voltar.");
-  }else{
-    demoLog("Não fui, sem reagendar: ainda não havia parte nascida para apagar — o esboço continua esperando a primeira sessão.");
-  }
-  demoUpdate();
-}
-document.getElementById("btnDemoClose").addEventListener("click",closeDemo);
-document.getElementById("btnDemoYes").addEventListener("click",demoSimYes);
-document.getElementById("btnDemoNo").addEventListener("click",demoSimNo);
-document.getElementById("btnDemoResched").addEventListener("click",function(){
-  demoResched++;
-  demoLog("Não fui, mas foi reagendada: nenhuma parte se perde — continua com "+demoLevel+" de 48, e as datas seguintes se ajustam no plano.");
-  demoUpdate();
-});
-document.getElementById("btnDemo10").addEventListener("click",function(){
-  var n=0;
-  while(n<10&&demoLevel<FLOWER_TOTAL){demoLevel++;demoYes++;n++;if(demoPending>0)demoPending--;}
-  
-  demoLog(n?"Simuladas "+n+" presenças de uma vez: agora são "+demoLevel+" de 48 partes nascidas.":
-    "O girassol do teste já está completo: 48 de 48 partes. 🌻");
-  demoUpdate();
-});
-document.getElementById("btnDemoFull").addEventListener("click",function(){
-  demoLevel=FLOWER_TOTAL;demoPending=0;demoYes=Math.max(demoYes,FLOWER_TOTAL);
-  demoLog("Flor completa do teste: todas as 48 partes nasceram — caule, folhas, centro e as 42 pétalas. É assim que ele fica na semana 24. 🌻");
-  demoUpdate();
-});
-document.getElementById("btnDemoReset").addEventListener("click",function(){demoReset();});
-document.getElementById("demoSlider").addEventListener("input",function(){
-  demoLevel=+this.value;demoPending=0;demoYes=demoLevel;
-  demoUpdate();
-});
-document.getElementById("demoSlider").addEventListener("change",function(){
-  demoLog("Etapa "+demoLevel+" de 48: "+(demoLevel===0?"só o esboço apagado.":"já nasceram até "+partName(demoLevel)+"."));
-});
-document.addEventListener("keydown",function(e){
-  if(e.key==="Escape"&&demoOpen)closeDemo();
-});
 /* Meta de água: idade/peso/altura, 35 ml/kg/dia, copos de 250 ml.
    Os copos do dia e da semana ficam salvos neste aparelho/navegador
    (localStorage), para ele marcar um copo de cada vez ao abrir o plano.
@@ -2480,9 +2330,6 @@ setInterval(function(){
 render();
 var ni0=nextIndex();
 if(ni0>=0)document.getElementById("session-"+ni0).classList.add("open");
-try{
-  if(window.__planUnlocked&&(new URLSearchParams(location.search).get("teste")==="1"))openDemo();
-}catch(e){}
 </script>
 <script>
 /* Tela de acesso do plano: login + código de ativação por paciente.
@@ -2518,13 +2365,9 @@ try{
     window.scrollTo(0,0);
     var h=document.querySelector(".hero h1");
     if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}
-    try{
-      if(new URLSearchParams(location.search).get("teste")==="1")openDemo();
-    }catch(e){}
   }
   function lock(){
     window.__planUnlocked=false;
-    try{closeDemo();}catch(e){}
     try{closeReport();}catch(e){}
     content.hidden=true;
     gate.hidden=false;
