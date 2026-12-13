@@ -356,7 +356,8 @@ body.locked{overflow:hidden}
 .gate-form label{display:block;font-weight:600;color:var(--navy);font-size:15px;margin-bottom:7px}
 .gate-form input{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;font-family:inherit;font-size:17px;color:var(--ink);background:#fff;min-height:54px}
 .gate-form input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
-#accessLogin{text-transform:uppercase;letter-spacing:.08em}
+#accessCode{text-transform:uppercase;letter-spacing:.08em}
+.gate-hint{display:block;font-size:13px;font-weight:400;color:var(--muted);line-height:1.45;margin-top:5px}
 .pw-wrap{position:relative}
 .pw-wrap input{padding-right:96px}
 .pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:#eef1f7;border:none;border-radius:999px;padding:9px 14px;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--navy);cursor:pointer;min-height:40px}
@@ -383,16 +384,20 @@ body.locked{overflow:hidden}
     <div class="gate-brand">Dra. Andresa Augusto</div>
     <div class="gate-sub">Fisioterapeuta · 409314-F</div>
     <div class="gate-title" id="gateTitle" tabindex="-1">Seu plano de acompanhamento</div>
-    <p class="gate-text">Digite o login e o código de acesso que a dra. te passou para abrir seu plano. 🌻</p>
+    <p class="gate-text">Para abrir seu plano, digite seu login e o código de acesso que a dra. te passou. 🌻</p>
     <form class="gate-form" id="accessForm" novalidate>
       <div>
-        <label for="accessLogin">Login</label>
-        <input id="accessLogin" name="login" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="Seu login">
+        <label for="accessLogin">Login
+          <span class="gate-hint">Seu nome + sua data de nascimento, tudo junto e sem espaços. Ex.: Maria150390</span>
+        </label>
+        <input id="accessLogin" name="login" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="30" placeholder="Nome + nascimento">
       </div>
       <div>
-        <label for="accessCode">Código de acesso</label>
+        <label for="accessCode">Código de acesso
+          <span class="gate-hint">Começa com ASM, seguido de números. Ex.: ASM0000</span>
+        </label>
         <div class="pw-wrap">
-          <input id="accessCode" name="codigo" type="password" autocomplete="current-password" inputmode="numeric" maxlength="12" placeholder="Seu código">
+          <input id="accessCode" name="codigo" type="password" autocomplete="current-password" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" placeholder="ASM + números">
           <button class="pw-toggle" id="btnShowCode" type="button" aria-pressed="false">Mostrar</button>
         </div>
       </div>
@@ -2303,13 +2308,15 @@ var ni0=nextIndex();
 if(ni0>=0)document.getElementById("session-"+ni0).classList.add("open");
 </script>
 <script>
-/* Tela de acesso do plano: login + código de ativação por paciente.
+/* Tela de acesso do plano, no mesmo padrão do painel da dra.:
+   login = nome do paciente + data de nascimento (tudo junto);
+   código de acesso = ASM + números (letras e números).
    A conferência é feita na própria página (sem servidor), então é um
    código de ativação simples — evita que o plano abra para qualquer
    pessoa com o link, mas não é um cofre. O acesso não fica salvo no
    aparelho: a cada abertura do link, pede login e código de novo. */
 (function(){
-  var EXPECTED=626992746;
+  var EXPECTED=3426100750;
   var gate=document.getElementById("accessGate");
   var content=document.getElementById("planContent");
   var form=document.getElementById("accessForm");
@@ -2352,17 +2359,17 @@ if(ni0>=0)document.getElementById("session-"+ni0).classList.add("open");
   }
   form.addEventListener("submit",function(e){
     e.preventDefault();
-    var user=login.value.trim().toUpperCase().replace(/\s+/g,"");
-    var pass=code.value.replace(/\D/g,"");
+    var user=login.value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+    var pass=code.value.toUpperCase().replace(/[^A-Z0-9]/g,"");
     if(!user||!pass){
-      showError("Digite o login e o código de acesso que a dra. te passou.");
+      showError("Digite seu login (nome + data de nascimento) e seu código de acesso (ASM + números).");
       (!user?login:code).focus();
       return;
     }
     if(hash(user+":"+pass)===EXPECTED){
       unlock();
     }else{
-      showError("Login ou código não conferem. Confira os dados que a dra. te passou e tente de novo.");
+      showError("Login ou código não conferem. Confira: login é nome + data de nascimento, tudo junto; código é ASM + números, do jeitinho que a dra. te passou.");
       code.value="";
       code.focus();
       var card=gate.querySelector(".gate-card");
