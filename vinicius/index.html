@@ -290,6 +290,91 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
 .demo-extra .btn{flex:1 1 150px;font-size:14.5px;padding:12px 10px}
 .demo-actions{display:flex;gap:10px;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .demo-actions .btn{flex:1;padding:12px 6px;font-size:15px;line-height:1.25;text-align:center}
+/* Meta de água */
+.water-sec{scroll-margin-top:18px}
+.water-card{background:linear-gradient(180deg,#eef6fd 0%,#fff 46%);border:1px solid #cfe3f2;border-radius:var(--radius);padding:24px;box-shadow:0 10px 30px rgba(10,31,68,.06);position:relative;overflow:hidden}
+.water-head{display:flex;gap:16px;align-items:flex-start}
+.water-ic{flex:0 0 54px;width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,#38bdf8,#0369a1);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(3,105,161,.28)}
+.water-ic svg{width:30px;height:30px;fill:#fff}
+.water-head h2{line-height:1.05}
+.water-head p{color:var(--muted);font-size:15px;line-height:1.55;margin-top:5px;max-width:640px}
+.water-form{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;margin-top:20px}
+.water-form label{display:block;font-weight:600;color:var(--navy);font-size:14.5px;margin-bottom:7px}
+.water-form input,.water-remind select{width:100%;border:1.5px solid #c8dcee;border-radius:14px;padding:13px 14px;font-family:inherit;font-size:17px;color:var(--ink);background:#fff;min-height:52px}
+.water-form input:focus,.water-remind select:focus{outline:2px solid #38bdf8;border-color:#38bdf8}
+.btn-water{background:linear-gradient(135deg,#0ea5e9,#0369a1);color:#fff;box-shadow:0 8px 22px rgba(3,105,161,.3)}
+.water-error{display:none;color:#b3261e;font-weight:600;font-size:14.5px;margin-top:10px}
+.water-error.show{display:block}
+.water-note{font-size:13px;color:var(--muted);line-height:1.55;margin-top:10px}
+.water-result{display:none;margin-top:18px;background:linear-gradient(135deg,#0c2d57,#075985);color:#fff;border-radius:16px;padding:20px 22px;position:relative;overflow:hidden}
+.water-result.show{display:block;animation:pop .5s cubic-bezier(.22,1,.36,1)}
+.water-result::after{content:"";position:absolute;right:-46px;top:-70px;width:190px;height:190px;border:1px solid rgba(125,211,252,.45);border-radius:50%}
+.water-result .wr-label{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#bae6fd;font-weight:600}
+.wr-big{font-family:'Cormorant Garamond',serif;font-size:clamp(40px,8vw,56px);font-weight:700;line-height:1.05;margin-top:4px;position:relative;z-index:1}
+.wr-big small{font-size:24px;color:#bae6fd}
+.water-result p{color:#e0f2fe;font-size:15.5px;line-height:1.6;margin-top:6px;position:relative;z-index:1}
+.water-result p b{color:#fff}
+.water-tracker{display:none;margin-top:20px;text-align:center}
+.water-tracker.show{display:block}
+.wt-today{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:700;color:var(--navy);line-height:1.1}
+.wt-today small{display:block;font-family:'Outfit',sans-serif;font-size:14.5px;font-weight:500;color:var(--muted);margin-top:4px}
+.wt-streak{display:none;margin:10px auto 0;background:#fdf3d7;border:1px solid #ecdfc0;color:#7a5c14;font-weight:600;font-size:14px;border-radius:999px;padding:8px 16px;width:fit-content;max-width:100%}
+.wt-streak.show{display:block}
+.glasses{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:16px auto 4px;max-width:560px}
+.glass-btn{background:none;border:none;cursor:pointer;padding:5px 3px 2px;border-radius:12px;font-family:inherit}
+.glass-btn:active{transform:scale(.94)}
+.glass{display:block;position:relative;width:36px;height:46px;border:2.5px solid #7fb3d5;border-radius:4px 4px 13px 13px;overflow:hidden;background:#fff;margin:0 auto}
+.glass::before{content:"";position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#7dd3fc,#0284c7);transition:height .45s cubic-bezier(.22,1,.36,1)}
+.glass-btn.full .glass{border-color:#0369a1}
+.glass-btn.full .glass::before{height:84%}
+.glass-n{display:block;font-size:11px;color:var(--muted);margin-top:3px;font-weight:600}
+.glass-btn.full .glass-n{color:#0369a1}
+.water-bar{height:16px;background:#e2eef7;border-radius:999px;overflow:hidden;margin-top:14px}
+.water-bar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#0369a1);transition:width .7s cubic-bezier(.22,1,.36,1)}
+.water-bar.week>i{background:linear-gradient(90deg,#7dd3fc,#0e7490)}
+.wt-nudge{font-size:15px;color:#33506b;line-height:1.55;margin-top:12px}
+.water-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+.water-actions .btn{flex:1 1 180px}
+.btn-water-minus{background:#fff;color:var(--navy);border:1.5px solid var(--line);flex:0 1 150px!important}
+.water-parabens{display:none;margin-top:18px;border:1.5px solid #bae6fd;background:#f0f9ff;border-radius:16px;padding:20px;text-align:center;position:relative;overflow:hidden}
+.water-parabens.show{display:block;animation:pop .5s cubic-bezier(.22,1,.36,1)}
+.water-parabens h3{font-family:'Cormorant Garamond',serif;font-size:31px;color:var(--navy);line-height:1.1}
+.water-parabens p{color:#33506b;font-size:15.5px;line-height:1.6;margin-top:6px}
+.water-grid{display:none;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.water-grid.show{display:grid}
+.water-box{background:#fff;border:1px solid #dbeaf5;border-radius:16px;padding:20px}
+.water-box h3{font-family:'Cormorant Garamond',serif;font-size:25px;color:var(--navy);line-height:1.1}
+.water-box>p{font-size:14.5px;color:var(--muted);line-height:1.6;margin-top:6px}
+.week-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}
+.week-day{text-align:center}
+.week-col{height:74px;background:#eef4fa;border-radius:9px;display:flex;align-items:flex-end;overflow:hidden;margin:0 auto;width:30px}
+.week-col>i{display:block;width:100%;background:linear-gradient(180deg,#38bdf8,#0369a1);border-radius:9px 9px 0 0;transition:height .6s cubic-bezier(.22,1,.36,1)}
+.week-day.hit .week-col>i{background:linear-gradient(180deg,#34d399,#059669)}
+.week-day.today .week-col{box-shadow:0 0 0 2px var(--gold)}
+.week-day b{display:block;margin-top:6px;font-size:12.5px;color:var(--navy)}
+.week-day span{display:block;font-size:11px;color:var(--muted);line-height:1.3}
+.week-total{font-size:15px;color:#33506b;line-height:1.6;margin-top:14px}
+.week-total b{color:var(--navy)}
+.schedule-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.schedule-chips span{background:#eef6fd;border:1px solid #cfe3f2;color:#075985;font-weight:600;font-size:13.5px;border-radius:999px;padding:7px 12px}
+.water-remind{display:grid;gap:12px;margin-top:16px}
+.water-remind label{display:block;font-weight:600;color:var(--navy);font-size:14.5px;margin-bottom:7px}
+.water-remind .btn{width:100%}
+.remind-status{font-size:14px;line-height:1.6;color:#33506b;background:#f4f9fd;border:1px solid #dbeaf5;border-radius:12px;padding:12px 14px}
+.remind-status b{color:var(--navy)}
+.cal-msg{font-size:14px;line-height:1.6;color:#14663f;font-weight:600}
+.cal-msg:empty{display:none}
+.water-toast{position:fixed;left:16px;right:16px;bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:120;max-width:560px;margin:0 auto;background:linear-gradient(135deg,#0c2d57,#075985);color:#fff;border-radius:18px;padding:18px;box-shadow:0 18px 44px rgba(10,31,68,.4);display:none}
+.water-toast.show{display:block;animation:pop .45s cubic-bezier(.22,1,.36,1)}
+.water-toast h3{font-family:'Cormorant Garamond',serif;font-size:27px;line-height:1.1;padding-right:36px}
+.water-toast p{color:#e0f2fe;font-size:15px;line-height:1.55;margin-top:5px}
+.water-toast .actions{margin-top:14px}
+.water-toast .btn{flex:1 1 150px;padding:13px 12px;font-size:15px}
+.btn-toast-later{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.btn-toast-close{position:absolute;right:10px;top:10px;width:40px;height:40px;border:none;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:17px;cursor:pointer}
+.btn-water-sticky{background:#e8f4fd;color:#075985;border:1.5px solid #bcdcf2}
+.btn-water-sticky svg{width:17px;height:17px;fill:#0284c7;flex:0 0 17px}
+@media(max-width:680px){.water-form{grid-template-columns:1fr 1fr 1fr}.water-form .btn{grid-column:1/-1;width:100%}.water-grid{grid-template-columns:1fr}.water-card{padding:20px 18px}.water-head{gap:12px}.water-ic{flex-basis:46px;width:46px;height:46px}}
 @media(max-width:680px){.report-grid{grid-template-columns:1fr}.donut-wrap{justify-content:center}.blocks{gap:4px}.block-bar{width:26px}}
 @media(max-width:680px){.pc-grid{grid-template-columns:1fr}.sunflower-box{max-width:300px;margin:0 auto;width:100%}.pillars,.goals{grid-template-columns:1fr}.s-body{padding-left:16px}.letter{padding:26px 22px}.badge{display:none}.badge.next-b,.badge.done-b{display:inline-block}.next .actions .btn{flex:1 1 100%}}
 
@@ -432,6 +517,87 @@ body.locked{overflow:hidden}
       </div>
     </div>
   </div>
+
+  <section class="water-sec" id="meta-agua" aria-label="Meta de água do dia">
+    <div class="water-card">
+      <div class="water-head">
+        <div class="water-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.7c3.2 3.9 6.5 8.1 6.5 11.6a6.5 6.5 0 1 1-13 0C5.5 10.8 8.8 6.6 12 2.7Z"/></svg></div>
+        <div>
+          <h2>Sua meta de água</h2>
+          <p>Vinícius, beber água ao longo do dia também faz parte do seu cuidado. Coloque sua idade, seu peso e sua altura: eu calculo sua meta do dia e você vai marcando cada copo aqui. Um copo de cada vez, sem pressa. 🌻</p>
+        </div>
+      </div>
+
+      <form class="water-form" id="aguaForm" novalidate>
+        <div><label for="aguaIdade">Idade (anos)</label>
+          <input id="aguaIdade" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="Ex.: 34"></div>
+        <div><label for="aguaPeso">Peso (kg)</label>
+          <input id="aguaPeso" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Ex.: 70"></div>
+        <div><label for="aguaAltura">Altura (cm)</label>
+          <input id="aguaAltura" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Ex.: 175"></div>
+        <button class="btn btn-water" id="btnAguaCalc" type="submit">Calcular minha meta</button>
+      </form>
+      <p class="water-error" id="aguaErro" role="alert" aria-live="polite"></p>
+      <p class="water-note">A conta é uma estimativa geral: <b>35 ml de água por kg de peso, por dia</b>. Se a dra. Andresa ou sua equipe médica te passou outra quantidade, vale a deles — fale com a dra. antes de mudar. Seus dados e seus copos ficam salvos <b>neste aparelho, neste navegador</b>, para você continuar de onde parou ao abrir o plano de novo.</p>
+
+      <div class="water-result" id="aguaResultado" aria-live="polite">
+        <div class="wr-label">Sua meta de água do dia</div>
+        <div class="wr-big"><span id="aguaMetaLitros">—</span> <small>litros por dia</small></div>
+        <p id="aguaMetaDetalhe"></p>
+      </div>
+
+      <div class="water-tracker" id="aguaTracker">
+        <div class="wt-today"><span id="aguaHojeTexto">Hoje: 0 copos</span><small id="aguaHojeDetalhe"></small></div>
+        <div class="wt-streak" id="aguaStreak"></div>
+        <div class="glasses" id="aguaCopos" aria-label="Copos de água de hoje: toque em um copo para marcar até ele"></div>
+        <div class="water-bar" role="progressbar" aria-label="Progresso da meta de água de hoje" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="aguaBarraWrap"><i id="aguaBarra"></i></div>
+        <p class="wt-nudge" id="aguaNudge" aria-live="polite"></p>
+        <div class="water-actions">
+          <button class="btn btn-water" id="btnAguaMais" type="button">Bebi 1 copo (250 ml) ✓</button>
+          <button class="btn btn-gold" id="btnAguaMeta" type="button">Alcancei a meta do dia</button>
+          <button class="btn btn-water-minus" id="btnAguaMenos" type="button">Desfazer 1 copo</button>
+        </div>
+        <div class="water-parabens" id="aguaParabens" role="status">
+          <h3>Parabéns, Vinícius! Meta de água batida! 💧🌻</h3>
+          <p id="aguaParabensTexto"></p>
+          <div class="actions" style="justify-content:center">
+            <a class="btn btn-wa" id="btnAguaWhats" href="https://wa.me/5531997867911" target="_blank" rel="noopener">Contar para a dra. no WhatsApp</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="water-grid" id="aguaGrid">
+        <div class="water-box">
+          <h3>Sua semana de água</h3>
+          <p>Últimos 7 dias, contando hoje. Cada coluna é um dia: quando ela fica verde, você bateu a meta daquele dia.</p>
+          <div class="week-days" id="aguaSemana"></div>
+          <div class="water-bar week" role="progressbar" aria-label="Progresso da meta de água da semana" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="aguaSemanaBarraWrap" style="margin-top:16px"><i id="aguaSemanaBarra"></i></div>
+          <p class="week-total" id="aguaSemanaTexto"></p>
+        </div>
+        <div class="water-box">
+          <h3>Lembretes para beber água</h3>
+          <p>Um jeito fácil de bater a meta é espalhar os copos pelo dia, mais ou menos nestes horários:</p>
+          <div class="schedule-chips" id="aguaHorarios"></div>
+          <div class="water-remind">
+            <button class="btn btn-water" id="btnAguaCalendario" type="button">Adicionar lembretes no calendário do celular</button>
+            <p class="cal-msg" id="aguaCalendarioMsg" role="status"></p>
+            <p style="font-size:14px;color:var(--muted);line-height:1.6">Esse é o lembrete que funciona <b>mesmo com esta página fechada</b>: o calendário do seu celular te avisa todos os dias nos horários acima. Ao tocar no botão, abra o arquivo criado e confirme <b>“Adicionar”</b>. Você pode apagar os lembretes quando quiser, direto no calendário.</p>
+            <div>
+              <label for="aguaLembreteIntervalo">E nesta página, me lembrar a cada</label>
+              <select id="aguaLembreteIntervalo">
+                <option value="60">1 hora</option>
+                <option value="90">1 hora e meia</option>
+                <option value="120" selected>2 horas</option>
+                <option value="180">3 horas</option>
+              </select>
+            </div>
+            <button class="btn btn-ghost" id="btnAguaLembrete" type="button" aria-pressed="false">Ativar lembrete nesta página</button>
+            <p class="remind-status" id="aguaLembreteStatus">Sendo honesta com você: o lembrete desta página só aparece <b>enquanto ela estiver aberta</b> no seu celular. Com a página fechada, quem te avisa é o lembrete do calendário, aqui em cima.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <div class="pillars" id="pillars"></div>
 
@@ -694,9 +860,21 @@ body.locked{overflow:hidden}
   </div>
 </div>
 
+<div class="water-toast" id="aguaToast" role="alertdialog" aria-labelledby="aguaToastTitulo" aria-describedby="aguaToastTexto">
+  <button class="btn-toast-close" id="btnToastFechar" type="button" aria-label="Fechar lembrete">✕</button>
+  <h3 id="aguaToastTitulo">Hora de beber água, Vinícius 💧</h3>
+  <p id="aguaToastTexto"></p>
+  <div class="actions">
+    <button class="btn btn-gold" id="btnToastBebi" type="button">Bebi 1 copo ✓</button>
+    <button class="btn btn-toast-later" id="btnToastDepois" type="button">Lembrar em 30 min</button>
+  </div>
+</div>
+
 <div class="sticky"><div class="sticky-in">
   <button class="btn btn-gold" id="btnFuiSticky" type="button" style="flex:1.4">Sim, fui ✓</button>
   <button class="btn btn-no-sticky" id="btnNaoSticky" type="button">Não fui</button>
+  <a class="btn btn-water-sticky" href="#meta-agua" aria-label="Ir para a meta de água">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.7c3.2 3.9 6.5 8.1 6.5 11.6a6.5 6.5 0 1 1-13 0C5.5 10.8 8.8 6.6 12 2.7Z"/></svg>Água</a>
   <a class="btn btn-wa" href="https://wa.me/5531997867911?text=Ol%C3%A1%2C%20dra.%20Andresa!%20Sou%20o%20Vin%C3%ADcius." target="_blank" rel="noopener">WhatsApp</a>
 </div></div>
 
@@ -1239,7 +1417,8 @@ document.getElementById("btnUndo").addEventListener("click",function(){
      para as próximas quartas/sextas às 19h, sem perder parte do girassol.
    - Não: mantém as datas, perde a última parte do girassol, conta o motivo e
      diz se deseja reagendar. Tudo é enviado ao WhatsApp da dra.
-   (Página estática: nada é salvo no aparelho; o aviso vai pelo WhatsApp.) */
+   (Página estática: as respostas de sessão não são salvas; o aviso vai
+   pelo WhatsApp. Só a meta de água fica salva neste aparelho.) */
 function showMissStep(step){
   ["Ask","Yes","Done","No"].forEach(function(s){
     document.getElementById("missStep"+s).hidden=s!==step;
@@ -1927,6 +2106,345 @@ document.getElementById("demoSlider").addEventListener("change",function(){
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&demoOpen)closeDemo();
 });
+/* Meta de água: idade/peso/altura, 35 ml/kg/dia, copos de 250 ml.
+   Os copos do dia e da semana ficam salvos neste aparelho/navegador
+   (localStorage), para ele marcar um copo de cada vez ao abrir o plano.
+   O lembrete desta página só funciona com ela aberta; para avisar com a
+   página fechada, o botão gera lembretes diários no calendário do celular. */
+var AGUA_KEY="plano-agua-v1";
+var agua={idade:"",peso:"",alturaCm:"",metaMl:0,coposMeta:0,dias:{},lembreteAtivo:false,lembreteMin:120};
+try{
+  var aguaSalvo=JSON.parse(localStorage.getItem(AGUA_KEY)||"null");
+  if(aguaSalvo&&typeof aguaSalvo==="object"){
+    for(var ak in agua)if(aguaSalvo[ak]!==undefined)agua[ak]=aguaSalvo[ak];
+    if(!agua.dias||typeof agua.dias!=="object")agua.dias={};
+  }
+}catch(e){}
+function aguaSave(){
+  try{
+    var limite=new Date();limite.setDate(limite.getDate()-60);
+    var limiteIso=isoOf(limite);
+    for(var d in agua.dias)if(d<limiteIso)delete agua.dias[d];
+    localStorage.setItem(AGUA_KEY,JSON.stringify(agua));
+  }catch(e){}
+}
+function aguaNum(v){
+  if(v===null||v===undefined)return NaN;
+  return parseFloat(String(v).trim().replace(/\s+/g,"").replace(",","."));
+}
+function aguaFmt(n){
+  var s=(Math.round(n*100)/100).toFixed(2).replace(".",",");
+  if(s.slice(-1)==="0")s=s.slice(0,-1);
+  return s;
+}
+function aguaLitros(ml){return aguaFmt(ml/1000);}
+function aguaHojeIso(){return isoOf(new Date());}
+function aguaCoposHoje(){return agua.dias[aguaHojeIso()]||0;}
+function aguaHora(min){
+  var h=Math.floor(min/60),m=min%60;
+  return h+"h"+(m?("0"+m).slice(-2):"");
+}
+function aguaHorarios(){
+  if(!agua.coposMeta)return[];
+  var n=Math.min(agua.coposMeta,8),inicio=7*60,fim=20*60+30,lista=[];
+  for(var i=0;i<n;i++){
+    var min=n===1?9*60:Math.round((inicio+(fim-inicio)*i/(n-1))/30)*30;
+    if(lista.indexOf(min)===-1)lista.push(min);
+  }
+  return lista;
+}
+function aguaDistribuicao(){
+  /* Copos por horário sugerido, somando exatamente a meta do dia */
+  var horarios=aguaHorarios(),n=horarios.length,lista=[];
+  if(!n)return lista;
+  var base=Math.floor(agua.coposMeta/n),resto=agua.coposMeta-base*n;
+  for(var i=0;i<n;i++)lista.push(base+(i<resto?1:0));
+  return lista;
+}
+function aguaSemana(){
+  var dias=[],total=0,hoje=new Date();
+  for(var i=6;i>=0;i--){
+    var d=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()-i);
+    var copos=agua.dias[isoOf(d)]||0;
+    total+=copos;
+    dias.push({data:d,copos:copos,hoje:i===0});
+  }
+  return{dias:dias,total:total};
+}
+function aguaSequencia(){
+  if(!agua.coposMeta)return 0;
+  var seq=0,d=new Date();
+  if((agua.dias[isoOf(d)]||0)<agua.coposMeta)d.setDate(d.getDate()-1);
+  while((agua.dias[isoOf(d)]||0)>=agua.coposMeta){seq++;d.setDate(d.getDate()-1);}
+  return seq;
+}
+function aguaConfetti(){
+  var box=document.getElementById("aguaParabens");
+  var colors=["#38bdf8","#0284c7","#c5a253","#1e9e6a","#bae6fd"];
+  for(var i=0;i<30;i++){
+    var c=document.createElement("span");c.className="confetti";
+    c.style.left=(Math.random()*96)+"%";
+    c.style.background=colors[i%colors.length];
+    c.style.animation="fall "+(1.1+Math.random()*0.9)+"s ease-in "+(Math.random()*0.35)+"s forwards";
+    box.appendChild(c);
+    (function(el){setTimeout(function(){el.remove();},2600);})(c);
+  }
+}
+var aguaDiaRenderizado=aguaHojeIso();
+function renderAgua(comemorar){
+  aguaDiaRenderizado=aguaHojeIso();
+  var temMeta=agua.coposMeta>0;
+  document.getElementById("btnAguaCalc").textContent=temMeta?"Atualizar minha meta":"Calcular minha meta";
+  document.getElementById("aguaResultado").classList.toggle("show",temMeta);
+  document.getElementById("aguaTracker").classList.toggle("show",temMeta);
+  document.getElementById("aguaGrid").classList.toggle("show",temMeta);
+  if(!temMeta)return;
+  document.getElementById("aguaMetaLitros").textContent=aguaLitros(agua.metaMl);
+  document.getElementById("aguaMetaDetalhe").innerHTML=
+    "Conta: 35 ml × "+aguaFmt(aguaNum(agua.peso))+" kg = "+agua.metaMl.toLocaleString("pt-BR")+" ml. "+
+    "Arredondando para copos de 250 ml: <b>"+agua.coposMeta+" copos por dia</b> ("+
+    aguaLitros(agua.coposMeta*250)+" L). <b>Meta da semana: "+
+    aguaLitros(agua.coposMeta*250*7)+" L</b> — "+(agua.coposMeta*7)+" copos em 7 dias."+
+    (agua.idade&&agua.alturaCm?" Guardado para a dra.: "+agua.idade+" anos, "+agua.alturaCm+" cm.":"");
+  var hoje=aguaCoposHoje(),meta=agua.coposMeta;
+  var pct=Math.min(100,Math.round(hoje/meta*100));
+  document.getElementById("aguaHojeTexto").textContent=
+    "Hoje: "+hoje+" de "+meta+(meta===1?" copo":" copos");
+  document.getElementById("aguaHojeDetalhe").textContent=
+    aguaLitros(hoje*250)+" L de "+aguaLitros(meta*250)+" L · "+pct+"% da meta do dia"+
+    (hoje>meta?" · você já passou da meta em "+(hoje-meta)+(hoje-meta===1?" copo":" copos")+"!":"");
+  var seq=aguaSequencia(),streak=document.getElementById("aguaStreak");
+  streak.classList.toggle("show",seq>=2);
+  if(seq>=2)streak.textContent="🌻 "+seq+" dias seguidos batendo a meta de água. Continue assim, Vinícius!";
+  var coposEl=document.getElementById("aguaCopos");coposEl.innerHTML="";
+  for(var i=0;i<meta;i++){
+    (function(idx){
+      var b=document.createElement("button");
+      b.type="button";b.className="glass-btn"+(idx<hoje?" full":"");
+      b.setAttribute("aria-label","Marcar "+(idx+1)+" copos de água hoje");
+      b.setAttribute("aria-pressed",idx<hoje?"true":"false");
+      b.innerHTML="<span class='glass'></span><span class='glass-n'>"+(idx+1)+"</span>";
+      b.addEventListener("click",function(){
+        aguaSetCopos(hoje===idx+1?idx:idx+1);
+      });
+      coposEl.appendChild(b);
+    })(i);
+  }
+  document.getElementById("aguaBarra").style.width=pct+"%";
+  document.getElementById("aguaBarraWrap").setAttribute("aria-valuenow",pct);
+  var faltam=Math.max(0,meta-hoje),nudge=document.getElementById("aguaNudge");
+  if(faltam===0)nudge.textContent="Meta de hoje batida. Se der sede, pode beber mais — sem exagero, ouvindo seu corpo.";
+  else if(hoje===0)nudge.textContent="Comece com o primeiro copo agora e toque em “Bebi 1 copo”. Faltam "+faltam+" copos para a meta de hoje.";
+  else{
+    var hora=new Date().getHours()+new Date().getMinutes()/60;
+    var esperado=meta*clamp((hora-7)/14,0,1);
+    nudge.textContent=(hoje>=esperado?
+      "Você está no ritmo de hoje, Vinícius. ":
+      "Sem culpa e sem correria: um copo agora já te coloca de volta no ritmo. ")+
+      "Faltam "+faltam+(faltam===1?" copo":" copos")+" para a meta de hoje.";
+  }
+  document.getElementById("btnAguaMenos").disabled=hoje===0;
+  document.getElementById("btnAguaMeta").disabled=faltam===0;
+  var parabens=document.getElementById("aguaParabens");
+  parabens.classList.toggle("show",faltam===0);
+  if(faltam===0){
+    document.getElementById("aguaParabensTexto").textContent=
+      "Você bebeu "+hoje+" copos hoje ("+aguaLitros(hoje*250)+" L) e bateu sua meta de "+
+      aguaLitros(meta*250)+" L. Seu corpo agradece — e seu girassol também. 🌻"+
+      (seq>=2?" Já são "+seq+" dias seguidos!":" Amanhã a gente continua, um copo de cada vez.");
+    if(comemorar)aguaConfetti();
+  }
+  var semana=aguaSemana(),metaSemana=meta*7;
+  var pctSemana=Math.min(100,Math.round(semana.total/metaSemana*100));
+  var nomesDia=["dom","seg","ter","qua","qui","sex","sáb"];
+  document.getElementById("aguaSemana").innerHTML=semana.dias.map(function(d){
+    var h=Math.min(100,Math.round(d.copos/meta*100));
+    return "<div class='week-day"+(d.copos>=meta?" hit":"")+(d.hoje?" today":"")+"'>"+
+      "<div class='week-col'><i style='height:"+h+"%'></i></div>"+
+      "<b>"+(d.hoje?"hoje":nomesDia[d.data.getDay()])+"</b>"+
+      "<span>"+d.data.getDate()+"/"+(d.data.getMonth()+1)+"<br>"+d.copos+"/"+meta+"</span></div>";
+  }).join("");
+  document.getElementById("aguaSemanaBarra").style.width=pctSemana+"%";
+  document.getElementById("aguaSemanaBarraWrap").setAttribute("aria-valuenow",pctSemana);
+  document.getElementById("aguaSemanaTexto").innerHTML=
+    "Nesta semana você já bebeu <b>"+semana.total+" de "+metaSemana+" copos</b> ("+
+    aguaLitros(semana.total*250)+" L de "+aguaLitros(metaSemana*250)+" L · "+pctSemana+
+    "% da meta da semana)."+(semana.total>=metaSemana?
+      " <b>Meta da semana batida!</b> 🌻":
+      " Faltam "+(metaSemana-semana.total)+" copos nos próximos dias — um de cada vez.");
+  var horarios=aguaHorarios(),distribuicao=aguaDistribuicao();
+  document.getElementById("aguaHorarios").innerHTML=horarios.map(function(min,i){
+    var q=distribuicao[i]||1;
+    return "<span>"+aguaHora(min)+" · "+(q===1?"1 copo":q+" copos")+"</span>";
+  }).join("");
+  document.getElementById("btnAguaWhats").href=wa(
+    "Olá, dra. Andresa! Sou o Vinícius. Bati minha meta de água de hoje: "+hoje+" copos ("+
+    aguaLitros(hoje*250)+" L). Minha meta é "+meta+" copos por dia ("+aguaLitros(agua.metaMl)+
+    " L, calculada com 35 ml por kg; peso "+aguaFmt(aguaNum(agua.peso))+" kg, altura "+
+    agua.alturaCm+" cm, idade "+agua.idade+" anos). Nesta semana já foram "+semana.total+
+    " de "+metaSemana+" copos.");
+}
+function aguaSetCopos(n){
+  if(!agua.coposMeta)return;
+  var antes=aguaCoposHoje();
+  n=clamp(Math.round(n),0,agua.coposMeta+10);
+  agua.dias[aguaHojeIso()]=n;
+  aguaSave();
+  renderAgua(antes<agua.coposMeta&&n>=agua.coposMeta);
+  if(n>antes&&agua.lembreteAtivo)aguaAgendar(agua.lembreteMin);
+}
+document.getElementById("btnAguaMais").addEventListener("click",function(){aguaSetCopos(aguaCoposHoje()+1);});
+document.getElementById("btnAguaMenos").addEventListener("click",function(){aguaSetCopos(aguaCoposHoje()-1);});
+document.getElementById("btnAguaMeta").addEventListener("click",function(){aguaSetCopos(agua.coposMeta);});
+document.getElementById("aguaForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var erro=document.getElementById("aguaErro");
+  var idade=aguaNum(document.getElementById("aguaIdade").value);
+  var peso=aguaNum(document.getElementById("aguaPeso").value);
+  var altura=aguaNum(document.getElementById("aguaAltura").value);
+  if(!isNaN(altura)&&altura>0&&altura<=3)altura=altura*100;
+  function falhar(msg,campo){
+    erro.textContent=msg;erro.classList.add("show");
+    document.getElementById(campo).focus();
+  }
+  if(isNaN(idade)||idade<5||idade>110)return falhar("Coloque sua idade em anos, por exemplo 34.","aguaIdade");
+  if(isNaN(peso)||peso<25||peso>300)return falhar("Coloque seu peso em kg, por exemplo 70 ou 70,5.","aguaPeso");
+  if(isNaN(altura)||altura<100||altura>230)return falhar("Coloque sua altura em cm, por exemplo 175 (ou 1,75).","aguaAltura");
+  erro.classList.remove("show");
+  agua.idade=Math.round(idade);
+  agua.peso=peso;
+  agua.alturaCm=Math.round(altura);
+  agua.metaMl=Math.round(peso*35/10)*10;
+  agua.coposMeta=Math.max(1,Math.ceil(agua.metaMl/250));
+  aguaSave();
+  renderAgua(false);
+  document.getElementById("aguaResultado").scrollIntoView({behavior:"smooth",block:"center"});
+});
+/* Lembrete nesta página (só com ela aberta) */
+var aguaTimer=null,aguaProximo=null;
+function aguaStatusLembrete(){
+  var el=document.getElementById("aguaLembreteStatus");
+  var btn=document.getElementById("btnAguaLembrete");
+  btn.textContent=agua.lembreteAtivo?"Desativar lembrete nesta página":"Ativar lembrete nesta página";
+  btn.setAttribute("aria-pressed",agua.lembreteAtivo?"true":"false");
+  if(agua.lembreteAtivo&&aguaProximo){
+    el.innerHTML="<b>Lembrete ativado nesta página.</b> Próximo aviso às <b>"+
+      ("0"+aguaProximo.getHours()).slice(-2)+"h"+("0"+aguaProximo.getMinutes()).slice(-2)+
+      "</b>, se a página continuar aberta. Ao beber um copo, o relógio recomeça. Com a página fechada, quem avisa é o lembrete do calendário.";
+  }else{
+    el.innerHTML="Sendo honesta com você: o lembrete desta página só aparece <b>enquanto ela estiver aberta</b> no seu celular. Com a página fechada, quem te avisa é o lembrete do calendário, aqui em cima.";
+  }
+}
+function aguaAgendar(minutos){
+  if(aguaTimer)clearTimeout(aguaTimer);
+  aguaTimer=null;aguaProximo=null;
+  if(!agua.lembreteAtivo){aguaStatusLembrete();return;}
+  aguaProximo=new Date(Date.now()+minutos*60000);
+  aguaTimer=setTimeout(aguaDisparar,minutos*60000);
+  aguaStatusLembrete();
+}
+function aguaDisparar(){
+  aguaTimer=null;
+  if(document.body.classList.contains("locked")){aguaAgendar(15);return;}
+  if(!agua.coposMeta||aguaCoposHoje()>=agua.coposMeta){aguaAgendar(agua.lembreteMin);return;}
+  var faltam=agua.coposMeta-aguaCoposHoje();
+  var texto="Você já bebeu "+aguaCoposHoje()+" de "+agua.coposMeta+" copos hoje. "+
+    "Beba um copo de água agora e toque em “Bebi 1 copo” — faltam "+faltam+
+    (faltam===1?" copo":" copos")+" para a meta do dia. 🌻";
+  document.getElementById("aguaToastTexto").textContent=texto;
+  document.getElementById("aguaToast").classList.add("show");
+  try{
+    if("Notification" in window&&Notification.permission==="granted"){
+      new Notification("Hora de beber água, Vinícius 💧",{body:texto});
+    }
+  }catch(e){}
+  aguaAgendar(agua.lembreteMin);
+}
+function aguaFecharToast(){document.getElementById("aguaToast").classList.remove("show");}
+document.getElementById("btnAguaLembrete").addEventListener("click",function(){
+  agua.lembreteAtivo=!agua.lembreteAtivo;
+  aguaSave();
+  if(agua.lembreteAtivo){
+    try{
+      if("Notification" in window&&Notification.permission==="default")Notification.requestPermission();
+    }catch(e){}
+    aguaAgendar(agua.lembreteMin);
+  }else{
+    aguaFecharToast();
+    aguaAgendar(0);
+  }
+});
+document.getElementById("aguaLembreteIntervalo").addEventListener("change",function(){
+  agua.lembreteMin=+this.value||120;
+  aguaSave();
+  if(agua.lembreteAtivo)aguaAgendar(agua.lembreteMin);
+});
+document.getElementById("btnToastBebi").addEventListener("click",function(){
+  aguaFecharToast();
+  aguaSetCopos(aguaCoposHoje()+1);
+});
+document.getElementById("btnToastDepois").addEventListener("click",function(){
+  aguaFecharToast();
+  aguaAgendar(30);
+});
+document.getElementById("btnToastFechar").addEventListener("click",function(){
+  aguaFecharToast();
+  if(agua.lembreteAtivo)aguaAgendar(agua.lembreteMin);
+});
+/* Lembretes diários no calendário do celular (arquivo .ics):
+   é esse que avisa mesmo com a página fechada. */
+document.getElementById("btnAguaCalendario").addEventListener("click",function(){
+  var msg=document.getElementById("aguaCalendarioMsg");
+  if(!agua.coposMeta)return;
+  try{
+    var horarios=aguaHorarios(),distribuicao=aguaDistribuicao();
+    function pad(n){return("0"+n).slice(-2);}
+    function dt(d){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+
+      pad(d.getHours())+pad(d.getMinutes())+"00";}
+    var agora=new Date(),linhas=["BEGIN:VCALENDAR","VERSION:2.0",
+      "PRODID:-//Dra. Andresa Augusto//Meta de agua//PT-BR","CALSCALE:GREGORIAN"];
+    horarios.forEach(function(min,i){
+      var inicio=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate(),
+        Math.floor(min/60),min%60,0);
+      if(inicio<=agora)inicio.setDate(inicio.getDate()+1);
+      var fim=new Date(inicio.getTime()+5*60000);
+      linhas.push("BEGIN:VEVENT",
+        "UID:meta-agua-"+i+"-"+min+"@dra-andresa-augusto",
+        "DTSTAMP:"+dt(agora),
+        "DTSTART:"+dt(inicio),
+        "DTEND:"+dt(fim),
+        "RRULE:FREQ=DAILY",
+        "SUMMARY:Hora de beber água 💧",
+        "DESCRIPTION:Vinícius\\, beba "+((distribuicao[i]||1)===1?"1 copo":distribuicao[i]+" copos")+
+          " de água (250 ml cada). Sua meta do dia: "+agua.coposMeta+" copos ("+
+          aguaLitros(agua.coposMeta*250)+" L). Depois\\, abra seu plano e marque o copo. 🌻",
+        "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Hora de beber água 💧",
+        "TRIGGER:-PT0M","END:VALARM","END:VEVENT");
+    });
+    linhas.push("END:VCALENDAR");
+    var blob=new Blob([linhas.join("\r\n")],{type:"text/calendar;charset=utf-8"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;a.download="lembretes-de-agua.ics";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},4000);
+    msg.textContent="Pronto! 🌻 Abra o arquivo “lembretes-de-agua” que foi criado e confirme “Adicionar” no seu calendário. Ele vai te avisar todos os dias em "+horarios.length+" horários, mesmo com esta página fechada. Se não abrir, crie alarmes diários no relógio do celular nos horários acima, com o nome “Beber água”.";
+  }catch(e){
+    msg.textContent="Não consegui criar o arquivo agora. Crie alarmes diários no relógio do celular nos horários acima, com o nome “Beber água” — eles avisam mesmo com esta página fechada.";
+  }
+});
+/* Preenche o que já estava salvo neste aparelho e começa o dia */
+if(agua.idade)document.getElementById("aguaIdade").value=agua.idade;
+if(agua.peso)document.getElementById("aguaPeso").value=String(agua.peso).replace(".",",");
+if(agua.alturaCm)document.getElementById("aguaAltura").value=agua.alturaCm;
+document.getElementById("aguaLembreteIntervalo").value=String(agua.lembreteMin||120);
+renderAgua(false);
+aguaStatusLembrete();
+if(agua.lembreteAtivo)aguaAgendar(agua.lembreteMin);
+setInterval(function(){
+  if(aguaHojeIso()!==aguaDiaRenderizado)renderAgua(false);
+},60000);
+
 render();
 var ni0=nextIndex();
 if(ni0>=0)document.getElementById("session-"+ni0).classList.add("open");
