@@ -33,8 +33,8 @@ h1 em{color:var(--gold2)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:0 10px 30px rgba(10,31,68,.06)}
 .progress-card{margin-top:-64px;position:relative;z-index:2}
 .pc-grid{display:grid;grid-template-columns:250px 1fr;gap:26px;align-items:center}
-.sunflower-box{background:linear-gradient(180deg,#fdf6df 0%,#f7efcf 55%,#efe3bd 100%);border:1px solid #eadfae;border-radius:16px;padding:10px 6px 4px;text-align:center}
-.sunflower-box svg{width:100%;max-width:220px;height:auto;display:block;margin:0 auto}
+.sunflower-box{background:radial-gradient(90% 70% at 50% 32%,#fff8d6 0%,#fdf0bd 42%,#f6e3a1 72%,#efe3bd 100%);border:1px solid #eadfae;border-radius:16px;padding:6px 6px 4px;text-align:center;overflow:hidden}
+.sunflower-box svg{width:100%;max-width:252px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 10px 18px rgba(214,154,16,.28))}
 .sf-stage{font-family:'Cormorant Garamond',serif;font-size:23px;font-weight:700;color:var(--navy);line-height:1.1;padding:2px 8px 0}
 .sf-next{font-size:12.5px;color:#8a7434;padding:3px 10px 10px;line-height:1.45}
 .pc-label{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -45,6 +45,24 @@ h1 em{color:var(--gold2)}
 .bar>i{display:block;height:100%;width:0;border-radius:999px;background:var(--navy2);transition:width 1.1s cubic-bezier(.22,1,.36,1),background .8s}
 .milestones{display:flex;justify-content:space-between;gap:6px;margin-top:10px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
 .milestones span.on{color:var(--navy);font-weight:700}
+.pct-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.pct-stat{border-radius:14px;padding:14px 16px;text-align:center}
+.pct-stat.done-s{background:#fdf3d7;border:1px solid #ecdfc0}
+.pct-stat.left-s{background:#eef1f7;border:1px solid var(--line)}
+.pct-stat b{display:block;font-family:'Cormorant Garamond',serif;font-size:36px;line-height:1;color:var(--navy)}
+.pct-stat span{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.feedback{margin-top:16px;text-align:left}
+.feedback label{display:block;font-weight:600;color:var(--navy);font-size:16px;margin-bottom:8px}
+.feedback textarea{width:100%;min-height:92px;resize:vertical;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;font-family:inherit;font-size:16px;line-height:1.5;color:var(--ink);background:#fff}
+.feedback textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.feedback small{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:8px}
+.btn-no{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.btn-no-sticky{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.miss{display:none;margin-top:16px;border:1.5px solid #f0d9ae;background:#fffaf0;border-radius:var(--radius);padding:24px;position:relative}
+.miss.show{display:block;animation:pop .5s cubic-bezier(.22,1,.36,1)}
+.miss h3{font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--navy);line-height:1.1}
+.miss p{color:#6b5a33;font-size:15.5px;line-height:1.6;margin-top:6px}
+.miss .actions{justify-content:flex-start}
 .long-note{margin-top:18px;background:#fbf7ec;border:1px solid #ecdfc0;border-radius:14px;padding:16px 18px;font-size:14.5px;line-height:1.65;color:#5c4d22}
 .long-note b{color:var(--navy)}
 .pillars{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
@@ -182,34 +200,55 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
   <div class="card progress-card" aria-label="Seu progresso">
     <div class="pc-grid">
       <div class="sunflower-box">
-        <svg id="sunflower" viewBox="0 0 220 262" role="img" aria-label="Girassol que cresce conforme o tratamento avança">
-          <circle cx="178" cy="38" r="17" fill="#f6cf5f" opacity=".75"/>
-          <g id="ghostPetals"></g>
-          <path d="M110,234 C106,190 114,140 110,86" fill="none" stroke="#b9c8a8" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 7" opacity=".8"/>
-          <path id="stem" d="M110,234 C106,190 114,140 110,86" fill="none" stroke="#3e8e4f" stroke-width="6" stroke-linecap="round" stroke-dasharray="165" stroke-dashoffset="165"/>
+        <svg id="sunflower" viewBox="0 0 260 312" role="img" aria-label="Girassol radiante, com muitas pétalas douradas em camadas, que brilha mais conforme o tratamento avança">
+          <defs>
+            <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffe98a" stop-opacity=".95"/>
+              <stop offset="55%" stop-color="#ffd94d" stop-opacity=".45"/>
+              <stop offset="100%" stop-color="#ffd94d" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="petalOuter" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#e8890c"/><stop offset="55%" stop-color="#f7b500"/><stop offset="100%" stop-color="#ffd94d"/>
+            </linearGradient>
+            <linearGradient id="petalMid" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#f59e0b"/><stop offset="60%" stop-color="#ffc61a"/><stop offset="100%" stop-color="#ffe066"/>
+            </linearGradient>
+            <linearGradient id="petalInner" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#d97706"/><stop offset="65%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#fde68a"/>
+            </linearGradient>
+            <radialGradient id="centerGrad" cx="42%" cy="38%" r="72%">
+              <stop offset="0%" stop-color="#a16207"/><stop offset="55%" stop-color="#713f12"/><stop offset="100%" stop-color="#451a03"/>
+            </radialGradient>
+          </defs>
+          <circle id="sunGlow" cx="130" cy="112" r="124" fill="url(#glowGrad)" opacity=".55"/>
+          <g id="sunRays" stroke="#f7c948" stroke-width="5" stroke-linecap="round" opacity=".35"></g>
+          <path d="M130,292 C124,238 136,190 130,138" fill="none" stroke="#2f7d3a" stroke-width="9" stroke-linecap="round"/>
+          <path d="M130,292 C124,238 136,190 130,138" fill="none" stroke="#57a75a" stroke-width="3.5" stroke-linecap="round"/>
           <g id="leaves"></g>
-          <g id="sprout">
-            <path d="M110,236 C110,228 110,222 110,216" fill="none" stroke="#57a75a" stroke-width="4" stroke-linecap="round"/>
-            <path id="sproutL" d="M110,218 C98,206 84,204 76,210 C84,220 100,224 110,218Z" fill="#6fbf63"/>
-            <path id="sproutR" d="M110,218 C122,206 136,204 144,210 C136,220 120,224 110,218Z" fill="#57a75a"/>
+          <g id="bloom">
+            <g id="petalsOuter"></g>
+            <g id="petalsMid"></g>
+            <g id="petalsInner"></g>
+            <circle cx="130" cy="112" r="37" fill="url(#centerGrad)"/>
+            <circle cx="130" cy="112" r="37" fill="none" stroke="#92400e" stroke-width="2"/>
+            <g id="seedDots"></g>
           </g>
-          <g id="petals"></g>
-          <circle id="bud" cx="110" cy="64" r="0" fill="#7fae4c"/>
-          <g id="seedDots"></g>
-          <ellipse id="seed" cx="110" cy="238" rx="7" ry="10" fill="#6b4a2b" transform="rotate(18 110 238)"/>
-          <path d="M38,248 C58,232 84,240 110,240 C136,240 162,232 182,248 C186,256 176,260 110,260 C44,260 34,256 38,248Z" fill="#8a6238"/>
-          <path d="M52,248 C76,240 144,240 168,248" fill="none" stroke="#75502c" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="72" cy="251" r="2.4" fill="#75502c"/><circle cx="132" cy="252" r="2.8" fill="#75502c"/><circle cx="154" cy="248" r="2" fill="#75502c"/>
+          <path d="M42,300 C66,284 98,292 130,292 C162,292 194,284 218,300 C222,309 208,312 130,312 C52,312 38,309 42,300Z" fill="#8a6238"/>
+          <path d="M60,300 C90,292 170,292 200,300" fill="none" stroke="#75502c" stroke-width="3" stroke-linecap="round"/>
         </svg>
-        <div class="sf-stage" id="sfStage">Semente plantada</div>
-        <div class="sf-next" id="sfNext">Cada sessão faz seu girassol crescer: broto, caule, folhas, botão e pétala por pétala.</div>
+        <div class="sf-stage" id="sfStage">Girassol radiante</div>
+        <div class="sf-next" id="sfNext">Ele já nasce aberto e cheio de pétalas. A cada sessão, brilha mais forte — até o florescer completo da semana 24.</div>
       </div>
       <div>
         <div class="pc-label">Seu progresso no plano de 24 semanas</div>
         <div class="pc-big"><span id="doneCount">0</span><small> de 48 sessões</small></div>
-        <p class="pc-msg" id="progressMsg">Avaliação feita e tratamento aceito — a semente foi plantada. Agora é constância: cada sessão conta.</p>
+        <p class="pc-msg" id="progressMsg">Avaliação feita e tratamento aceito — seu girassol já está plantado e radiante. Agora é constância: cada sessão faz ele brilhar mais.</p>
         <div class="bar"><i id="mainBar"></i></div>
-        <div class="milestones"><span class="on" id="ms0">🌱 Semente</span><span id="ms1">Broto</span><span id="ms2">Caule e folhas</span><span id="ms3">Botão</span><span id="ms4">Pétalas</span><span id="ms5">🌻 Semana 24</span></div>
+        <div class="milestones"><span class="on" id="ms0">🌻 Plantado</span><span id="ms1">Primeiras sessões</span><span id="ms2">Crescendo</span><span id="ms3">Fortalecendo</span><span id="ms4">Florescendo</span><span id="ms5">✨ Semana 24</span></div>
+        <div class="pct-stats">
+          <div class="pct-stat done-s"><b id="pctDone">0%</b><span>da 1ª fase já feito</span></div>
+          <div class="pct-stat left-s"><b id="pctLeft">100%</b><span>da 1ª fase ainda falta</span></div>
+        </div>
         <div class="long-note"><b>Um tratamento longo, sem pressa e sem pausa:</b> a recuperação é gradual e depende da sua aderência às sessões e às orientações de casa. São <b>24 semanas</b> neste primeiro ciclo; ao final, a dra. Andresa reavalia tudo com você e define, juntos, se é preciso mais tempo e quais serão os próximos passos.</div>
       </div>
     </div>
@@ -226,7 +265,8 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
       <p class="when" id="nextWhen">—</p>
       <ul id="nextItems"></ul>
       <div class="actions">
-        <button class="btn btn-gold" id="btnFui" type="button">Fui na fisioterapia hoje ✓</button>
+        <button class="btn btn-gold" id="btnFui" type="button">Sim, fui ✓</button>
+        <button class="btn btn-no" id="btnNao" type="button">Não fui</button>
         <a class="btn btn-wa" id="btnWaNext" href="https://wa.me/5531997867911" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2zm4.52 14.37c-.16.44-.91.84-1.27.89-.32.05-.73.07-1.18-.07-.27-.09-.62-.2-1.07-.4-1.88-.81-3.11-2.68-3.2-2.83-.09-.15-.76-1.01-.76-2.35s.38-1.59.64-1.9c.26-.31.56-.47.98-.3.42.18.91.99 1.65 1.65.95.84 1.75 1.1 2 1.23.25.12.4.1.54-.06.14-.17.62-.73.78-.97.17-.25.33-.21.56-.13.22.09 1.44.68 1.69.81.25.12.38.17.43.25.05.08.05.46-.11.9z"/></svg>
           Falar com a dra.</a>
@@ -237,9 +277,27 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
       <h3 id="celTitle">Parabéns, Vinícius!</h3>
       <p id="celText"></p>
       <div class="worked"><b>Hoje você trabalhou</b><ul id="celItems"></ul></div>
+      <div class="feedback">
+        <label for="feeling">Como você se sentiu após a sessão?</label>
+        <textarea id="feeling" maxlength="500" placeholder="Conte brevemente para a dra.: senti as pernas mais firmes, fiquei cansado, dormi melhor…"></textarea>
+        <small>Sua resposta vai direto para o WhatsApp da dra. Andresa ao tocar no botão abaixo.</small>
+      </div>
       <div class="actions">
-        <a class="btn btn-wa" id="btnWaDone" href="https://wa.me/5531997867911" target="_blank" rel="noopener">Contar para a dra. no WhatsApp</a>
+        <a class="btn btn-wa" id="btnWaDone" href="https://wa.me/5531997867911" target="_blank" rel="noopener">Enviar para a dra. no WhatsApp</a>
         <button class="btn btn-ghost" id="btnUndo" type="button">Desfazer</button>
+      </div>
+    </div>
+    <div class="miss" id="missPanel" role="status">
+      <h3>Tudo bem, Vinícius. Sem culpa. 🌻</h3>
+      <p>Imprevistos acontecem. Só me conte brevemente o que houve, para a dra. entender e remarcar com você — seu girassol continua radiante, esperando a próxima sessão.</p>
+      <div class="feedback">
+        <label for="missReason">Me conte mais sobre o motivo</label>
+        <textarea id="missReason" maxlength="500" placeholder="Ex.: estive doente, tive um imprevisto, me atrasei, não pude ir…"></textarea>
+        <small>Sua mensagem vai direto para o WhatsApp da dra. Andresa ao tocar no botão abaixo.</small>
+      </div>
+      <div class="actions">
+        <a class="btn btn-wa" id="btnWaMiss" href="https://wa.me/5531997867911" target="_blank" rel="noopener">Enviar para a dra. no WhatsApp</a>
+        <button class="btn btn-ghost" id="btnMissClose" type="button">Fechar</button>
       </div>
     </div>
   </section>
@@ -298,11 +356,11 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
     <div class="card pdf-card">
       <div class="sun" aria-hidden="true">🌻</div>
       <h3>Leve seu plano com você</h3>
-      <p>Gere um PDF resumido do seu plano de tratamento: objetivo, programação das 24 semanas, sessões já feitas e o resumo do que já foi trabalhado. É só tocar e baixar.</p>
+      <p>Um relatório visual, com pouco texto e muitos gráficos: seu girassol, o equilíbrio dos pilares, quanto da 1ª fase já foi feito e quanto ainda falta.</p>
       <div class="actions">
         <button class="btn btn-gold" id="btnPdf" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>
-          Gerar PDF do meu plano de tratamento</button>
+          Gerar meu relatório em PDF</button>
         <a class="btn btn-wa" href="https://wa.me/5531997867911?text=Ol%C3%A1%2C%20dra.%20Andresa!%20Sou%20o%20Vin%C3%ADcius%20e%20quero%20falar%20sobre%20meu%20plano%20de%20tratamento." target="_blank" rel="noopener">Falar com a dra.</a>
       </div>
       <p id="pdfMsg" role="status" style="min-height:22px;font-size:14px;color:var(--gold2)"></p>
@@ -319,8 +377,8 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
 </main>
 
 <div class="sticky"><div class="sticky-in">
-  <button class="btn btn-gold" id="btnFuiSticky" type="button" style="flex:1.5">Fui na fisioterapia hoje ✓</button>
-  <button class="btn btn-pdf" id="btnPdfSticky" type="button" style="border:1.5px solid var(--line)">PDF do plano</button>
+  <button class="btn btn-gold" id="btnFuiSticky" type="button" style="flex:1.4">Sim, fui ✓</button>
+  <button class="btn btn-no-sticky" id="btnNaoSticky" type="button">Não fui</button>
   <a class="btn btn-wa" href="https://wa.me/5531997867911?text=Ol%C3%A1%2C%20dra.%20Andresa!%20Sou%20o%20Vin%C3%ADcius." target="_blank" rel="noopener">WhatsApp</a>
 </div></div>
 
@@ -416,69 +474,85 @@ function barGradient(pct){
   var h=pct<.5?222-(222-158)*(pct/.5):158-(158-42)*((pct-.5)/.5);
   return "linear-gradient(90deg,hsl("+Math.round(h+18)+",62%,34%),hsl("+Math.round(h)+",72%,46%))";
 }
-/* Girassol */
+/* Girassol radiante: muitas pétalas douradas em 3 camadas, sempre aberto.
+   A cada sessão ele brilha mais (halo, raios, tamanho e sementes do miolo). */
 var SVGNS="http://www.w3.org/2000/svg";
-function petal(parent,fill,stroke){
-  var e=document.createElementNS(SVGNS,"ellipse");
-  e.setAttribute("cx","110");e.setAttribute("cy","30");e.setAttribute("rx","10.5");e.setAttribute("ry","25");
-  e.setAttribute("fill",fill);
-  if(stroke){e.setAttribute("stroke",stroke);e.setAttribute("stroke-width","1.4");e.setAttribute("stroke-dasharray","3 4");}
-  parent.appendChild(e);return e;
+var CX=130,CY=112;
+function makePetals(groupId,count,scale,fill,offset){
+  var g=document.getElementById(groupId),arr=[];
+  for(var i=0;i<count;i++){
+    var path=document.createElementNS(SVGNS,"path");
+    path.setAttribute("d","M0,-96 C15,-74 17,-40 0,-16 C-17,-40 -15,-74 0,-96Z");
+    path.setAttribute("fill",fill);
+    path.setAttribute("stroke","rgba(180,83,9,.35)");
+    path.setAttribute("stroke-width","1");
+    var vein=document.createElementNS(SVGNS,"path");
+    vein.setAttribute("d","M0,-90 C2,-66 2,-40 0,-20");
+    vein.setAttribute("fill","none");vein.setAttribute("stroke","rgba(217,119,6,.45)");vein.setAttribute("stroke-width","1.6");
+    var holder=document.createElementNS(SVGNS,"g");
+    holder.appendChild(path);holder.appendChild(vein);
+    holder.setAttribute("transform","translate("+CX+" "+CY+") rotate("+(offset+i*360/count)+") scale("+scale+")");
+    g.appendChild(holder);arr.push(holder);
+  }
+  return arr;
 }
-var ghostPetals=[],petals=[];
-for(var gi=0;gi<12;gi++){var gp=petal(document.getElementById("ghostPetals"),"rgba(230,200,122,.14)","#d9c27a");gp.setAttribute("transform","rotate("+(gi*30)+" 110 64)");ghostPetals.push(gp);}
-for(var pi2=0;pi2<12;pi2++){petals.push(petal(document.getElementById("petals"),pi2%2?"#f2b705":"#f7c948"));}
-var leafDefs=[{x:109,y:196,dir:-1,at:8},{x:111,y:172,dir:1,at:14},{x:109,y:148,dir:-1,at:20},{x:111,y:126,dir:1,at:26}];
-var leafEls=leafDefs.map(function(L){
+makePetals("petalsOuter",24,1,"url(#petalOuter)",0);
+makePetals("petalsMid",20,.84,"url(#petalMid)",9);
+makePetals("petalsInner",16,.66,"url(#petalInner)",4);
+/* raios de luz atrás da flor */
+(function(){
+  var g=document.getElementById("sunRays");
+  for(var i=0;i<16;i++){
+    var a=i*Math.PI/8,line=document.createElementNS(SVGNS,"line");
+    line.setAttribute("x1",CX+Math.cos(a)*104);line.setAttribute("y1",CY+Math.sin(a)*104);
+    line.setAttribute("x2",CX+Math.cos(a)*120);line.setAttribute("y2",CY+Math.sin(a)*120);
+    g.appendChild(line);
+  }
+})();
+/* folhas grandes e viçosas, sempre presentes */
+var leafDefs=[{x:128,y:252,dir:-1,s:1.15},{x:132,y:224,dir:1,s:1.3},{x:128,y:196,dir:-1,s:1.05},{x:132,y:172,dir:1,s:.9}];
+leafDefs.forEach(function(L){
   var g=document.createElementNS(SVGNS,"g");
   var p=document.createElementNS(SVGNS,"path");
-  p.setAttribute("d","M0,0 C16,-15 38,-14 50,0 C38,13 15,12 0,0Z");p.setAttribute("fill","#4da653");
+  p.setAttribute("d","M0,0 C20,-20 48,-18 64,0 C48,17 19,15 0,0Z");p.setAttribute("fill","#3e9e4f");
   var v=document.createElementNS(SVGNS,"path");
-  v.setAttribute("d","M2,0 C16,-3 34,-3 47,0");v.setAttribute("fill","none");v.setAttribute("stroke","#35703c");v.setAttribute("stroke-width","1.6");
-  g.appendChild(p);g.appendChild(v);document.getElementById("leaves").appendChild(g);return g;
+  v.setAttribute("d","M3,0 C22,-4 44,-4 60,0");v.setAttribute("fill","none");v.setAttribute("stroke","#2f7d3a");v.setAttribute("stroke-width","2");
+  g.appendChild(p);g.appendChild(v);
+  g.setAttribute("transform","translate("+L.x+" "+L.y+") scale("+(L.dir*L.s)+" "+L.s+") rotate(-16)");
+  document.getElementById("leaves").appendChild(g);
 });
+/* sementes do miolo: acendem conforme as sessões */
 var seedDots=[];
-for(var si2=0;si2<14;si2++){
-  var c=document.createElementNS(SVGNS,"circle");
-  var ang=si2*2.4,rad=4+(si2%3)*5;
-  c.setAttribute("cx",110+Math.cos(ang)*rad);c.setAttribute("cy",64+Math.sin(ang)*rad);
-  c.setAttribute("r","1.8");c.setAttribute("fill","#5a3d1e");c.setAttribute("opacity","0");
-  document.getElementById("seedDots").appendChild(c);seedDots.push(c);
-}
+(function(){
+  var g=document.getElementById("seedDots");
+  for(var i=0;i<70;i++){
+    var ang=i*2.39996,rad=3.2*Math.sqrt(i);
+    if(rad>31)break;
+    var c=document.createElementNS(SVGNS,"circle");
+    c.setAttribute("cx",CX+Math.cos(ang)*rad);c.setAttribute("cy",CY+Math.sin(ang)*rad);
+    c.setAttribute("r","2.1");c.setAttribute("fill","#fbbf24");c.setAttribute("opacity",".28");
+    g.appendChild(c);seedDots.push(c);
+  }
+})();
 function stageInfo(done){
-  if(done===0)return["Semente plantada","Cada sessão faz seu girassol crescer: broto, caule, folhas, botão e pétala por pétala, até florir na semana 24."];
-  if(done<4)return["A semente despertou","O broto está a caminho. Continue vindo: as primeiras folhas nascem nas próximas sessões."];
-  if(done<8)return["Broto nascendo 🌱","Seu girassol brotou! No próximo bloco, o caule começa a crescer."];
-  if(done<16)return["Caule crescendo","O caule está subindo e as primeiras folhas se abrindo. Constância é o adubo."];
-  if(done<24)return["Folhas se abrindo","Metade do caminho se aproxima: folhas abertas, corpo respondendo ao cuidado."];
-  if(done<32)return["Botão se formando","O botão da flor está se formando. As pétalas começam a abrir no próximo bloco."];
-  if(done<44)return["Pétalas se abrindo","Pétala por pétala, seu girassol está florindo. Não pare agora!"];
-  if(done<48)return["Quase florindo 🌻","Faltam poucas sessões para o girassol completo das 24 semanas."];
-  return["Girassol completo 🌻","Você completou as 24 semanas! Agora é reavaliar com a dra. e decidir os próximos passos."];
+  if(done===0)return["Girassol radiante 🌻","Ele já nasce aberto e cheio de pétalas. A cada sessão, brilha mais forte — até o florescer completo da semana 24."];
+  if(done<8)return["Brilhando nas primeiras sessões","Pétalas abertas e douradas. Continue vindo: o brilho aumenta a cada sessão."];
+  if(done<16)return["Crescendo com força","Folhas viçosas e flor radiante — seu corpo está respondendo ao cuidado."];
+  if(done<24)return["Fortalecendo, rumo à metade","O miolo vai se enchendo de sementes douradas, sessão após sessão."];
+  if(done<32)return["Florescendo","Mais da metade da 1ª fase: o girassol está no seu esplendor. Não pare agora!"];
+  if(done<44)return["Radiante, quase completo","Pétalas em camadas, brilho no máximo se aproximando. Reta final da 1ª fase!"];
+  if(done<48)return["Quase no florescer completo ✨","Faltam poucas sessões para fechar as 24 semanas da 1ª fase."];
+  return["Florescer completo 🌻","Você completou a 1ª fase de 24 semanas! Agora é reavaliar com a dra. e decidir os próximos passos."];
 }
 function drawSunflower(done){
-  var seed=document.getElementById("seed");
-  seed.setAttribute("opacity",done===0?"1":String(clamp(1-done/3,0,1)));
-  var sproutScale=clamp(done/4,0,1)*(done>14?clamp(1-(done-14)/6,0,1):1);
-  document.getElementById("sprout").setAttribute("transform","translate(110 238) scale("+sproutScale+") translate(-110 -238)");
-  document.getElementById("sprout").setAttribute("opacity",sproutScale>0.02?"1":"0");
-  var stemGrow=clamp((done-2)/22,0,1);
-  document.getElementById("stem").setAttribute("stroke-dashoffset",String(165*(1-stemGrow)));
-  leafDefs.forEach(function(L,i){
-    var s=clamp((done-L.at+1)/3,0,1);
-    leafEls[i].setAttribute("transform","translate("+L.x+" "+L.y+") scale("+(L.dir*s)+" "+s+") rotate(-14)");
-    leafEls[i].setAttribute("opacity",s>0.02?"1":"0");
-  });
-  var budScale=clamp((done-22)/10,0,1);
-  var bud=document.getElementById("bud");
-  bud.setAttribute("r",String(19*budScale));
-  bud.setAttribute("fill",done>=32?"#7a5230":"#7fae4c");
-  seedDots.forEach(function(c){c.setAttribute("opacity",done>=34?"0.85":"0");});
-  petals.forEach(function(p,i){
-    var s=clamp((done-(31+i))/2,0,1);
-    p.setAttribute("transform","rotate("+(i*30)+" 110 64) translate(110 64) scale("+s+") translate(-110 -64)");
-    p.setAttribute("opacity",s>0.02?"1":"0");
-  });
+  var pct=TOTAL?done/TOTAL:0;
+  var bloomScale=.9+.13*pct;
+  document.getElementById("bloom").setAttribute("transform",
+    "translate("+CX+" "+CY+") scale("+bloomScale+") translate("+(-CX)+" "+(-CY)+")");
+  document.getElementById("sunGlow").setAttribute("opacity",String(.5+.5*pct));
+  document.getElementById("sunRays").setAttribute("opacity",String(.3+.6*pct));
+  var lit=Math.round(seedDots.length*(.25+.75*pct));
+  seedDots.forEach(function(c,i){c.setAttribute("opacity",i<lit?".95":".28");});
   var info=stageInfo(done);
   document.getElementById("sfStage").textContent=info[0];
   document.getElementById("sfNext").textContent=info[1];
@@ -533,6 +607,8 @@ function render(){
   var done=sessions.filter(function(s){return s.done;}).length;
   var pct=done/TOTAL;
   document.getElementById("doneCount").textContent=done;
+  document.getElementById("pctDone").textContent=Math.round(pct*100)+"%";
+  document.getElementById("pctLeft").textContent=(100-Math.round(pct*100))+"%";
   var mainBar=document.getElementById("mainBar");
   mainBar.style.width=Math.max(Math.round(pct*100),done?3:0)+"%";
   mainBar.style.background=barGradient(pct);
@@ -540,7 +616,7 @@ function render(){
     document.getElementById(id).className=done>=[0,4,12,26,34,48][i]?"on":"";
   });
   var msg=document.getElementById("progressMsg");
-  if(done===0)msg.textContent="Avaliação feita e tratamento aceito — a semente foi plantada. Agora é constância: cada sessão conta.";
+  if(done===0)msg.textContent="Avaliação feita e tratamento aceito — seu girassol já está plantado e radiante. Agora é constância: cada sessão faz ele brilhar mais.";
   else if(done<12)msg.textContent="Você começou! "+Math.round(pct*100)+"% das 24 semanas concluídas. O corpo responde a quem aparece.";
   else if(done<24)msg.textContent=Math.round(pct*100)+"% do plano concluído. A constância está construindo a sua recuperação.";
   else if(done<TOTAL)msg.textContent=Math.round(pct*100)+"% do plano concluído — seu girassol está florindo. Não pare agora.";
@@ -566,6 +642,7 @@ function render(){
     }
   });
   var btnFui=document.getElementById("btnFui"),btnSticky=document.getElementById("btnFuiSticky");
+  var btnNao=document.getElementById("btnNao"),btnNaoSticky=document.getElementById("btnNaoSticky");
   if(ni===-1){
     document.getElementById("nextLabel").textContent="Ciclo de 24 semanas concluído";
     document.getElementById("nextTitle").textContent="Seu girassol floriu! 🌻";
@@ -573,6 +650,7 @@ function render(){
     document.getElementById("nextItems").innerHTML="";
     btnFui.disabled=true;btnFui.textContent="Plano concluído ✓";
     btnSticky.disabled=true;btnSticky.textContent="Plano concluído ✓";
+    btnNao.disabled=true;btnNaoSticky.disabled=true;
     document.getElementById("btnWaNext").href=wa("Olá, dra. Andresa! Sou o Vinícius, completei as 24 semanas do meu plano. Podemos marcar a reavaliação final?");
   }else{
     var s=sessions[ni];
@@ -580,8 +658,9 @@ function render(){
     document.getElementById("nextTitle").textContent=s.title;
     document.getElementById("nextWhen").textContent=fmt(s.date)+" · Av. Brasil, 595, sala 302 · Iguaçu, Ipatinga/MG"+(s.holiday?" · feriado: remarcar com a dra.":"");
     document.getElementById("nextItems").innerHTML=s.items.map(function(it){return "<li>"+it+"</li>";}).join("");
-    btnFui.disabled=false;btnFui.textContent="Fui na fisioterapia hoje ✓";
-    btnSticky.disabled=false;btnSticky.textContent="Fui na fisioterapia hoje ✓";
+    btnFui.disabled=false;btnFui.textContent="Sim, fui ✓";
+    btnSticky.disabled=false;btnSticky.textContent="Sim, fui ✓";
+    btnNao.disabled=false;btnNaoSticky.disabled=false;
     document.getElementById("btnWaNext").href=wa("Olá, dra. Andresa! Sou o Vinícius. Confirmando minha sessão de "+fmtShort(s.date)+" às 19h: "+s.title+".");
   }
 }
@@ -597,23 +676,60 @@ function confetti(){
     (function(el){setTimeout(function(){el.remove();},2600);})(c);
   }
 }
+var lastSessionInfo=null;
+function updateWaDone(){
+  if(!lastSessionInfo)return;
+  var s=lastSessionInfo.session,done=lastSessionInfo.done;
+  var feeling=document.getElementById("feeling").value.trim();
+  var text="Olá, dra. Andresa! Sou o Vinícius. Sim, fui na fisioterapia ("+fmtShort(s.date)+") e trabalhei: "+s.items.join("; ")+". Já são "+done+" de "+TOTAL+" sessões da 1ª fase (24 semanas).";
+  if(feeling)text+=" Como me senti após a sessão: "+feeling;
+  document.getElementById("btnWaDone").href=wa(text);
+}
 function markDone(){
   var ni=nextIndex();if(ni===-1)return;
   var s=sessions[ni];s.done=true;lastDone=ni;
   var done=sessions.filter(function(x){return x.done;}).length;
+  lastSessionInfo={session:s,done:done};
+  document.getElementById("missPanel").classList.remove("show");
   document.getElementById("celTitle").textContent="Parabéns, Vinícius! 🌻";
-  document.getElementById("celText").textContent="Sessão de "+fmtShort(s.date)+" registrada — "+done+" de "+TOTAL+" concluídas ("+Math.round(done/TOTAL*100)+"% das 24 semanas). Seu girassol cresceu: "+stageInfo(done)[0].toLowerCase()+". É assim, um passo de cada vez, que o movimento volta. Não perca a próxima sessão!";
+  document.getElementById("celText").textContent="Sessão de "+fmtShort(s.date)+" registrada — "+done+" de "+TOTAL+" concluídas ("+Math.round(done/TOTAL*100)+"% da 1ª fase; faltam "+(100-Math.round(done/TOTAL*100))+"%). Seu girassol está "+stageInfo(done)[0].toLowerCase()+". É assim, um passo de cada vez, que o movimento volta. Não perca a próxima sessão!";
   document.getElementById("celItems").innerHTML=s.items.map(function(it){return "<li>"+it+"</li>";}).join("");
-  document.getElementById("btnWaDone").href=wa("Olá, dra. Andresa! Sou o Vinícius. Fui na fisioterapia hoje ("+fmtShort(s.date)+") e trabalhei: "+s.items.join("; ")+". Já são "+done+" de "+TOTAL+" sessões do meu plano de 24 semanas!");
+  updateWaDone();
   var cel=document.getElementById("celebrate");
   cel.classList.add("show");render();confetti();
   cel.scrollIntoView({behavior:"smooth",block:"center"});
 }
 document.getElementById("btnFui").addEventListener("click",markDone);
 document.getElementById("btnFuiSticky").addEventListener("click",markDone);
+document.getElementById("feeling").addEventListener("input",updateWaDone);
 document.getElementById("btnUndo").addEventListener("click",function(){
-  if(lastDone>=0){sessions[lastDone].done=false;lastDone=-1;}
+  if(lastDone>=0){sessions[lastDone].done=false;lastDone=-1;lastSessionInfo=null;}
   document.getElementById("celebrate").classList.remove("show");render();
+});
+/* Não fui: motivo breve enviado direto ao WhatsApp da dra. (página estática não salva) */
+function updateWaMiss(){
+  var ni=nextIndex();
+  var reason=document.getElementById("missReason").value.trim();
+  var text="Olá, dra. Andresa! Sou o Vinícius. Não consegui ir à sessão";
+  if(ni>=0){var s=sessions[ni];text+=" de "+fmtShort(s.date)+" ("+s.title+")";}
+  text+=".";
+  if(reason)text+=" Me conte mais sobre o motivo: "+reason;
+  text+=" Podemos remarcar?";
+  document.getElementById("btnWaMiss").href=wa(text);
+}
+function markMissed(){
+  document.getElementById("celebrate").classList.remove("show");
+  updateWaMiss();
+  var panel=document.getElementById("missPanel");
+  panel.classList.add("show");
+  panel.scrollIntoView({behavior:"smooth",block:"center"});
+  document.getElementById("missReason").focus();
+}
+document.getElementById("btnNao").addEventListener("click",markMissed);
+document.getElementById("btnNaoSticky").addEventListener("click",markMissed);
+document.getElementById("missReason").addEventListener("input",updateWaMiss);
+document.getElementById("btnMissClose").addEventListener("click",function(){
+  document.getElementById("missPanel").classList.remove("show");
 });
 function generatePDF(){
   var msg=document.getElementById("pdfMsg");
@@ -622,101 +738,243 @@ function generatePDF(){
     return;
   }
   var doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
-  var W=210,H=297,M=18,y=0;
+  var W=210,H=297,M=16;
+  var NAVY=[10,31,68],NAVY2=[18,44,92],GOLD=[197,162,83],GOLD2=[230,200,122],
+      AMBER=[245,158,11],YELLOW=[255,198,26],GREEN=[30,158,106],INK=[38,50,74],
+      MUTED=[102,115,138],LINE=[227,231,238],CREAM=[253,243,215];
   var doneList=sessions.filter(function(s){return s.done;});
-  var done=doneList.length,pct=Math.round(done/TOTAL*100);
+  var done=doneList.length,pct=Math.round(done/TOTAL*100),left=100-pct;
   var ni=nextIndex();
-  function header(){
-    doc.setFillColor(10,31,68);doc.rect(0,0,W,34,"F");
-    doc.setFillColor(197,162,83);doc.rect(0,34,W,1.6,"F");
-    doc.setTextColor(255,255,255);doc.setFont("times","bold");doc.setFontSize(19);
-    doc.text("Dra. Andresa Augusto",M,15);
-    doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(230,200,122);
-    doc.text("Fisioterapeuta · CREFITO 409314-F · @dra.andresa.augustosm",M,21.5);
-    doc.setTextColor(219,228,244);doc.setFontSize(9);
-    doc.text("Av. Brasil, 595, sala 302 · Iguaçu · Ipatinga/MG · WhatsApp (31) 99786-7911",M,27.5);
-    y=46;
-  }
-  function footer(){
-    doc.setFont("helvetica","italic");doc.setFontSize(9.5);doc.setTextColor(102,115,138);
-    doc.text("“A vida acontece em movimento.”",W/2,H-14,{align:"center"});
-    doc.setFont("helvetica","normal");doc.setFontSize(8);
-    doc.text("Plano de tratamento — Vinícius · página "+doc.getNumberOfPages(),W/2,H-9,{align:"center"});
-  }
-  function ensure(space){if(y+space>H-20){footer();doc.addPage();header();}}
-  function title(t){
-    ensure(14);doc.setFont("times","bold");doc.setFontSize(15);doc.setTextColor(10,31,68);
-    doc.text(t,M,y);y+=2.2;
-    doc.setDrawColor(197,162,83);doc.setLineWidth(.6);doc.line(M,y,M+26,y);y+=6;
-  }
-  function para(t,size){
-    doc.setFont("helvetica","normal");doc.setFontSize(size||10.5);doc.setTextColor(38,50,74);
-    var lines=doc.splitTextToSize(t,W-M*2);
-    lines.forEach(function(l){ensure(6);doc.text(l,M,y);y+=5.4;});
-    y+=2;
-  }
-  function bullet(t){
-    doc.setFont("helvetica","normal");doc.setFontSize(10.5);doc.setTextColor(38,50,74);
-    var lines=doc.splitTextToSize(t,W-M*2-7);
-    lines.forEach(function(l,i){
-      ensure(6);
-      if(i===0){doc.setFillColor(197,162,83);doc.circle(M+1.6,y-1.4,1.1,"F");}
-      doc.text(l,M+7,y);y+=5.4;
-    });
-    y+=1;
-  }
-  header();
-  doc.setFont("times","bold");doc.setFontSize(24);doc.setTextColor(10,31,68);
-  doc.text("Plano de Tratamento",M,y);y+=9;
-  doc.setFont("helvetica","normal");doc.setFontSize(11.5);doc.setTextColor(102,115,138);
   var hoje=new Date();
-  doc.text("Paciente: Vinícius · Resumo gerado em "+hoje.getDate()+"/"+(hoje.getMonth()+1)+"/"+hoje.getFullYear(),M,y);y+=10;
-
-  title("Caso e objetivo");
-  para("Caso geral: polineuropatia sensitivo-motora axonal distal, em acompanhamento fisioterapêutico a partir da avaliação de 11/12/2026.");
-  para("Objetivo: recuperação gradual de sensibilidade, propriocepção, equilíbrio, força e marcha, com aderência e cuidado contínuo. É um tratamento longo: o primeiro ciclo tem 24 semanas e, ao final, é feita uma reavaliação completa para decidir, em conjunto, se é preciso mais tempo e quais serão os próximos passos.");
-
-  title("O que está sendo feito");
-  bullet("Recuperação sensitiva de pés e mãos, com estímulos graduais.");
-  bullet("Propriocepção e equilíbrio, com desafios progressivos e seguros.");
-  bullet("Ativação muscular e ganho de força com carga gradual, inclusive com halteres do consultório, conforme técnica e recuperação.");
-  bullet("Treino de marcha e função no dia a dia, com proteção de pés e mãos e prevenção de quedas.");
-  bullet("Acompanhamento em equipe multidisciplinar, junto ao cuidado médico e nutricional.");
-
-  title("Programação");
-  para("24 semanas iniciais · 48 sessões previstas · quartas e sextas-feiras, às 19h, no consultório em Ipatinga/MG (Av. Brasil, 595, sala 302, Iguaçu). Seis blocos de 4 semanas, com reavaliação ao fim de cada bloco e reavaliação completa na semana 24. Sessões em feriado são remarcadas em comum acordo.");
-  PHASES.forEach(function(ph,i){
-    bullet("Bloco "+(i+1)+" — "+ph.name+" ("+ph.weeks.toLowerCase()+"): "+ph.focus+".");
-  });
-
-  title("Progresso até aqui");
-  para(done+" de "+TOTAL+" sessões feitas ("+pct+"% do plano de 24 semanas). Etapa do girassol: "+stageInfo(done)[0]+".");
+  function fill(c){doc.setFillColor(c[0],c[1],c[2]);}
+  function stroke(c){doc.setDrawColor(c[0],c[1],c[2]);}
+  function text(c){doc.setTextColor(c[0],c[1],c[2]);}
+  function card(x,y,w,h,bg){
+    fill(bg||[255,255,255]);stroke(LINE);doc.setLineWidth(.35);
+    doc.roundedRect(x,y,w,h,4,4,"FD");
+  }
+  function cardTitle(x,y,t){
+    doc.setFont("helvetica","bold");doc.setFontSize(8.5);text(GOLD);
+    doc.text(t.toUpperCase(),x,y);
+    fill(GOLD);doc.rect(x,y+1.6,12,.7,"F");
+  }
+  function barH(x,y,w,h,frac,color){
+    fill([233,237,243]);doc.roundedRect(x,y,w,h,h/2,h/2,"F");
+    if(frac>0){fill(color);doc.roundedRect(x,y,Math.max(w*frac,h),h,h/2,h/2,"F");}
+  }
+  /* ---------- cabeçalho clean ---------- */
+  fill(NAVY);doc.rect(0,0,W,30,"F");
+  fill(GOLD);doc.rect(0,30,W,1.4,"F");
+  doc.setFont("times","bold");doc.setFontSize(19);text([255,255,255]);
+  doc.text("Dra. Andresa Augusto",M,14);
+  doc.setFont("helvetica","normal");doc.setFontSize(9);text(GOLD2);
+  doc.text("Fisioterapeuta · CREFITO 409314-F",M,20);
+  doc.setFontSize(8.5);text([219,228,244]);
+  doc.text("Av. Brasil, 595, sala 302 · Iguaçu · Ipatinga/MG",M,25.5);
+  doc.setFont("times","italic");doc.setFontSize(12.5);text(GOLD2);
+  doc.text("A vida acontece em movimento.",W-M,16,{align:"right"});
+  doc.setFont("helvetica","normal");doc.setFontSize(8.5);text([219,228,244]);
+  doc.text("WhatsApp (31) 99786-7911 · @dra.andresa.augustosm",W-M,22,{align:"right"});
+  doc.link(W-88,18,72,6,{url:"https://wa.me/5531997867911"});
+  /* ---------- título ---------- */
+  var y=42;
+  doc.setFont("times","bold");doc.setFontSize(25);text(NAVY);
+  doc.text("Relatório de Evolução",M,y);
+  doc.setFont("helvetica","bold");doc.setFontSize(10);text(GOLD);
+  doc.text("1ª FASE · 24 SEMANAS",W-M,y-4,{align:"right"});
+  doc.setFont("helvetica","normal");doc.setFontSize(9);text(MUTED);
+  doc.text(hoje.getDate()+"/"+(hoje.getMonth()+1)+"/"+hoje.getFullYear(),W-M,y+1.5,{align:"right"});
+  y+=6.5;
+  doc.setFontSize(10.5);text(INK);
+  doc.text("Vinícius Magalhães Ferreira",M,y);
+  doc.setFontSize(9.5);text(MUTED);
+  doc.text("Polineuropatia sensitivo-motora axonal distal · quartas e sextas, 19h",M+52,y);
+  /* ---------- linha 1: donut + girassol ---------- */
+  var topY=54,topH=60;
+  card(M,topY,86,topH);
+  cardTitle(M+6,topY+8,"Progresso da 1ª fase");
+  var cx=M+27,cy=topY+35,r=19;
+  stroke([233,237,243]);doc.setLineWidth(6.5);doc.circle(cx,cy,r,"S");
+  if(pct>0){
+    stroke(AMBER);doc.setLineWidth(6.5);
+    if(doc.setLineCap)doc.setLineCap("round");
+    var steps=Math.max(2,Math.round(pct*1.2));
+    for(var i=0;i<steps;i++){
+      var a1=-Math.PI/2+(i/steps)*(pct/100)*Math.PI*2;
+      var a2=-Math.PI/2+((i+1)/steps)*(pct/100)*Math.PI*2;
+      doc.line(cx+Math.cos(a1)*r,cy+Math.sin(a1)*r,cx+Math.cos(a2)*r,cy+Math.sin(a2)*r);
+    }
+  }
+  doc.setFont("times","bold");doc.setFontSize(24);text(NAVY);
+  doc.text(pct+"%",cx,cy+1.5,{align:"center"});
+  doc.setFont("helvetica","normal");doc.setFontSize(8);text(MUTED);
+  doc.text("feito",cx,cy+7,{align:"center"});
+  var lx=M+54,ly=topY+22;
+  fill(AMBER);doc.circle(lx,ly-1.2,2,"F");
+  doc.setFont("helvetica","bold");doc.setFontSize(13);text(NAVY);
+  doc.text(pct+"% feito",lx+5,ly);
+  ly+=9;fill([203,213,225]);doc.circle(lx,ly-1.2,2,"F");
+  doc.text(left+"% falta",lx+5,ly);
+  ly+=9;doc.setFont("helvetica","normal");doc.setFontSize(9.5);text(MUTED);
+  doc.text(done+" de "+TOTAL+" sessões",lx+5,ly);
+  ly+=6;doc.text("Faltam "+(TOTAL-done)+" sessões",lx+5,ly);
+  /* girassol */
+  var fx=M+92,fw=W-M-fx;
+  card(fx,topY,fw,topH,CREAM);
+  cardTitle(fx+6,topY+8,"Como está a sua flor");
+  var gx=fx+22,gy=topY+30;
+  /* halo */
+  fill([255,233,138]);doc.circle(gx,gy,22,"F");
+  fill([255,240,180]);doc.circle(gx,gy,18,"F");
+  /* caule e folhas */
+  stroke([47,125,58]);doc.setLineWidth(2.6);
+  doc.line(gx,gy+10,gx,topY+topH-6);
+  function leafPdf(x,yy,dir){
+    fill([62,158,79]);
+    doc.lines([[dir*13,-5],[dir*2,6],[-dir*13,3],[-dir*2,-4]],x,yy,[1,1],"F",true);
+  }
+  leafPdf(gx,topY+topH-14,-1);leafPdf(gx,topY+topH-21,1);
+  /* pétalas em 3 camadas */
+  function petalLayer(count,scale,color,offset){
+    fill(color);
+    for(var i=0;i<count;i++){
+      var a=offset+i*Math.PI*2/count;
+      var dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx;
+      var base=6*scale,wid=4.2*scale,tip=24*scale,mid=15*scale;
+      var x0=gx+dx*base,y0=gy+dy*base;
+      var x1=gx+dx*mid+px*wid,y1=gy+dy*mid+py*wid;
+      var x2=gx+dx*tip,y2=gy+dy*tip;
+      var x3=gx+dx*mid-px*wid,y3=gy+dy*mid-py*wid;
+      doc.lines([[x1-x0,y1-y0],[x2-x1,y2-y1],[x3-x2,y3-y2],[x0-x3,y0-y3]],x0,y0,[1,1],"F",true);
+    }
+  }
+  petalLayer(24,1,[247,181,0],0);
+  petalLayer(20,.84,YELLOW,.16);
+  petalLayer(16,.66,[253,224,71],.08);
+  fill([113,63,18]);doc.circle(gx,gy,10.5,"F");
+  fill([251,191,36]);
+  var litSeeds=Math.round(26*(.25+.75*done/TOTAL));
+  for(var si=0;si<26;si++){
+    var sa=si*2.39996,sr=1.7*Math.sqrt(si);
+    if(sr>8.6)break;
+    if(si<litSeeds)doc.circle(gx+Math.cos(sa)*sr,gy+Math.sin(sa)*sr,.75,"F");
+  }
+  fill([138,98,56]);doc.ellipse(gx,topY+topH-5,17,3.2,"F");
+  var tx=fx+48,tw=fw-54;
+  doc.setFont("times","bold");doc.setFontSize(14);text(NAVY);
+  var stageLines=doc.splitTextToSize(stageInfo(done)[0].replace(/ 🌻| ✨/g,""),tw);
+  doc.text(stageLines,tx,topY+19);
+  var sy=topY+19+stageLines.length*5.4+1.5;
+  doc.setFont("helvetica","normal");doc.setFontSize(8.5);text([92,77,34]);
+  var phrase=done===0?"Aberta e radiante desde o início.":
+    done<TOTAL?"Radiante, brilhando mais a cada sessão.":"Florescer completo da 1ª fase!";
+  var phLines=doc.splitTextToSize(phrase,tw);
+  doc.text(phLines,tx,sy);sy+=phLines.length*4.2+3;
+  /* equilíbrio entre pilares */
+  var pillarVals=PILLARS.map(function(p,i){return pillarPct(i);});
+  var spread=Math.max.apply(null,pillarVals)-Math.min.apply(null,pillarVals);
+  var balance=done===0?0:Math.round((1-spread)*100);
+  doc.setFont("helvetica","bold");doc.setFontSize(8.5);text(NAVY);
+  doc.text("Equilíbrio do plano",tx,sy);
+  doc.setFontSize(11);text(GREEN);
+  doc.text(done===0?"começando":balance+"%",tx+tw,sy,{align:"right"});
+  barH(tx,sy+2.5,tw,3.4,done===0?0:balance/100,GREEN);
+  doc.setFont("helvetica","normal");doc.setFontSize(7.5);text(MUTED);
+  doc.text("entre os 4 pilares",tx,sy+10);
+  /* ---------- pilares ---------- */
+  var py=topY+topH+5,ph2=46;
+  card(M,py,W-M*2,ph2);
+  cardTitle(M+6,py+8,"Equilíbrio e progresso por pilar");
+  var pillarColors=[NAVY2,[14,116,144],AMBER,GREEN];
   PILLARS.forEach(function(p,i){
-    bullet(p.name+": "+Math.round(pillarPct(i)*100)+"% do caminho neste pilar.");
+    var rowY=py+15+i*8.5;
+    doc.setFont("helvetica","bold");doc.setFontSize(9.5);text(NAVY);
+    doc.text(p.name,M+6,rowY);
+    var pp=Math.round(pillarVals[i]*100);
+    barH(M+62,rowY-3.2,92,4,pillarVals[i],pillarColors[i]);
+    doc.setFontSize(10.5);text(NAVY);
+    doc.text(pp+"%",W-M-6,rowY,{align:"right"});
   });
+  /* ---------- blocos ---------- */
+  var by=py+ph2+5,bh=44;
+  card(M,by,W-M*2,bh);
+  cardTitle(M+6,by+8,"Os 6 blocos da 1ª fase");
+  var colW=(W-M*2-12)/6;
+  PHASES.forEach(function(phase,i){
+    var blockDone=sessions.filter(function(s){return s.phase===i&&s.done;}).length;
+    var x=M+6+i*colW+colW/2;
+    var barTop=by+13,barHgt=16;
+    fill([233,237,243]);doc.roundedRect(x-5,barTop,10,barHgt,2,2,"F");
+    if(blockDone>0){
+      fill(blockDone===8?GREEN:AMBER);
+      var fh=barHgt*blockDone/8;
+      doc.roundedRect(x-5,barTop+barHgt-fh,10,fh,2,2,"F");
+    }
+    doc.setFont("helvetica","bold");doc.setFontSize(9);text(NAVY);
+    doc.text(blockDone+"/8",x,barTop+barHgt+5.5,{align:"center"});
+    doc.setFont("helvetica","normal");doc.setFontSize(7.6);text(MUTED);
+    var nameLines=doc.splitTextToSize(phase.name.replace(":",""),colW-2);
+    doc.text(nameLines.slice(0,2),x,barTop+barHgt+10,{align:"center"});
+  });
+  /* ---------- próxima / já feito ---------- */
+  var ny=by+bh+5,nh=44,nw=(W-M*2-6)/2;
+  card(M,ny,nw,nh);
+  cardTitle(M+6,ny+8,"O que está indo fazer");
   if(ni>=0){
     var s=sessions[ni];
-    para("Próxima sessão: "+fmt(s.date)+" — "+s.title+" (semana "+s.week+" de 24).");
-  }else{
-    para("Ciclo de 24 semanas concluído. Próximo passo: reavaliação final com a dra. Andresa.");
-  }
-
-  title("Resumo do que já foi feito");
-  if(done===0){
-    para("Avaliação realizada em 11/12/2026 e plano de 24 semanas definido. Nenhuma sessão registrada ainda — a primeira está programada para "+fmt(sessions[0].date)+": "+sessions[0].title+". A semente foi plantada; cada sessão faz o girassol crescer.");
-  }else{
-    doneList.forEach(function(s){
-      bullet(fmtShort(s.date)+" · Semana "+s.week+" — "+s.title+": "+s.items.join("; ")+".");
+    doc.setFont("times","bold");doc.setFontSize(13.5);text(NAVY);
+    var tLines=doc.splitTextToSize(s.title,nw-12);
+    doc.text(tLines,M+6,ny+16);
+    var iy=ny+16+tLines.length*5.6+1;
+    doc.setFont("helvetica","bold");doc.setFontSize(9);text(GOLD);
+    doc.text(fmt(s.date)+" · semana "+s.week+"/24",M+6,iy);iy+=6;
+    doc.setFont("helvetica","normal");doc.setFontSize(9);text(INK);
+    s.items.forEach(function(it){
+      var lines=doc.splitTextToSize("•  "+it,nw-12);
+      doc.text(lines.slice(0,2),M+6,iy);iy+=lines.slice(0,2).length*4.4+1;
     });
+  }else{
+    doc.setFont("times","bold");doc.setFontSize(13.5);text(NAVY);
+    doc.text("Reavaliação final",M+6,ny+17);
+    doc.setFont("helvetica","normal");doc.setFontSize(9.5);text(INK);
+    doc.text(doc.splitTextToSize("1ª fase completa. Decidir com a dra. os próximos passos.",nw-12),M+6,ny+24);
   }
-  y+=4;
-  para("Investimento: valor e forma de pagamento combinados diretamente com a dra. Andresa (pago / em aberto a confirmar). Dúvidas: WhatsApp (31) 99786-7911.",10);
-  footer();
-  doc.save("plano-de-tratamento-vinicius.pdf");
-  if(msg)msg.textContent="PDF gerado! Confira a pasta de downloads do seu celular.";
+  var rx=M+nw+6;
+  card(rx,ny,nw,nh);
+  cardTitle(rx+6,ny+8,"O que já foi feito");
+  doc.setFont("times","bold");doc.setFontSize(22);text(NAVY);
+  doc.text(done+"",rx+6,ny+20);
+  doc.setFont("helvetica","normal");doc.setFontSize(9.5);text(MUTED);
+  doc.text(done===1?"sessão concluída":"sessões concluídas",rx+6+String(done).length*5.2+3,ny+20);
+  var ry=ny+27;
+  doc.setFontSize(9.5);text(INK);
+  if(done===0){
+    doc.text(doc.splitTextToSize("Avaliação feita (11/12/2026) e plano definido. A primeira sessão abre o caminho.",nw-12),rx+6,ry);
+  }else{
+    var last=doneList[doneList.length-1];
+    var blocksDone=PHASES.filter(function(phase,i){
+      return sessions.filter(function(x){return x.phase===i&&x.done;}).length===8;
+    }).length;
+    doc.text("Blocos completos: "+blocksDone+" de 6",rx+6,ry);ry+=6;
+    var lastLines=doc.splitTextToSize("Última: "+fmtShort(last.date)+" · "+last.title,nw-12);
+    doc.text(lastLines.slice(0,2),rx+6,ry);
+  }
+  /* ---------- rodapé clicável ---------- */
+  var fy=H-13;
+  stroke(LINE);doc.setLineWidth(.35);doc.line(M,fy-5,W-M,fy-5);
+  doc.setFont("helvetica","bold");doc.setFontSize(8.5);text(GREEN);
+  doc.text("WhatsApp (31) 99786-7911",M,fy);
+  doc.link(M,fy-4,52,6,{url:"https://wa.me/5531997867911"});
+  doc.setFont("helvetica","normal");text(MUTED);
+  doc.text("@dra.andresa.augustosm",M+56,fy);
+  doc.link(M+56,fy-4,48,6,{url:"https://instagram.com/dra.andresa.augustosm"});
+  doc.setFontSize(7.5);
+  doc.text("dra-andresa-augusto-hub.github.io/Site",W-M,fy,{align:"right"});
+  doc.link(W-M-58,fy-4,58,6,{url:"https://dra-andresa-augusto-hub.github.io/Site/"});
+  doc.save("relatorio-evolucao-vinicius.pdf");
+  if(msg)msg.textContent="Relatório em PDF gerado! Confira a pasta de downloads do seu celular.";
 }
 document.getElementById("btnPdf").addEventListener("click",generatePDF);
-document.getElementById("btnPdfSticky").addEventListener("click",generatePDF);
 render();
 var ni0=nextIndex();
 if(ni0>=0)document.getElementById("session-"+ni0).classList.add("open");
