@@ -33,8 +33,25 @@ h1 em{color:var(--gold2)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:0 10px 30px rgba(10,31,68,.06)}
 .progress-card{margin-top:-64px;position:relative;z-index:2}
 .pc-grid{display:grid;grid-template-columns:250px 1fr;gap:26px;align-items:center}
-.sunflower-box{background:radial-gradient(90% 70% at 50% 32%,#fff8d6 0%,#fdf0bd 42%,#f6e3a1 72%,#efe3bd 100%);border:1px solid #eadfae;border-radius:16px;padding:6px 6px 4px;text-align:center;overflow:hidden}
-.sunflower-box svg{width:100%;max-width:252px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 10px 18px rgba(214,154,16,.28))}
+.sunflower-box{background-color:#fdfcf7;background-image:radial-gradient(circle,rgba(10,31,68,.08) 1px,transparent 1.4px),radial-gradient(90% 70% at 50% 32%,#fffdf2 0%,#fbf7e8 55%,#f4ecd4 100%);background-size:18px 18px,100% 100%;border:1px solid #e7ddc2;border-radius:16px;padding:6px 6px 4px;text-align:center;overflow:hidden}
+.sunflower-box svg{width:100%;max-width:252px;height:auto;display:block;margin:0 auto}
+.part .main,.part .vein,.stem-part path{transition:fill .9s ease,stroke .9s ease,opacity .9s ease}
+.petal .main{fill:rgba(255,255,255,.35);stroke:rgba(154,122,46,.5);stroke-width:1.4;stroke-dasharray:5 4}
+.petal.on .main{stroke:rgba(180,83,9,.35);stroke-dasharray:none}
+.petal-outer.on .main{fill:url(#petalOuter)}
+.petal-mid.on .main{fill:url(#petalMid)}
+.petal-inner.on .main{fill:url(#petalInner)}
+.petal .vein{opacity:0}
+.petal.on .vein{opacity:1}
+.leaf .main{fill:rgba(255,255,255,.3);stroke:rgba(47,125,58,.45);stroke-width:1.6;stroke-dasharray:5 4}
+.leaf.on .main{fill:#3e9e4f;stroke:#2f7d3a;stroke-dasharray:none}
+.leaf .vein{opacity:0}
+.leaf.on .vein{opacity:1}
+.stem-part path{stroke:rgba(47,125,58,.22);stroke-dasharray:6 5}
+.stem-part.on .stem-main{stroke:#2f7d3a;stroke-dasharray:none}
+.stem-part.on .stem-light{stroke:#57a75a;stroke-dasharray:none}
+.center-part .main{fill:rgba(255,255,255,.4);stroke:rgba(146,64,14,.5);stroke-width:1.6;stroke-dasharray:5 4}
+.center-part.on .main{fill:url(#centerGrad);stroke:#92400e;stroke-dasharray:none}
 .sf-stage{font-family:'Cormorant Garamond',serif;font-size:23px;font-weight:700;color:var(--navy);line-height:1.1;padding:2px 8px 0}
 .sf-next{font-size:12.5px;color:#8a7434;padding:3px 10px 10px;line-height:1.45}
 .pc-label{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -200,7 +217,7 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
   <div class="card progress-card" aria-label="Seu progresso">
     <div class="pc-grid">
       <div class="sunflower-box">
-        <svg id="sunflower" viewBox="0 0 260 312" role="img" aria-label="Girassol radiante, com muitas pétalas douradas em camadas, que brilha mais conforme o tratamento avança">
+        <svg id="sunflower" viewBox="0 0 260 312" role="img" aria-label="Esboço apagado de um girassol grande, do tamanho que ele vai ficar: a cada sessão uma parte nasce — caule, folha, centro, folhinhas e pétalas uma a uma">
           <defs>
             <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stop-color="#ffe98a" stop-opacity=".95"/>
@@ -220,31 +237,34 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
               <stop offset="0%" stop-color="#a16207"/><stop offset="55%" stop-color="#713f12"/><stop offset="100%" stop-color="#451a03"/>
             </radialGradient>
           </defs>
-          <circle id="sunGlow" cx="130" cy="112" r="124" fill="url(#glowGrad)" opacity=".55"/>
-          <g id="sunRays" stroke="#f7c948" stroke-width="5" stroke-linecap="round" opacity=".35"></g>
-          <path d="M130,292 C124,238 136,190 130,138" fill="none" stroke="#2f7d3a" stroke-width="9" stroke-linecap="round"/>
-          <path d="M130,292 C124,238 136,190 130,138" fill="none" stroke="#57a75a" stroke-width="3.5" stroke-linecap="round"/>
+          <circle id="sunGlow" cx="130" cy="112" r="124" fill="url(#glowGrad)" opacity="0"/>
+          <g id="sunRays" stroke="#f7c948" stroke-width="5" stroke-linecap="round" opacity="0"></g>
+          <g id="stemPart" class="part stem-part">
+            <path class="stem-main" d="M130,292 C124,238 136,190 130,138" fill="none" stroke-width="9" stroke-linecap="round"/>
+            <path class="stem-light" d="M130,292 C124,238 136,190 130,138" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
           <g id="leaves"></g>
           <g id="bloom">
             <g id="petalsOuter"></g>
             <g id="petalsMid"></g>
             <g id="petalsInner"></g>
-            <circle cx="130" cy="112" r="37" fill="url(#centerGrad)"/>
-            <circle cx="130" cy="112" r="37" fill="none" stroke="#92400e" stroke-width="2"/>
-            <g id="seedDots"></g>
+            <g id="centerPart" class="part center-part">
+              <circle class="main" cx="130" cy="112" r="37"/>
+              <g id="seedDots"></g>
+            </g>
           </g>
           <path d="M42,300 C66,284 98,292 130,292 C162,292 194,284 218,300 C222,309 208,312 130,312 C52,312 38,309 42,300Z" fill="#8a6238"/>
           <path d="M60,300 C90,292 170,292 200,300" fill="none" stroke="#75502c" stroke-width="3" stroke-linecap="round"/>
         </svg>
-        <div class="sf-stage" id="sfStage">Girassol radiante</div>
-        <div class="sf-next" id="sfNext">Ele já nasce aberto e cheio de pétalas. A cada sessão, brilha mais forte — até o florescer completo da semana 24.</div>
+        <div class="sf-stage" id="sfStage">O esboço do seu girassol</div>
+        <div class="sf-next" id="sfNext">Ele ainda é só um desenho apagado, do tamanho que vai ficar. A cada sessão que você for, uma parte dele nasce. 0 de 48 partes.</div>
       </div>
       <div>
         <div class="pc-label">Seu progresso no plano de 24 semanas</div>
         <div class="pc-big"><span id="doneCount">0</span><small> de 48 sessões</small></div>
-        <p class="pc-msg" id="progressMsg">Avaliação feita e tratamento aceito — seu girassol já está plantado e radiante. Agora é constância: cada sessão faz ele brilhar mais.</p>
+        <p class="pc-msg" id="progressMsg">Avaliação feita e tratamento aceito. Seu girassol ainda é um esboço apagado: a cada sessão que você for, uma parte dele nasce — caule, folha, centro, folhinhas e pétalas, uma a uma.</p>
         <div class="bar"><i id="mainBar"></i></div>
-        <div class="milestones"><span class="on" id="ms0">🌻 Plantado</span><span id="ms1">Primeiras sessões</span><span id="ms2">Crescendo</span><span id="ms3">Fortalecendo</span><span id="ms4">Florescendo</span><span id="ms5">✨ Semana 24</span></div>
+        <div class="milestones"><span class="on" id="ms0">✏️ Esboço</span><span id="ms1">Caule e folhas</span><span id="ms2">Primeiras pétalas</span><span id="ms3">Abrindo</span><span id="ms4">Quase florido</span><span id="ms5">🌻 Semana 24</span></div>
         <div class="pct-stats">
           <div class="pct-stat done-s"><b id="pctDone">0%</b><span>da 1ª fase já feito</span></div>
           <div class="pct-stat left-s"><b id="pctLeft">100%</b><span>da 1ª fase ainda falta</span></div>
@@ -258,7 +278,7 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
 
   <section>
     <div class="sec-head"><span class="n">01</span><h2>Sua próxima sessão</h2></div>
-    <p class="sec-sub">É aqui que a recuperação acontece: presença, constância e um passo de cada vez. Não falte — seu corpo está reaprendendo, e seu girassol só cresce com você aqui. O progresso oficial do plano é atualizado pela dra. Andresa a cada sessão.</p>
+    <p class="sec-sub">É aqui que a recuperação acontece: presença, constância e um passo de cada vez. Seu corpo está reaprendendo, e seu girassol só nasce com você aqui: cada presença acende uma parte dele; se um dia não der para vir, a última parte conquistada apaga — sem culpa, ela renasce quando você voltar. O progresso oficial do plano é atualizado pela dra. Andresa a cada sessão.</p>
     <div class="card next">
       <div class="pc-label" id="nextLabel">Próxima sessão</div>
       <h3 id="nextTitle">—</h3>
@@ -289,7 +309,7 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
     </div>
     <div class="miss" id="missPanel" role="status">
       <h3>Tudo bem, Vinícius. Sem culpa. 🌻</h3>
-      <p>Imprevistos acontecem. Só me conte brevemente o que houve, para a dra. entender e remarcar com você — seu girassol continua radiante, esperando a próxima sessão.</p>
+      <p id="missText">Imprevistos acontecem. Só me conte brevemente o que houve, para a dra. entender e remarcar com você.</p>
       <div class="feedback">
         <label for="missReason">Me conte mais sobre o motivo</label>
         <textarea id="missReason" maxlength="500" placeholder="Ex.: estive doente, tive um imprevisto, me atrasei, não pude ir…"></textarea>
@@ -356,7 +376,7 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
     <div class="card pdf-card">
       <div class="sun" aria-hidden="true">🌻</div>
       <h3>Leve seu plano com você</h3>
-      <p>Um relatório visual, com pouco texto e muitos gráficos: seu girassol, o equilíbrio dos pilares, quanto da 1ª fase já foi feito e quanto ainda falta.</p>
+      <p>Um relatório visual, com pouco texto e muitos gráficos: seu girassol nascendo parte a parte, o equilíbrio dos pilares, quanto da 1ª fase já foi feito e quanto ainda falta.</p>
       <div class="actions">
         <button class="btn btn-gold" id="btnPdf" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>
@@ -474,31 +494,31 @@ function barGradient(pct){
   var h=pct<.5?222-(222-158)*(pct/.5):158-(158-42)*((pct-.5)/.5);
   return "linear-gradient(90deg,hsl("+Math.round(h+18)+",62%,34%),hsl("+Math.round(h)+",72%,46%))";
 }
-/* Girassol radiante: muitas pétalas douradas em 3 camadas, sempre aberto.
-   A cada sessão ele brilha mais (halo, raios, tamanho e sementes do miolo). */
+/* Esboço do girassol: silhueta grande e apagada, do tamanho final.
+   48 partes acendem uma a uma: caule, folha, centro, folhinhas e 42 pétalas. */
 var SVGNS="http://www.w3.org/2000/svg";
 var CX=130,CY=112;
 function makePetals(groupId,count,scale,fill,offset){
   var g=document.getElementById(groupId),arr=[];
   for(var i=0;i<count;i++){
     var path=document.createElementNS(SVGNS,"path");
-    path.setAttribute("d","M0,-96 C15,-74 17,-40 0,-16 C-17,-40 -15,-74 0,-96Z");
-    path.setAttribute("fill",fill);
-    path.setAttribute("stroke","rgba(180,83,9,.35)");
-    path.setAttribute("stroke-width","1");
+    path.setAttribute("d","M0,-96 C17,-74 19,-40 0,-16 C-19,-40 -17,-74 0,-96Z");
+    path.setAttribute("class","main");
     var vein=document.createElementNS(SVGNS,"path");
     vein.setAttribute("d","M0,-90 C2,-66 2,-40 0,-20");
+    vein.setAttribute("class","vein");
     vein.setAttribute("fill","none");vein.setAttribute("stroke","rgba(217,119,6,.45)");vein.setAttribute("stroke-width","1.6");
     var holder=document.createElementNS(SVGNS,"g");
+    holder.setAttribute("class","part petal "+fill);
     holder.appendChild(path);holder.appendChild(vein);
     holder.setAttribute("transform","translate("+CX+" "+CY+") rotate("+(offset+i*360/count)+") scale("+scale+")");
     g.appendChild(holder);arr.push(holder);
   }
   return arr;
 }
-makePetals("petalsOuter",24,1,"url(#petalOuter)",0);
-makePetals("petalsMid",20,.84,"url(#petalMid)",9);
-makePetals("petalsInner",16,.66,"url(#petalInner)",4);
+var petalsOuter=makePetals("petalsOuter",18,1,"petal-outer",0);
+var petalsMid=makePetals("petalsMid",14,.84,"petal-mid",9);
+var petalsInner=makePetals("petalsInner",10,.66,"petal-inner",4);
 /* raios de luz atrás da flor */
 (function(){
   var g=document.getElementById("sunRays");
@@ -511,15 +531,18 @@ makePetals("petalsInner",16,.66,"url(#petalInner)",4);
 })();
 /* folhas grandes e viçosas, sempre presentes */
 var leafDefs=[{x:128,y:252,dir:-1,s:1.15},{x:132,y:224,dir:1,s:1.3},{x:128,y:196,dir:-1,s:1.05},{x:132,y:172,dir:1,s:.9}];
+var leafEls=[];
 leafDefs.forEach(function(L){
   var g=document.createElementNS(SVGNS,"g");
+  g.setAttribute("class","part leaf");
   var p=document.createElementNS(SVGNS,"path");
-  p.setAttribute("d","M0,0 C20,-20 48,-18 64,0 C48,17 19,15 0,0Z");p.setAttribute("fill","#3e9e4f");
+  p.setAttribute("d","M0,0 C20,-20 48,-18 64,0 C48,17 19,15 0,0Z");p.setAttribute("class","main");
   var v=document.createElementNS(SVGNS,"path");
-  v.setAttribute("d","M3,0 C22,-4 44,-4 60,0");v.setAttribute("fill","none");v.setAttribute("stroke","#2f7d3a");v.setAttribute("stroke-width","2");
+  v.setAttribute("d","M3,0 C22,-4 44,-4 60,0");v.setAttribute("class","vein");v.setAttribute("fill","none");v.setAttribute("stroke","#2f7d3a");v.setAttribute("stroke-width","2");
   g.appendChild(p);g.appendChild(v);
   g.setAttribute("transform","translate("+L.x+" "+L.y+") scale("+(L.dir*L.s)+" "+L.s+") rotate(-16)");
   document.getElementById("leaves").appendChild(g);
+  leafEls.push(g);
 });
 /* sementes do miolo: acendem conforme as sessões */
 var seedDots=[];
@@ -534,26 +557,49 @@ var seedDots=[];
     g.appendChild(c);seedDots.push(c);
   }
 })();
-function stageInfo(done){
-  if(done===0)return["Girassol radiante 🌻","Ele já nasce aberto e cheio de pétalas. A cada sessão, brilha mais forte — até o florescer completo da semana 24."];
-  if(done<8)return["Brilhando nas primeiras sessões","Pétalas abertas e douradas. Continue vindo: o brilho aumenta a cada sessão."];
-  if(done<16)return["Crescendo com força","Folhas viçosas e flor radiante — seu corpo está respondendo ao cuidado."];
-  if(done<24)return["Fortalecendo, rumo à metade","O miolo vai se enchendo de sementes douradas, sessão após sessão."];
-  if(done<32)return["Florescendo","Mais da metade da 1ª fase: o girassol está no seu esplendor. Não pare agora!"];
-  if(done<44)return["Radiante, quase completo","Pétalas em camadas, brilho no máximo se aproximando. Reta final da 1ª fase!"];
-  if(done<48)return["Quase no florescer completo ✨","Faltam poucas sessões para fechar as 24 semanas da 1ª fase."];
-  return["Florescer completo 🌻","Você completou a 1ª fase de 24 semanas! Agora é reavaliar com a dra. e decidir os próximos passos."];
+function spreadOrder(arr,step){
+  var out=[];
+  for(var i=0;i<arr.length;i++)out.push(arr[(i*step)%arr.length]);
+  return out;
 }
-function drawSunflower(done){
-  var pct=TOTAL?done/TOTAL:0;
-  var bloomScale=.9+.13*pct;
-  document.getElementById("bloom").setAttribute("transform",
-    "translate("+CX+" "+CY+") scale("+bloomScale+") translate("+(-CX)+" "+(-CY)+")");
-  document.getElementById("sunGlow").setAttribute("opacity",String(.5+.5*pct));
-  document.getElementById("sunRays").setAttribute("opacity",String(.3+.6*pct));
-  var lit=Math.round(seedDots.length*(.25+.75*pct));
-  seedDots.forEach(function(c,i){c.setAttribute("opacity",i<lit?".95":".28");});
-  var info=stageInfo(done);
+/* Ordem de nascimento: caule, uma folha, o centro, outra folhinha, as demais
+   folhas e depois as pétalas uma a uma (de dentro para fora, ao redor da flor). */
+var flowerParts=[document.getElementById("stemPart"),leafEls[0],
+  document.getElementById("centerPart"),leafEls[1],leafEls[2],leafEls[3]]
+  .concat(spreadOrder(petalsInner,3),spreadOrder(petalsMid,5),spreadOrder(petalsOuter,7));
+var FLOWER_TOTAL=flowerParts.length; /* 48 */
+var flowerLevel=0;      /* partes já nascidas (acesas) */
+var pendingLoss=0;      /* parte que apagou com a falta e renasce na volta */
+var missedForIndex=-1;  /* uma perda por sessão faltada, sem clique duplicado */
+function partName(level){ /* nome da parte de número `level` (1 a 48) */
+  var first=["o caule","a primeira folha","o centro do girassol","outra folhinha","mais uma folha","a última folhinha"];
+  if(level<=6)return first[level-1];
+  return "uma pétala dourada ("+(level-6)+"ª de 42)";
+}
+function stageInfo(level){
+  var title;
+  if(level===0)title="O esboço do seu girassol";
+  else if(level<=6)title="Ele está nascendo 🌱";
+  else if(level<=16)title="As primeiras pétalas";
+  else if(level<=30)title="Abrindo, pétala a pétala";
+  else if(level<FLOWER_TOTAL)title="Quase florido 🌻";
+  else title="Florescer completo 🌻";
+  var next;
+  if(level>=FLOWER_TOTAL)next="Todas as 48 partes nasceram: seu girassol floriu! Agora é reavaliar com a dra. e decidir os próximos passos.";
+  else if(level===0)next="Ele ainda é só um desenho apagado, do tamanho que vai ficar. Na primeira sessão nasce a primeira parte: o caule. 0 de 48 partes.";
+  else if(pendingLoss>0)next=level+" de 48 partes já nasceram. Na próxima sessão renasce só a parte que apagou com a falta: "+partName(level+1)+".";
+  else next=level+" de 48 partes já nasceram. Na próxima sessão nasce "+partName(level+1)+".";
+  return[title,next];
+}
+function drawSunflower(level){
+  flowerParts.forEach(function(el,i){el.classList.toggle("on",i<level);});
+  var pct=FLOWER_TOTAL?level/FLOWER_TOTAL:0;
+  document.getElementById("sunGlow").setAttribute("opacity",String(Math.max(0,(pct-.45)/.55)*.9));
+  document.getElementById("sunRays").setAttribute("opacity",String(Math.max(0,(level-30)/18)*.8));
+  var centerOn=level>=3;
+  var lit=Math.round(seedDots.length*(.3+.7*pct));
+  seedDots.forEach(function(c,i){c.setAttribute("opacity",!centerOn?".12":(i<lit?".95":".3"));});
+  var info=stageInfo(level);
   document.getElementById("sfStage").textContent=info[0];
   document.getElementById("sfNext").textContent=info[1];
 }
@@ -613,15 +659,15 @@ function render(){
   mainBar.style.width=Math.max(Math.round(pct*100),done?3:0)+"%";
   mainBar.style.background=barGradient(pct);
   ["ms0","ms1","ms2","ms3","ms4","ms5"].forEach(function(id,i){
-    document.getElementById(id).className=done>=[0,4,12,26,34,48][i]?"on":"";
+    document.getElementById(id).className=flowerLevel>=[0,1,7,17,31,48][i]?"on":"";
   });
   var msg=document.getElementById("progressMsg");
-  if(done===0)msg.textContent="Avaliação feita e tratamento aceito — seu girassol já está plantado e radiante. Agora é constância: cada sessão faz ele brilhar mais.";
+  if(done===0)msg.textContent="Avaliação feita e tratamento aceito. Seu girassol ainda é um esboço apagado: a cada sessão que você for, uma parte dele nasce — caule, folha, centro, folhinhas e pétalas, uma a uma.";
   else if(done<12)msg.textContent="Você começou! "+Math.round(pct*100)+"% das 24 semanas concluídas. O corpo responde a quem aparece.";
   else if(done<24)msg.textContent=Math.round(pct*100)+"% do plano concluído. A constância está construindo a sua recuperação.";
-  else if(done<TOTAL)msg.textContent=Math.round(pct*100)+"% do plano concluído — seu girassol está florindo. Não pare agora.";
+  else if(done<TOTAL)msg.textContent=Math.round(pct*100)+"% do plano concluído — "+flowerLevel+" de 48 partes do seu girassol já nasceram. Não pare agora.";
   else msg.textContent="24 semanas completas! Parabéns pela constância, Vinícius. A vida acontece em movimento.";
-  drawSunflower(done);
+  drawSunflower(flowerLevel);
   PILLARS.forEach(function(p,i){
     var pp=pillarPct(i);
     var bar=document.getElementById("pbar"+i);
@@ -681,7 +727,7 @@ function updateWaDone(){
   if(!lastSessionInfo)return;
   var s=lastSessionInfo.session,done=lastSessionInfo.done;
   var feeling=document.getElementById("feeling").value.trim();
-  var text="Olá, dra. Andresa! Sou o Vinícius. Sim, fui na fisioterapia ("+fmtShort(s.date)+") e trabalhei: "+s.items.join("; ")+". Já são "+done+" de "+TOTAL+" sessões da 1ª fase (24 semanas).";
+  var text="Olá, dra. Andresa! Sou o Vinícius. Sim, fui na fisioterapia ("+fmtShort(s.date)+") e trabalhei: "+s.items.join("; ")+". Já são "+done+" de "+TOTAL+" sessões da 1ª fase (24 semanas) e "+flowerLevel+" de 48 partes do meu girassol já nasceram.";
   if(feeling)text+=" Como me senti após a sessão: "+feeling;
   document.getElementById("btnWaDone").href=wa(text);
 }
@@ -689,10 +735,14 @@ function markDone(){
   var ni=nextIndex();if(ni===-1)return;
   var s=sessions[ni];s.done=true;lastDone=ni;
   var done=sessions.filter(function(x){return x.done;}).length;
-  lastSessionInfo={session:s,done:done};
+  var restored=pendingLoss>0;
+  lastSessionInfo={session:s,done:done,prevFlower:flowerLevel,prevPending:pendingLoss,prevMissed:missedForIndex};
+  flowerLevel=Math.min(FLOWER_TOTAL,done,flowerLevel+1);
+  if(pendingLoss>0)pendingLoss--;
+  missedForIndex=-1;
   document.getElementById("missPanel").classList.remove("show");
   document.getElementById("celTitle").textContent="Parabéns, Vinícius! 🌻";
-  document.getElementById("celText").textContent="Sessão de "+fmtShort(s.date)+" registrada — "+done+" de "+TOTAL+" concluídas ("+Math.round(done/TOTAL*100)+"% da 1ª fase; faltam "+(100-Math.round(done/TOTAL*100))+"%). Seu girassol está "+stageInfo(done)[0].toLowerCase()+". É assim, um passo de cada vez, que o movimento volta. Não perca a próxima sessão!";
+  document.getElementById("celText").textContent="Sessão de "+fmtShort(s.date)+" registrada — "+done+" de "+TOTAL+" concluídas ("+Math.round(done/TOTAL*100)+"% da 1ª fase; faltam "+(100-Math.round(done/TOTAL*100))+"%). "+(restored?"Renasceu só a parte que tinha apagado com a falta — uma parte por sessão: ":"No seu girassol nasceu ")+partName(flowerLevel)+": agora são "+flowerLevel+" de 48 partes. É assim, um passo de cada vez, que o movimento volta. Não perca a próxima sessão!";
   document.getElementById("celItems").innerHTML=s.items.map(function(it){return "<li>"+it+"</li>";}).join("");
   updateWaDone();
   var cel=document.getElementById("celebrate");
@@ -703,7 +753,11 @@ document.getElementById("btnFui").addEventListener("click",markDone);
 document.getElementById("btnFuiSticky").addEventListener("click",markDone);
 document.getElementById("feeling").addEventListener("input",updateWaDone);
 document.getElementById("btnUndo").addEventListener("click",function(){
-  if(lastDone>=0){sessions[lastDone].done=false;lastDone=-1;lastSessionInfo=null;}
+  if(lastDone>=0){
+    sessions[lastDone].done=false;lastDone=-1;
+    if(lastSessionInfo){flowerLevel=lastSessionInfo.prevFlower;pendingLoss=lastSessionInfo.prevPending;missedForIndex=lastSessionInfo.prevMissed;}
+    lastSessionInfo=null;
+  }
   document.getElementById("celebrate").classList.remove("show");render();
 });
 /* Não fui: motivo breve enviado direto ao WhatsApp da dra. (página estática não salva) */
@@ -714,11 +768,24 @@ function updateWaMiss(){
   if(ni>=0){var s=sessions[ni];text+=" de "+fmtShort(s.date)+" ("+s.title+")";}
   text+=".";
   if(reason)text+=" Me conte mais sobre o motivo: "+reason;
-  text+=" Podemos remarcar?";
+  text+=" Meu girassol ficou com "+flowerLevel+" de 48 partes. Podemos remarcar?";
   document.getElementById("btnWaMiss").href=wa(text);
 }
 function markMissed(){
   document.getElementById("celebrate").classList.remove("show");
+  var ni=nextIndex();
+  var missText=document.getElementById("missText");
+  if(ni>=0&&ni!==missedForIndex){
+    missedForIndex=ni;
+    if(flowerLevel>0){
+      var lost=partName(flowerLevel);
+      flowerLevel--;pendingLoss++;
+      missText.textContent="Imprevistos acontecem, sem culpa. Desta vez, "+lost+" apagou do desenho do seu girassol — agora são "+flowerLevel+" de 48 partes. Quando você voltar, ela renasce — só ela, pois cada sessão faz nascer uma única parte. Só me conte brevemente o que houve, para a dra. entender e remarcar com você.";
+    }else{
+      missText.textContent="Imprevistos acontecem, sem culpa. O esboço do seu girassol continua esperando a primeira parte nascer na próxima sessão. Só me conte brevemente o que houve, para a dra. entender e remarcar com você.";
+    }
+    render();
+  }
   updateWaMiss();
   var panel=document.getElementById("missPanel");
   panel.classList.add("show");
@@ -823,51 +890,81 @@ function generatePDF(){
   card(fx,topY,fw,topH,CREAM);
   cardTitle(fx+6,topY+8,"Como está a sua flor");
   var gx=fx+22,gy=topY+30;
-  /* halo */
-  fill([255,233,138]);doc.circle(gx,gy,22,"F");
-  fill([255,240,180]);doc.circle(gx,gy,18,"F");
-  /* caule e folhas */
-  stroke([47,125,58]);doc.setLineWidth(2.6);
+  /* esboço apagado do tamanho final; só as partes conquistadas ganham cor */
+  if(flowerLevel>=24){fill([255,240,180]);doc.circle(gx,gy,21,"F");}
+  if(flowerLevel>=40){fill([255,233,138]);doc.circle(gx,gy,17,"F");}
+  /* caule: 1ª parte */
+  if(flowerLevel>=1){stroke([47,125,58]);doc.setLineWidth(2.6);}
+  else{stroke([190,200,180]);doc.setLineWidth(1.4);}
   doc.line(gx,gy+10,gx,topY+topH-6);
-  function leafPdf(x,yy,dir){
-    fill([62,158,79]);
-    doc.lines([[dir*13,-5],[dir*2,6],[-dir*13,3],[-dir*2,-4]],x,yy,[1,1],"F",true);
+  function leafPdf(x,yy,dir,lit){
+    if(lit){fill([62,158,79]);stroke([47,125,58]);}
+    else{fill([248,246,238]);stroke([180,195,170]);}
+    doc.setLineWidth(.4);
+    doc.lines([[dir*13,-5],[dir*2,6],[-dir*13,3],[-dir*2,-4]],x,yy,[1,1],"FD",true);
   }
-  leafPdf(gx,topY+topH-14,-1);leafPdf(gx,topY+topH-21,1);
-  /* pétalas em 3 camadas */
-  function petalLayer(count,scale,color,offset){
-    fill(color);
-    for(var i=0;i<count;i++){
-      var a=offset+i*Math.PI*2/count;
-      var dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx;
-      var base=6*scale,wid=4.2*scale,tip=24*scale,mid=15*scale;
-      var x0=gx+dx*base,y0=gy+dy*base;
-      var x1=gx+dx*mid+px*wid,y1=gy+dy*mid+py*wid;
-      var x2=gx+dx*tip,y2=gy+dy*tip;
-      var x3=gx+dx*mid-px*wid,y3=gy+dy*mid-py*wid;
-      doc.lines([[x1-x0,y1-y0],[x2-x1,y2-y1],[x3-x2,y3-y2],[x0-x3,y0-y3]],x0,y0,[1,1],"F",true);
+  leafPdf(gx,topY+topH-14,-1,flowerLevel>=2);
+  leafPdf(gx,topY+topH-21,1,flowerLevel>=4);
+  leafPdf(gx,topY+topH-27,-1,flowerLevel>=5);
+  leafPdf(gx,topY+topH-33,1,flowerLevel>=6);
+  /* pétalas uma a uma, de dentro para fora: 10 + 14 + 18 = 42 */
+  function spreadPos(count,step){
+    var pos=[];
+    for(var k=0;k<count;k++)pos[(k*step)%count]=k;
+    return pos;
+  }
+  var petalLayers=[
+    {count:10,scale:.66,color:[253,224,71],offset:.08,step:3,base:6},
+    {count:14,scale:.84,color:YELLOW,offset:.16,step:5,base:16},
+    {count:18,scale:1,color:[247,181,0],offset:0,step:7,base:30}];
+  function petalPath(layer,i,lit){
+    var a=layer.offset+i*Math.PI*2/layer.count;
+    var dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx;
+    var base=6*layer.scale,wid=4.6*layer.scale,tip=24*layer.scale,mid=15*layer.scale;
+    var x0=gx+dx*base,y0=gy+dy*base;
+    var x1=gx+dx*mid+px*wid,y1=gy+dy*mid+py*wid;
+    var x2=gx+dx*tip,y2=gy+dy*tip;
+    var x3=gx+dx*mid-px*wid,y3=gy+dy*mid-py*wid;
+    if(lit)fill(layer.color);
+    else{fill([248,246,238]);stroke([201,184,138]);doc.setLineWidth(.35);}
+    doc.lines([[x1-x0,y1-y0],[x2-x1,y2-y1],[x3-x2,y3-y2],[x0-x3,y0-y3]],x0,y0,[1,1],lit?"F":"FD",true);
+  }
+  petalLayers.forEach(function(layer){
+    var pos=spreadPos(layer.count,layer.step);
+    for(var i=0;i<layer.count;i++){
+      if(layer.base+pos[i]>=flowerLevel)petalPath(layer,i,false);
     }
-  }
-  petalLayer(24,1,[247,181,0],0);
-  petalLayer(20,.84,YELLOW,.16);
-  petalLayer(16,.66,[253,224,71],.08);
-  fill([113,63,18]);doc.circle(gx,gy,10.5,"F");
-  fill([251,191,36]);
-  var litSeeds=Math.round(26*(.25+.75*done/TOTAL));
-  for(var si=0;si<26;si++){
-    var sa=si*2.39996,sr=1.7*Math.sqrt(si);
-    if(sr>8.6)break;
-    if(si<litSeeds)doc.circle(gx+Math.cos(sa)*sr,gy+Math.sin(sa)*sr,.75,"F");
+  });
+  petalLayers.forEach(function(layer){
+    var pos=spreadPos(layer.count,layer.step);
+    for(var i=0;i<layer.count;i++){
+      if(layer.base+pos[i]<flowerLevel)petalPath(layer,i,true);
+    }
+  });
+  /* centro: 3ª parte */
+  if(flowerLevel>=3){
+    fill([113,63,18]);doc.circle(gx,gy,10.5,"F");
+    fill([251,191,36]);
+    var litSeeds=Math.round(26*(.3+.7*flowerLevel/FLOWER_TOTAL));
+    for(var si=0;si<26;si++){
+      var sa=si*2.39996,sr=1.7*Math.sqrt(si);
+      if(sr>8.6)break;
+      if(si<litSeeds)doc.circle(gx+Math.cos(sa)*sr,gy+Math.sin(sa)*sr,.75,"F");
+    }
+  }else{
+    fill([248,246,238]);stroke([201,184,138]);doc.setLineWidth(.4);
+    doc.circle(gx,gy,10.5,"FD");
   }
   fill([138,98,56]);doc.ellipse(gx,topY+topH-5,17,3.2,"F");
   var tx=fx+48,tw=fw-54;
   doc.setFont("times","bold");doc.setFontSize(14);text(NAVY);
-  var stageLines=doc.splitTextToSize(stageInfo(done)[0].replace(/ 🌻| ✨/g,""),tw);
+  var stageLines=doc.splitTextToSize(stageInfo(flowerLevel)[0].replace(/ 🌻| ✨| 🌱/g,""),tw);
   doc.text(stageLines,tx,topY+19);
   var sy=topY+19+stageLines.length*5.4+1.5;
   doc.setFont("helvetica","normal");doc.setFontSize(8.5);text([92,77,34]);
-  var phrase=done===0?"Aberta e radiante desde o início.":
-    done<TOTAL?"Radiante, brilhando mais a cada sessão.":"Florescer completo da 1ª fase!";
+  var phrase=flowerLevel===0?"Ainda é o esboço: a primeira sessão faz nascer o caule.":
+    flowerLevel<FLOWER_TOTAL?flowerLevel+" de 48 partes já nasceram; faltam "+(FLOWER_TOTAL-flowerLevel)+".":
+    "Todas as 48 partes nasceram: florescer completo da 1ª fase!";
   var phLines=doc.splitTextToSize(phrase,tw);
   doc.text(phLines,tx,sy);sy+=phLines.length*4.2+3;
   /* equilíbrio entre pilares */
