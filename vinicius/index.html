@@ -195,6 +195,59 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
 .sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .sticky-in{max-width:880px;margin:0 auto;display:flex;gap:10px}
 .sticky .btn{flex:1;padding:12px 6px;font-size:13.5px;line-height:1.2;text-align:center}
+.report-overlay{position:fixed;inset:0;z-index:200;background:rgba(10,31,68,.6);display:none}
+.report-overlay.show{display:block}
+.report-sheet{background:var(--bg);height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.report-in{max-width:880px;margin:0 auto;padding:16px 18px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.report-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(244,245,247,.94);backdrop-filter:blur(8px);padding:10px 0 12px}
+.report-top b{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--navy)}
+.btn-close{background:var(--navy);color:#fff;border:none;cursor:pointer;font-family:inherit;font-weight:600;font-size:15px;border-radius:999px;padding:12px 22px;min-height:48px}
+.report-head{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:var(--radius);padding:24px;border-bottom:4px solid var(--gold)}
+.report-head .rh-name{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;line-height:1.1}
+.report-head .rh-sub{color:var(--gold2);font-size:14px;margin-top:4px}
+.report-head h3{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:600;margin-top:16px;line-height:1.1}
+.report-head p{color:#dbe4f4;font-size:15px;line-height:1.55;margin-top:6px}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.report-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.report-card h4{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#9a7a2e;margin-bottom:14px}
+.donut-wrap{display:flex;align-items:center;gap:18px}
+.donut{position:relative;flex:0 0 132px;width:132px;height:132px}
+.donut svg{width:132px;height:132px;transform:rotate(-90deg)}
+.donut-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-c b{font-family:'Cormorant Garamond',serif;font-size:38px;color:var(--navy);line-height:1}
+.donut-c span{font-size:12px;color:var(--muted)}
+.legend{font-size:15px;line-height:1.9;color:var(--ink)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+.rpt-flower{text-align:center}
+.rpt-flower svg{width:100%;max-width:210px;height:auto}
+.rpt-stage{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:var(--navy);margin-top:4px}
+.rpt-phrase{font-size:14px;color:#6b5a33;line-height:1.55;margin-top:4px}
+.balance-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-size:14px;color:var(--muted)}
+.balance-row b{font-size:20px;color:var(--green)}
+.pillar-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.pillar-row:last-child{border-bottom:none}
+.pillar-row .pn{font-weight:600;color:var(--navy);font-size:15px}
+.pillar-row .pp{font-weight:700;color:var(--navy)}
+.pillar-row .pbar{grid-column:1/-1;margin-top:4px}
+.blocks{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end}
+.block-col{text-align:center}
+.block-bar{height:84px;background:#e9edf3;border-radius:8px;display:flex;align-items:flex-end;overflow:hidden;margin:0 auto;width:34px}
+.block-bar>i{display:block;width:100%;background:var(--gold);border-radius:8px 8px 0 0}
+.block-bar>i.full{background:var(--green)}
+.block-col b{display:block;margin-top:7px;color:var(--navy);font-size:14px}
+.block-col span{display:block;font-size:11px;color:var(--muted);line-height:1.35;margin-top:2px}
+.rpt-next h5{font-family:'Cormorant Garamond',serif;font-size:25px;color:var(--navy);line-height:1.15}
+.rpt-next .when2{color:#9a7a2e;font-weight:600;font-size:14px;margin:6px 0}
+.rpt-next li{list-style:none;font-size:14.5px;line-height:1.55;color:#33415c;padding:3px 0 3px 20px;position:relative}
+.rpt-next li::before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.rpt-done-num{font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:700;color:var(--navy);line-height:1}
+.rpt-done-txt{font-size:15px;color:var(--muted);line-height:1.6;margin-top:6px}
+.report-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.report-actions .btn{flex:1 1 200px}
+.report-foot{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:10px 26px;font-size:14.5px}
+.report-foot a{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--navy);padding:6px 0}
+.report-foot svg{width:20px;height:20px;flex:0 0 20px}
+@media(max-width:680px){.report-grid{grid-template-columns:1fr}.donut-wrap{justify-content:center}.blocks{gap:4px}.block-bar{width:26px}}
 @media(max-width:680px){.pc-grid{grid-template-columns:1fr}.sunflower-box{max-width:300px;margin:0 auto;width:100%}.pillars,.goals{grid-template-columns:1fr}.s-body{padding-left:16px}.letter{padding:26px 22px}.badge{display:none}.badge.next-b,.badge.done-b{display:inline-block}.next .actions .btn{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -379,11 +432,14 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
     <div class="card pdf-card">
       <div class="sun" aria-hidden="true">🌻</div>
       <h3>Leve seu plano com você</h3>
-      <p>Um relatório visual, com pouco texto e muitos gráficos: seu girassol nascendo parte a parte, o equilíbrio dos pilares, quanto da 1ª fase já foi feito e quanto ainda falta.</p>
+      <p>Um relatório visual, com pouco texto e muitos gráficos: seu girassol nascendo parte a parte, o equilíbrio dos pilares, quanto da 1ª fase já foi feito e quanto ainda falta. Toque para abrir aqui mesmo — e, se quiser guardar, baixe em PDF.</p>
       <div class="actions">
         <button class="btn btn-gold" id="btnPdf" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          Abrir meu relatório</button>
+        <button class="btn btn-pdf" id="btnPdfDownload" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>
-          Gerar meu relatório em PDF</button>
+          Baixar em PDF</button>
         <a class="btn btn-wa" href="https://wa.me/5531997867911?text=Ol%C3%A1%2C%20dra.%20Andresa!%20Sou%20o%20Vin%C3%ADcius%20e%20quero%20falar%20sobre%20meu%20plano%20de%20tratamento." target="_blank" rel="noopener">Falar com a dra.</a>
       </div>
       <p id="pdfMsg" role="status" style="min-height:22px;font-size:14px;color:var(--gold2)"></p>
@@ -399,13 +455,224 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
   </footer>
 </main>
 
+<div class="report-overlay" id="reportOverlay" role="dialog" aria-modal="true" aria-label="Relatório de evolução">
+  <div class="report-sheet"><div class="report-in">
+    <div class="report-top"><b>Seu relatório 🌻</b>
+      <button class="btn-close" id="btnReportClose" type="button">Fechar ✕</button></div>
+    <div class="report-head">
+      <div class="rh-name">Dra. Andresa Augusto</div>
+      <div class="rh-sub">Fisioterapeuta · CREFITO 409314-F · A vida acontece em movimento.</div>
+      <h3>Relatório de Evolução</h3>
+      <p>Vinícius Magalhães Ferreira · 1ª fase, 24 semanas · <span id="rptDate"></span><br>
+      Polineuropatia sensitivo-motora axonal distal · quartas e sextas, 19h · Av. Brasil, 595, sala 302 · Iguaçu, Ipatinga/MG</p>
+    </div>
+    <div class="report-grid">
+      <div class="report-card"><h4>Progresso da 1ª fase</h4>
+        <div class="donut-wrap">
+          <div class="donut">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#e9edf3" stroke-width="13"/>
+              <circle id="rptDonut" cx="60" cy="60" r="52" fill="none" stroke="#f59e0b" stroke-width="13" stroke-linecap="round" stroke-dasharray="0 327"/>
+            </svg>
+            <div class="donut-c"><b id="rptPct">0%</b><span>feito</span></div>
+          </div>
+          <div class="legend" id="rptLegend"></div>
+        </div>
+      </div>
+      <div class="report-card"><h4>Como está a sua flor</h4>
+        <div class="rpt-flower"><div id="rptFlower"></div>
+          <div class="rpt-stage" id="rptStage"></div>
+          <p class="rpt-phrase" id="rptPhrase"></p></div>
+        <div class="balance-row"><span>Equilíbrio entre os 4 pilares</span><b id="rptBalance"></b></div>
+        <div class="pbar"><i id="rptBalanceBar" style="background:var(--green)"></i></div>
+      </div>
+    </div>
+    <div class="report-card" style="margin-top:14px"><h4>Equilíbrio e progresso por pilar</h4>
+      <div id="rptPillars"></div></div>
+    <div class="report-card" style="margin-top:14px"><h4>Os 6 blocos da 1ª fase</h4>
+      <div class="blocks" id="rptBlocks"></div></div>
+    <div class="report-grid">
+      <div class="report-card rpt-next"><h4>O que está indo fazer</h4>
+        <h5 id="rptNextTitle"></h5><p class="when2" id="rptNextWhen"></p>
+        <ul id="rptNextItems"></ul></div>
+      <div class="report-card"><h4>O que já foi feito</h4>
+        <div class="rpt-done-num" id="rptDoneNum">0</div>
+        <p class="rpt-done-txt" id="rptDoneTxt"></p></div>
+    </div>
+    <div class="report-actions">
+      <button class="btn btn-gold" id="btnRptDownload" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>
+        Baixar este relatório em PDF</button>
+      <a class="btn btn-wa" href="https://wa.me/5531997867911?text=Ol%C3%A1%2C%20dra.%20Andresa!%20Sou%20o%20Vin%C3%ADcius%20e%20estou%20vendo%20meu%20relat%C3%B3rio%20de%20evolu%C3%A7%C3%A3o." target="_blank" rel="noopener">Falar com a dra.</a>
+    </div>
+    <p id="rptMsg" role="status" style="min-height:22px;font-size:14px;color:#6b5a33;text-align:center;margin-top:10px"></p>
+    <div class="report-foot">
+      <a href="https://wa.me/5531997867911" target="_blank" rel="noopener" aria-label="WhatsApp da dra. Andresa">
+        <svg viewBox="0 0 24 24" fill="#1faa59" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2zm4.52 14.37c-.16.44-.91.84-1.27.89-.32.05-.73.07-1.18-.07-.27-.09-.62-.2-1.07-.4-1.88-.81-3.11-2.68-3.2-2.83-.09-.15-.76-1.01-.76-2.35s.38-1.59.64-1.9c.26-.31.56-.47.98-.3.42.18.91.99 1.65 1.65.95.84 1.75 1.1 2 1.23.25.12.4.1.54-.06.14-.17.62-.73.78-.97.17-.25.33-.21.56-.13.22.09 1.44.68 1.69.81.25.12.38.17.43.25.05.08.05.46-.11.9z"/></svg>
+        WhatsApp (31) 99786-7911</a>
+      <a href="https://instagram.com/dra.andresa.augustosm" target="_blank" rel="noopener" aria-label="Instagram da dra. Andresa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c13584" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.4" r="1.3" fill="#c13584" stroke="none"/></svg>
+        @dra.andresa.augustosm</a>
+      <a href="https://dra-andresa-augusto-hub.github.io/Site/" target="_blank" rel="noopener">Site da dra. Andresa</a>
+    </div>
+  </div></div>
+</div>
+
 <div class="sticky"><div class="sticky-in">
   <button class="btn btn-gold" id="btnFuiSticky" type="button" style="flex:1.4">Sim, fui ✓</button>
   <button class="btn btn-no-sticky" id="btnNaoSticky" type="button">Não fui</button>
   <a class="btn btn-wa" href="https://wa.me/5531997867911?text=Ol%C3%A1%2C%20dra.%20Andresa!%20Sou%20o%20Vin%C3%ADcius." target="_blank" rel="noopener">WhatsApp</a>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* Gerador de PDF embutido (sem depender de internet/CDN): escreve um PDF A4
+   com as fontes padrão, gráficos vetoriais e links clicáveis. */
+function MiniPDF(){this.W=210;this.H=297;this.ops=[];this.links=[];
+  this.fillC=[0,0,0];this.strokeC=[0,0,0];this.textC=[0,0,0];this.lw=.2;
+  this.family="helvetica";this.style="normal";this.size=12;this.cap=0;}
+MiniPDF.prototype.K=72/25.4;
+MiniPDF.prototype.X=function(x){return (x*this.K).toFixed(2);};
+MiniPDF.prototype.Y=function(y){return ((this.H-y)*this.K).toFixed(2);};
+MiniPDF.prototype.col=function(c,stroke){
+  return (c[0]/255).toFixed(3)+" "+(c[1]/255).toFixed(3)+" "+(c[2]/255).toFixed(3)+(stroke?" RG":" rg");};
+MiniPDF.prototype.paint=function(style){
+  var f=style&&style.indexOf("F")>=0,d=style&&(style.indexOf("D")>=0||style.indexOf("S")>=0);
+  return f&&d?"B":f?"f":"S";};
+MiniPDF.prototype.pre=function(){
+  this.ops.push(this.col(this.fillC,false),this.col(this.strokeC,true),
+    (this.lw*this.K).toFixed(2)+" w",this.cap+" J");};
+MiniPDF.prototype.setFillColor=function(r,g,b){this.fillC=[r,g,b];};
+MiniPDF.prototype.setDrawColor=function(r,g,b){this.strokeC=[r,g,b];};
+MiniPDF.prototype.setTextColor=function(r,g,b){this.textC=[r,g,b];};
+MiniPDF.prototype.setLineWidth=function(w){this.lw=w;};
+MiniPDF.prototype.setLineCap=function(c){this.cap=c==="round"?1:c==="square"?2:0;};
+MiniPDF.prototype.setFont=function(f,s){this.family=f;this.style=s||"normal";};
+MiniPDF.prototype.setFontSize=function(s){this.size=s;};
+MiniPDF.prototype.rect=function(x,y,w,h,style){this.pre();
+  this.ops.push(this.X(x)+" "+this.Y(y+h)+" "+(w*this.K).toFixed(2)+" "+(h*this.K).toFixed(2)+" re",this.paint(style));};
+MiniPDF.prototype.roundedRect=function(x,y,w,h,rx,ry,style){this.pre();
+  var k=.5523,a=rx*k,b=ry*k;
+  this.ops.push(
+   this.X(x+rx)+" "+this.Y(y)+" m",
+   this.X(x+w-rx)+" "+this.Y(y)+" l",
+   this.X(x+w-rx+a)+" "+this.Y(y)+" "+this.X(x+w)+" "+this.Y(y+ry-b)+" "+this.X(x+w)+" "+this.Y(y+ry)+" c",
+   this.X(x+w)+" "+this.Y(y+h-ry)+" l",
+   this.X(x+w)+" "+this.Y(y+h-ry+b)+" "+this.X(x+w-rx+a)+" "+this.Y(y+h)+" "+this.X(x+w-rx)+" "+this.Y(y+h)+" c",
+   this.X(x+rx)+" "+this.Y(y+h)+" l",
+   this.X(x+rx-a)+" "+this.Y(y+h)+" "+this.X(x)+" "+this.Y(y+h-ry+b)+" "+this.X(x)+" "+this.Y(y+h-ry)+" c",
+   this.X(x)+" "+this.Y(y+ry)+" l",
+   this.X(x)+" "+this.Y(y+ry-b)+" "+this.X(x+rx-a)+" "+this.Y(y)+" "+this.X(x+rx)+" "+this.Y(y)+" c",
+   "h",this.paint(style));};
+MiniPDF.prototype.ellipse=function(x,y,rx,ry,style){this.pre();
+  var k=.5523,a=rx*k,b=ry*k;
+  this.ops.push(
+   this.X(x+rx)+" "+this.Y(y)+" m",
+   this.X(x+rx)+" "+this.Y(y+b)+" "+this.X(x+a)+" "+this.Y(y+ry)+" "+this.X(x)+" "+this.Y(y+ry)+" c",
+   this.X(x-a)+" "+this.Y(y+ry)+" "+this.X(x-rx)+" "+this.Y(y+b)+" "+this.X(x-rx)+" "+this.Y(y)+" c",
+   this.X(x-rx)+" "+this.Y(y-b)+" "+this.X(x-a)+" "+this.Y(y-ry)+" "+this.X(x)+" "+this.Y(y-ry)+" c",
+   this.X(x+a)+" "+this.Y(y-ry)+" "+this.X(x+rx)+" "+this.Y(y-b)+" "+this.X(x+rx)+" "+this.Y(y)+" c",
+   "h",this.paint(style));};
+MiniPDF.prototype.circle=function(x,y,r,style){this.ellipse(x,y,r,r,style);};
+MiniPDF.prototype.line=function(x1,y1,x2,y2){this.pre();
+  this.ops.push(this.X(x1)+" "+this.Y(y1)+" m",this.X(x2)+" "+this.Y(y2)+" l","S");};
+MiniPDF.prototype.lines=function(deltas,x,y,scale,style,closed){this.pre();
+  var cx=x,cy=y;this.ops.push(this.X(cx)+" "+this.Y(cy)+" m");
+  for(var i=0;i<deltas.length;i++){cx+=deltas[i][0];cy+=deltas[i][1];
+    this.ops.push(this.X(cx)+" "+this.Y(cy)+" l");}
+  if(closed)this.ops.push("h");
+  this.ops.push(this.paint(style));};
+MiniPDF.prototype.measure=function(str){
+  if(typeof document!=="undefined"){
+    if(!MiniPDF._ctx)MiniPDF._ctx=document.createElement("canvas").getContext("2d");
+    var bold=this.style.indexOf("bold")>=0,italic=this.style.indexOf("italic")>=0;
+    MiniPDF._ctx.font=(italic?"italic ":"")+(bold?"700 ":"400 ")+this.size+"px "+
+      (this.family==="times"?"'Times New Roman',serif":"Arial,sans-serif");
+    return MiniPDF._ctx.measureText(str).width*25.4/72;
+  }
+  return str.length*this.size*.19;
+};
+MiniPDF.prototype.splitTextToSize=function(str,maxW){
+  var words=String(str).split(/\s+/),lines=[],cur="";
+  for(var i=0;i<words.length;i++){
+    var test=cur?cur+" "+words[i]:words[i];
+    if(this.measure(test)<=maxW||!cur)cur=test;
+    else{lines.push(cur);cur=words[i];}
+  }
+  if(cur)lines.push(cur);
+  return lines.length?lines:[""];
+};
+MiniPDF.prototype.encode=function(str){
+  var map={"€":128,"‚":130,"ƒ":131,"„":132,"…":133,"†":134,"‡":135,"ˆ":136,"‰":137,
+    "Š":138,"‹":139,"Œ":140,"Ž":142,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,
+    "—":151,"˜":152,"™":153,"š":154,"›":155,"œ":156,"ž":158,"Ÿ":159};
+  var out="";
+  str=String(str);
+  for(var i=0;i<str.length;i++){
+    var ch=str.charAt(i),code=str.charCodeAt(i);
+    if(map[ch]!==undefined)out+=String.fromCharCode(map[ch]);
+    else if(code<256)out+=ch;
+  }
+  return out.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)")
+    .replace(/\r/g,"").replace(/\n/g," ");
+};
+MiniPDF.prototype.fontRes=function(){
+  var bold=this.style.indexOf("bold")>=0,italic=this.style.indexOf("italic")>=0;
+  if(this.family==="times")return bold&&italic?"F8":bold?"F6":italic?"F7":"F5";
+  return bold&&italic?"F4":bold?"F2":italic?"F3":"F1";
+};
+MiniPDF.prototype.text=function(txt,x,y,opts){
+  var lines=Array.isArray(txt)?txt:[txt],align=opts&&opts.align;
+  for(var i=0;i<lines.length;i++){
+    var line=String(lines[i]),lx=x;
+    if(align==="right")lx=x-this.measure(line);
+    else if(align==="center")lx=x-this.measure(line)/2;
+    this.ops.push("BT",this.col(this.textC,false),
+      "/"+this.fontRes()+" "+this.size+" Tf",
+      "1 0 0 1 "+this.X(lx)+" "+this.Y(y)+" Tm",
+      "("+this.encode(line)+") Tj","ET");
+    y+=this.size*1.15*25.4/72;
+  }
+};
+MiniPDF.prototype.link=function(x,y,w,h,opts){
+  this.links.push({rect:[this.X(x),this.Y(y+h),this.X(x+w),this.Y(y)],url:opts.url});};
+MiniPDF.prototype.outputBlob=function(){
+  var content=this.ops.join("\n");
+  var fonts=["Helvetica","Helvetica-Bold","Helvetica-Oblique","Helvetica-BoldOblique",
+    "Times-Roman","Times-Bold","Times-Italic","Times-BoldItalic"];
+  var annotRefs=this.links.map(function(l,i){return (13+i)+" 0 R";}).join(" ");
+  var objs=[];
+  objs[1]="<< /Type /Catalog /Pages 2 0 R >>";
+  objs[2]="<< /Type /Pages /Kids [3 0 R] /Count 1 >>";
+  objs[3]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+(this.W*this.K).toFixed(2)+" "+
+    (this.H*this.K).toFixed(2)+"] /Resources << /Font << "+
+    fonts.map(function(f,i){return "/F"+(i+1)+" "+(5+i)+" 0 R";}).join(" ")+
+    " >> >> /Contents 4 0 R"+(annotRefs?" /Annots ["+annotRefs+"]":"")+" >>";
+  objs[4]="<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream";
+  fonts.forEach(function(f,i){
+    objs[5+i]="<< /Type /Font /Subtype /Type1 /BaseFont /"+f+" /Encoding /WinAnsiEncoding >>";});
+  var self=this;
+  this.links.forEach(function(l,i){
+    objs[13+i]="<< /Type /Annot /Subtype /Link /Rect ["+l.rect.join(" ")+
+      "] /Border [0 0 0] /A << /S /URI /URI ("+self.encode(l.url)+") >> >>";});
+  var pdf="%PDF-1.4\n%\xe2\xe3\xcf\xd3\n",offsets=[],n=objs.length-1;
+  for(var i=1;i<=n;i++){
+    if(!objs[i])continue;
+    offsets[i]=pdf.length;
+    pdf+=i+" 0 obj\n"+objs[i]+"\nendobj\n";
+  }
+  var xref=pdf.length;
+  pdf+="xref\n0 "+(n+1)+"\n0000000000 65535 f \n";
+  for(var j=1;j<=n;j++){
+    var off=String(offsets[j]||0);
+    while(off.length<10)off="0"+off;
+    pdf+=off+" 00000 n \n";
+  }
+  pdf+="trailer\n<< /Size "+(n+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  var bytes=new Uint8Array(pdf.length);
+  for(var b=0;b<pdf.length;b++)bytes[b]=pdf.charCodeAt(b)&255;
+  return new Blob([bytes],{type:"application/pdf"});
+};
+</script>
 <script>
 var WA="https://wa.me/5531997867911?text=";
 function wa(t){return WA+encodeURIComponent(t);}
@@ -802,13 +1069,8 @@ document.getElementById("missReason").addEventListener("input",updateWaMiss);
 document.getElementById("btnMissClose").addEventListener("click",function(){
   document.getElementById("missPanel").classList.remove("show");
 });
-function generatePDF(){
-  var msg=document.getElementById("pdfMsg");
-  if(!window.jspdf||!window.jspdf.jsPDF){
-    if(msg)msg.textContent="Não foi possível gerar o PDF agora. Verifique sua conexão e toque novamente.";
-    return;
-  }
-  var doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+function buildReportPDF(){
+  var doc=new MiniPDF();
   var W=210,H=297,M=16;
   var NAVY=[10,31,68],NAVY2=[18,44,92],GOLD=[197,162,83],GOLD2=[230,200,122],
       AMBER=[245,158,11],YELLOW=[255,198,26],GREEN=[30,158,106],INK=[38,50,74],
@@ -1072,10 +1334,113 @@ function generatePDF(){
   doc.setFontSize(7.5);
   doc.text("dra-andresa-augusto-hub.github.io/Site",W-M,fy,{align:"right"});
   doc.link(W-M-58,fy-4,58,6,{url:"https://dra-andresa-augusto-hub.github.io/Site/"});
-  doc.save("relatorio-evolucao-vinicius.pdf");
-  if(msg)msg.textContent="Relatório em PDF gerado! Confira a pasta de downloads do seu celular.";
+  return doc.outputBlob();
 }
-document.getElementById("btnPdf").addEventListener("click",generatePDF);
+function setPdfMsg(t){
+  ["pdfMsg","rptMsg"].forEach(function(id){
+    var el=document.getElementById(id);if(el)el.textContent=t;
+  });
+}
+function downloadPDF(){
+  try{
+    var blob=buildReportPDF();
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;a.download="relatorio-evolucao-vinicius.pdf";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},60000);
+    setPdfMsg("PDF gerado! Se ele não abrir sozinho, toque no arquivo baixado (relatorio-evolucao-vinicius.pdf) nos downloads do seu celular.");
+  }catch(e){
+    setPdfMsg("Não foi possível gerar o PDF agora. O relatório continua aberto aqui na tela — você pode tirar um print ou falar com a dra. pelo WhatsApp.");
+  }
+}
+/* Relatório abre aqui mesmo, na tela: clicar sempre mostra o relatório,
+   sem depender de download nem de internet. */
+function openReport(){
+  var doneList=sessions.filter(function(s){return s.done;});
+  var done=doneList.length,pct=Math.round(done/TOTAL*100),left=100-pct;
+  var ni=nextIndex(),hoje=new Date();
+  document.getElementById("rptDate").textContent=
+    hoje.getDate()+"/"+(hoje.getMonth()+1)+"/"+hoje.getFullYear();
+  document.getElementById("rptPct").textContent=pct+"%";
+  var circ=2*Math.PI*52;
+  document.getElementById("rptDonut").setAttribute("stroke-dasharray",
+    (circ*pct/100).toFixed(1)+" "+circ.toFixed(1));
+  document.getElementById("rptLegend").innerHTML=
+    "<div><i style='background:#f59e0b'></i><b>"+pct+"% feito</b></div>"+
+    "<div><i style='background:#cbd5e1'></i><b>"+left+"% falta</b></div>"+
+    "<div>"+done+" de "+TOTAL+" sessões</div>"+
+    "<div>Faltam "+(TOTAL-done)+" sessões</div>";
+  var flowerBox=document.getElementById("rptFlower");
+  flowerBox.innerHTML="";
+  var clone=document.getElementById("sunflower").cloneNode(true);
+  clone.removeAttribute("id");
+  clone.querySelectorAll("[id]").forEach(function(el){el.removeAttribute("id");});
+  flowerBox.appendChild(clone);
+  document.getElementById("rptStage").textContent=stageInfo(flowerLevel)[0];
+  document.getElementById("rptPhrase").textContent=
+    flowerLevel===0?"Ainda é o esboço: a primeira sessão faz nascer o caule.":
+    flowerLevel<FLOWER_TOTAL?flowerLevel+" de 48 partes já nasceram; faltam "+(FLOWER_TOTAL-flowerLevel)+".":
+    "Todas as 48 partes nasceram: florescer completo da 1ª fase!";
+  var pillarVals=PILLARS.map(function(p,i){return pillarPct(i);});
+  var spread=Math.max.apply(null,pillarVals)-Math.min.apply(null,pillarVals);
+  var balance=done===0?0:Math.round((1-spread)*100);
+  document.getElementById("rptBalance").textContent=done===0?"começando":balance+"%";
+  document.getElementById("rptBalanceBar").style.width=(done===0?0:balance)+"%";
+  var pillarColors=["#122c5c","#0e7490","#f59e0b","#1e9e6a"];
+  document.getElementById("rptPillars").innerHTML=PILLARS.map(function(p,i){
+    var pp=Math.round(pillarVals[i]*100);
+    return "<div class='pillar-row'><span class='pn'>"+p.name+"</span>"+
+      "<span class='pp'>"+pp+"%</span>"+
+      "<div class='pbar'><i style='width:"+pp+"%;background:"+pillarColors[i]+"'></i></div></div>";
+  }).join("");
+  document.getElementById("rptBlocks").innerHTML=PHASES.map(function(phase,i){
+    var blockDone=sessions.filter(function(s){return s.phase===i&&s.done;}).length;
+    return "<div class='block-col'><div class='block-bar'><i class='"+(blockDone===8?"full":"")+
+      "' style='height:"+(blockDone/8*100)+"%'></i></div><b>"+blockDone+"/8</b>"+
+      "<span>"+phase.name+"</span></div>";
+  }).join("");
+  if(ni>=0){
+    var s=sessions[ni];
+    document.getElementById("rptNextTitle").textContent=s.title;
+    document.getElementById("rptNextWhen").textContent=
+      fmt(s.date)+" · semana "+s.week+"/24"+(s.holiday?" · feriado: remarcar":"");
+    document.getElementById("rptNextItems").innerHTML=
+      s.items.map(function(it){return "<li>"+it+"</li>";}).join("");
+  }else{
+    document.getElementById("rptNextTitle").textContent="Reavaliação final";
+    document.getElementById("rptNextWhen").textContent="1ª fase completa";
+    document.getElementById("rptNextItems").innerHTML=
+      "<li>Decidir com a dra. os próximos passos.</li>";
+  }
+  document.getElementById("rptDoneNum").textContent=done;
+  var doneTxt=(done===1?"sessão concluída. ":"sessões concluídas. ");
+  if(done===0){
+    doneTxt+="Avaliação feita (11/12/2026) e plano definido. A primeira sessão abre o caminho.";
+  }else{
+    var blocksDone=PHASES.filter(function(phase,i){
+      return sessions.filter(function(x){return x.phase===i&&x.done;}).length===8;
+    }).length;
+    var last=doneList[doneList.length-1];
+    doneTxt+="Blocos completos: "+blocksDone+" de 6. Última: "+fmtShort(last.date)+" · "+last.title+".";
+  }
+  document.getElementById("rptDoneTxt").textContent=doneTxt;
+  setPdfMsg("");
+  document.getElementById("reportOverlay").classList.add("show");
+  document.body.style.overflow="hidden";
+  document.querySelector(".report-sheet").scrollTop=0;
+}
+function closeReport(){
+  document.getElementById("reportOverlay").classList.remove("show");
+  document.body.style.overflow="";
+}
+document.getElementById("btnPdf").addEventListener("click",openReport);
+document.getElementById("btnPdfDownload").addEventListener("click",downloadPDF);
+document.getElementById("btnRptDownload").addEventListener("click",downloadPDF);
+document.getElementById("btnReportClose").addEventListener("click",closeReport);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape")closeReport();
+});
 render();
 var ni0=nextIndex();
 if(ni0>=0)document.getElementById("session-"+ni0).classList.add("open");
