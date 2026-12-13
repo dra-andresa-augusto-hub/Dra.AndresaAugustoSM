@@ -1034,6 +1034,18 @@ function parseDate(iso){var p=iso.split("-");return new Date(+p[0],+p[1]-1,+p[2]
 function fmt(iso){var d=parseDate(iso);return DIAS[d.getDay()]+", "+d.getDate()+" de "+MESES[d.getMonth()]+" · 19h";}
 function fmtShort(iso){var d=parseDate(iso);return d.getDate()+"/"+(d.getMonth()+1);}
 function fmtLong(iso){var d=parseDate(iso);return DIAS[d.getDay()]+", "+d.getDate()+" de "+MESES[d.getMonth()]+" de "+d.getFullYear()+" · 19h";}
+function fmtDateFull(iso){var d=parseDate(iso);return ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear();}
+/* Mensagem curta para a dra.: nome, data, dia/sessão e só o texto que o
+   paciente escreveu — sem repetir "fui na fisioterapia", itens trabalhados,
+   girassol ou qualquer texto gerado pela página. */
+function waHeader(iso,idx){
+  var d=parseDate(iso);
+  return "Vinícius · "+fmtDateFull(iso)+" · Sessão "+(idx+1)+" ("+DIAS[d.getDay()]+")";
+}
+function waShort(iso,idx,text){
+  text=(text||"").trim();
+  return waHeader(iso,idx)+(text?"\n"+text:"");
+}
 function isoOf(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
 /* Próxima quarta ou sexta depois da data dada (sessões sempre às 19h) */
 function nextSlotAfter(d){
@@ -1271,7 +1283,7 @@ function render(){
     btnFui.disabled=true;btnFui.textContent="Plano concluído ✓";
     btnSticky.disabled=true;btnSticky.textContent="Plano concluído ✓";
     btnNao.disabled=true;btnNaoSticky.disabled=true;
-    document.getElementById("btnWaNext").href=wa("Olá, dra. Andresa! Sou o Vinícius, completei as 24 semanas do meu plano. Podemos marcar a reavaliação final?");
+    document.getElementById("btnWaNext").href=wa(waHeader(sessions[TOTAL-1].date,TOTAL-1));
   }else{
     var s=sessions[ni];
     document.getElementById("nextLabel").textContent="Próxima sessão · Semana "+s.week+" de 24 — "+PHASES[s.phase].name;
@@ -1281,7 +1293,7 @@ function render(){
     btnFui.disabled=false;btnFui.textContent="Sim, fui ✓";
     btnSticky.disabled=false;btnSticky.textContent="Sim, fui ✓";
     btnNao.disabled=false;btnNaoSticky.disabled=false;
-    document.getElementById("btnWaNext").href=wa("Olá, dra. Andresa! Sou o Vinícius. Confirmando minha sessão de "+fmtShort(s.date)+" às 19h: "+s.title+".");
+    document.getElementById("btnWaNext").href=wa(waHeader(s.date,ni));
   }
 }
 function confetti(){
@@ -1299,10 +1311,9 @@ function confetti(){
 var lastSessionInfo=null;
 function updateWaDone(){
   if(!lastSessionInfo)return;
-  var s=lastSessionInfo.session,done=lastSessionInfo.done;
+  var s=lastSessionInfo.session;
   var feeling=document.getElementById("feeling").value.trim();
-  var text="Olá, dra. Andresa! Sou o Vinícius. Sim, fui na fisioterapia ("+fmtShort(s.date)+") e trabalhei: "+s.items.join("; ")+". Já são "+done+" de "+TOTAL+" sessões da 1ª fase (24 semanas) e "+flowerLevel+" de 48 partes do meu girassol já nasceram.";
-  if(feeling)text+=" Como me senti após a sessão: "+feeling;
+  var text=waShort(s.date,sessions.indexOf(s),feeling);
   document.getElementById("btnWaDone").href=wa(text);
   document.getElementById("btnWaDoneFallback").href=wa(text);
 }
@@ -1379,13 +1390,10 @@ function updateWaMiss(){
   if(missTarget<0)return;
   var s=sessions[missTarget];
   var reason=document.getElementById("missReason").value.trim();
-  var text="Olá, dra. Andresa! Sou o Vinícius. Não consegui ir à sessão de "+
-    fmtLong(missOriginalDate||s.date)+" ("+s.title+") e ela ainda não foi reagendada.";
-  if(reason)text+=" Motivo: "+reason+(/[.!?…]$/.test(reason)?"":".");
-  if(wantReschedule===true)text+=" Deseja reagendar? Sim, quero reagendar — podemos ver uma nova data?";
-  else if(wantReschedule===false)text+=" Por agora não consigo reagendar, mas te aviso quando puder.";
-  else text+=" Podemos remarcar?";
-  text+=" As datas do meu plano ficaram como estão e meu girassol ficou com "+flowerLevel+" de 48 partes.";
+  var text=waHeader(missOriginalDate||s.date,missTarget)+" · Não fui";
+  if(reason)text+="\n"+reason;
+  if(wantReschedule===true)text+="\nQuero reagendar.";
+  else if(wantReschedule===false)text+="\nPor agora, não quero reagendar.";
   document.getElementById("btnWaMiss").href=wa(text);
   document.getElementById("btnWaMissFallback").href=wa(text);
 }
@@ -1478,24 +1486,17 @@ function confirmReschedule(){
   var last=sessions[TOTAL-1];
   var html="Pronto, plano atualizado! 🌻<br>Esta sessão (<b>"+s.title+"</b>) passou de <b>"+
     fmtLong(original)+"</b> para <b>"+fmtLong(newDate)+"</b>.";
-  var text="Olá, dra. Andresa! Sou o Vinícius. Não fui à sessão de "+fmtLong(original)+
-    " ("+s.title+"), mas ela foi reagendada para "+fmtLong(newDate)+". Meu plano foi atualizado:";
+  var text=waHeader(original,missTarget)+" · Reagendada para "+fmtDateFull(newDate);
   if(following){
     html+=" A seguinte agora é <b>"+fmtLong(following.date)+"</b> e todas as outras foram "+
       "deslocadas para as próximas quartas e sextas, às 19h — o plano agora termina em <b>"+
       fmtLong(last.date)+"</b>.";
-    text+=" a sessão seguinte passou para "+fmtLong(following.date)+
-      " e todas as outras foram deslocadas para as próximas quartas e sextas, às 19h; "+
-      "o plano agora termina em "+fmtLong(last.date)+".";
   }else{
     html+=" É a última sessão do plano.";
-    text+=" é a última sessão do plano.";
   }
   html+=" Seu girassol não perdeu nenhuma parte: continua com <b>"+flowerLevel+" de 48</b>.";
-  text+=" Meu girassol não perdeu nenhuma parte: continua com "+flowerLevel+" de 48.";
   if(s.holiday){
     html+="<br><b>Atenção:</b> a nova data cai em feriado — confirme com a dra.";
-    text+=" Atenção: a nova data cai em feriado, pode confirmar comigo?";
   }
   document.getElementById("reschedSuccess").innerHTML=html;
   document.getElementById("btnWaResched").href=wa(text);
@@ -2138,11 +2139,7 @@ function renderAgua(comemorar){
     return "<span>"+aguaHora(min)+" · "+(q===1?"1 copo":q+" copos")+"</span>";
   }).join("");
   document.getElementById("btnAguaWhatsFallback").href=document.getElementById("btnAguaWhats").href=wa(
-    "Olá, dra. Andresa! Sou o Vinícius. Bati minha meta de água de hoje: "+hoje+" copos ("+
-    aguaLitros(hoje*250)+" L). Minha meta é "+meta+" copos por dia ("+aguaLitros(agua.metaMl)+
-    " L, calculada com 35 ml por kg; peso "+aguaFmt(aguaNum(agua.peso))+" kg, altura "+
-    agua.alturaCm+" cm, idade "+agua.idade+" anos). Nesta semana já foram "+semana.total+
-    " de "+metaSemana+" copos.");
+    "Vinícius · "+fmtDateFull(aguaHojeIso())+" · Água: "+hoje+" de "+meta+" copos");
 }
 function aguaSetCopos(n){
   var antes=aguaCoposHoje();
