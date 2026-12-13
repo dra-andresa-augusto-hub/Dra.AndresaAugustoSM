@@ -80,6 +80,22 @@ h1 em{color:var(--gold2)}
 .miss h3{font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--navy);line-height:1.1}
 .miss p{color:#6b5a33;font-size:15.5px;line-height:1.6;margin-top:6px}
 .miss .actions{justify-content:flex-start}
+.miss [hidden]{display:none!important}
+.miss-question{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--navy);margin-top:18px;line-height:1.15}
+.choice-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.btn-choice{background:#fff;color:var(--navy);border:1.5px solid var(--navy);flex:1 1 200px}
+.btn-choice.selected{background:var(--navy);color:#fff;border-color:var(--navy)}
+.resched-field{margin-top:16px;text-align:left}
+.resched-field label{display:block;font-weight:600;color:var(--navy);font-size:16px;margin-bottom:8px}
+.resched-field input[type=date]{width:100%;max-width:340px;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;font-family:inherit;font-size:16px;color:var(--ink);background:#fff;min-height:52px}
+.resched-field input[type=date]:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.resched-field small{display:block;color:#6b5a33;font-size:13.5px;line-height:1.55;margin-top:8px}
+.resched-error{display:none;color:#b3261e;font-weight:600;font-size:14.5px;margin-top:10px}
+.resched-error.show{display:block}
+.resched-success{background:#f0faf4;border:1px solid #bfe6d2;border-radius:14px;padding:16px 18px;margin-top:16px;font-size:15.5px;line-height:1.65;color:#23483a}
+.resched-success b{color:var(--navy)}
+.badge.resched-b{background:#fdf3d7;color:#9a7a2e}
+.resched-note{margin-top:12px;background:#fdf3d7;border:1px solid #ecdfc0;border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.55;color:#6b5a33}
 .long-note{margin-top:18px;background:#fbf7ec;border:1px solid #ecdfc0;border-radius:14px;padding:16px 18px;font-size:14.5px;line-height:1.65;color:#5c4d22}
 .long-note b{color:var(--navy)}
 .pillars{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
@@ -333,7 +349,7 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
 
   <section>
     <div class="sec-head"><span class="n">01</span><h2>Sua próxima sessão</h2></div>
-    <p class="sec-sub">É aqui que a recuperação acontece: presença, constância e um passo de cada vez. Seu corpo está reaprendendo, e seu girassol só nasce com você aqui: cada presença acende uma parte dele; se um dia não der para vir, a última parte conquistada apaga — sem culpa, ela renasce quando você voltar. O progresso oficial do plano é atualizado pela dra. Andresa a cada sessão.</p>
+    <p class="sec-sub">É aqui que a recuperação acontece: presença, constância e um passo de cada vez. Seu corpo está reaprendendo, e seu girassol só nasce com você aqui: cada presença acende uma parte dele; se um dia não der para vir, conte se a sessão foi reagendada — se foi, nada se perde e as datas seguintes se ajustam; se não foi, a última parte conquistada apaga, sem culpa, e renasce quando você voltar. O progresso oficial do plano é atualizado pela dra. Andresa a cada sessão.</p>
     <div class="card next">
       <div class="pc-label" id="nextLabel">Próxima sessão</div>
       <h3 id="nextTitle">—</h3>
@@ -365,15 +381,60 @@ footer a{color:var(--navy);font-weight:600;padding:8px 2px;display:inline-block}
     </div>
     <div class="miss" id="missPanel" role="status">
       <h3>Tudo bem, Vinícius. Sem culpa. 🌻</h3>
-      <p id="missText">Imprevistos acontecem. Só me conte brevemente o que houve, para a dra. entender e remarcar com você.</p>
-      <div class="feedback">
-        <label for="missReason">Me conte mais sobre o motivo</label>
-        <textarea id="missReason" maxlength="500" placeholder="Ex.: estive doente, tive um imprevisto, me atrasei, não pude ir…"></textarea>
-        <small>Sua mensagem vai direto para o WhatsApp da dra. Andresa ao tocar no botão abaixo.</small>
+      <p id="missText">Imprevistos acontecem.</p>
+
+      <div id="missStepAsk">
+        <p class="miss-question">Essa sessão foi reagendada?</p>
+        <div class="choice-row">
+          <button class="btn btn-choice" id="btnReschedYes" type="button">Sim, foi reagendada</button>
+          <button class="btn btn-choice" id="btnReschedNo" type="button">Não foi reagendada</button>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" id="btnMissClose" type="button">Fechar</button>
+        </div>
       </div>
-      <div class="actions">
-        <a class="btn btn-wa" id="btnWaMiss" href="https://wa.me/5531997867911" target="_blank" rel="noopener">Enviar para a dra. no WhatsApp</a>
-        <button class="btn btn-ghost" id="btnMissClose" type="button">Fechar</button>
+
+      <div id="missStepYes" hidden>
+        <div class="resched-field">
+          <label for="reschedDate">Para qual data ela foi reagendada?</label>
+          <input type="date" id="reschedDate">
+          <small>Horário mantido às <b>19h</b>. Ao atualizar, esta sessão muda para a nova data e <b>todas as sessões seguintes são deslocadas</b> para as próximas quartas e sextas, às 19h — sem perder nenhuma parte do seu girassol. 🌻 Se a dra. combinou outro dia da semana, pode colocar esse dia mesmo: as seguintes voltam para quartas e sextas.</small>
+          <p class="resched-error" id="reschedError" role="alert"></p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-gold" id="btnReschedConfirm" type="button">Atualizar meu plano</button>
+          <button class="btn btn-ghost" id="btnReschedBack" type="button">Voltar</button>
+        </div>
+      </div>
+
+      <div id="missStepDone" hidden>
+        <div class="resched-success" id="reschedSuccess"></div>
+        <div class="actions">
+          <a class="btn btn-wa" id="btnWaResched" href="https://wa.me/5531997867911" target="_blank" rel="noopener">Enviar para a dra. no WhatsApp</a>
+          <button class="btn btn-ghost" id="btnSeePlan" type="button">Ver no plano</button>
+          <button class="btn btn-ghost" id="btnMissAgain" type="button">Faltei de novo</button>
+          <button class="btn btn-ghost" id="btnMissDoneClose" type="button">Fechar</button>
+        </div>
+      </div>
+
+      <div id="missStepNo" hidden>
+        <div class="feedback">
+          <label for="missReason">Me conte mais sobre o motivo</label>
+          <textarea id="missReason" maxlength="500" placeholder="Ex.: estive doente, tive um imprevisto, me atrasei, não pude ir…"></textarea>
+        </div>
+        <p class="miss-question">Deseja reagendar?</p>
+        <div class="choice-row">
+          <button class="btn btn-choice" id="btnWantYes" type="button" aria-pressed="false">Sim, quero reagendar</button>
+          <button class="btn btn-choice" id="btnWantNo" type="button" aria-pressed="false">Por agora, não</button>
+        </div>
+        <div class="feedback">
+          <small>As datas do plano ficam como estão até a nova data ser combinada com a dra. Quando combinarem, toque em “Não fui” de novo e informe a data reagendada para atualizar tudo. Sua mensagem vai direto para o WhatsApp da dra. Andresa ao tocar no botão abaixo.</small>
+        </div>
+        <div class="actions">
+          <a class="btn btn-wa" id="btnWaMiss" href="https://wa.me/5531997867911" target="_blank" rel="noopener">Enviar para a dra. no WhatsApp</a>
+          <button class="btn btn-ghost" id="btnMissBack" type="button">Voltar</button>
+          <button class="btn btn-ghost" id="btnMissNoClose" type="button">Fechar</button>
+        </div>
       </div>
     </div>
   </section>
@@ -755,6 +816,14 @@ var DIAS=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira"
 function parseDate(iso){var p=iso.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
 function fmt(iso){var d=parseDate(iso);return DIAS[d.getDay()]+", "+d.getDate()+" de "+MESES[d.getMonth()]+" · 19h";}
 function fmtShort(iso){var d=parseDate(iso);return d.getDate()+"/"+(d.getMonth()+1);}
+function fmtLong(iso){var d=parseDate(iso);return DIAS[d.getDay()]+", "+d.getDate()+" de "+MESES[d.getMonth()]+" de "+d.getFullYear()+" · 19h";}
+function isoOf(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+/* Próxima quarta ou sexta depois da data dada (sessões sempre às 19h) */
+function nextSlotAfter(d){
+  var n=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  do{n.setDate(n.getDate()+1);}while(n.getDay()!==3&&n.getDay()!==5);
+  return n;
+}
 function nextIndex(){
   var today=new Date();today.setHours(0,0,0,0);
   for(var i=0;i<sessions.length;i++){if(!sessions[i].done&&parseDate(sessions[i].date)>=today)return i;}
@@ -843,6 +912,7 @@ var FLOWER_TOTAL=flowerParts.length; /* 48 */
 var flowerLevel=0;      /* partes já nascidas (acesas) */
 var pendingLoss=0;      /* parte que apagou com a falta e renasce na volta */
 var missedForIndex=-1;  /* uma perda por sessão faltada, sem clique duplicado */
+var missTarget=-1,missChoice=null,missLossApplied=false,wantReschedule=null,missOriginalDate=null,missLostName="";
 function partName(level){ /* nome da parte de número `level` (1 a 48) */
   var first=["o caule","a primeira folha","o centro do girassol","outra folhinha","mais uma folha","a última folhinha"];
   if(level<=6)return first[level-1];
@@ -906,11 +976,11 @@ PHASES.forEach(function(ph,phi){
     var el=document.createElement("div");el.className="session";el.id="session-"+idx;
     var d=parseDate(s.date);
     var items=s.holiday?["Data de feriado — sessão a remarcar em comum acordo com a dra."].concat(s.items):s.items;
-    var badge=s.holiday?"<span class='badge holiday'>feriado · remarcar</span>":"<span class='badge' data-badge>a fazer</span>";
     el.innerHTML="<button class='s-head' type='button' aria-expanded='false'>"+
       "<span class='s-date'><span class='d'>"+d.getDate()+"</span><span class='m'>"+MESES[d.getMonth()]+"</span></span>"+
-      "<span class='s-main'><span class='t'>"+s.title+"</span><span class='s'>"+fmt(s.date)+"</span></span>"+badge+"</button>"+
-      "<div class='s-body'><ul>"+items.map(function(it){return "<li>"+it+"</li>";}).join("")+"</ul>"+
+      "<span class='s-main'><span class='t'>"+s.title+"</span><span class='s' data-when>"+fmt(s.date)+"</span></span><span class='badge' data-badge>a fazer</span></button>"+
+      "<div class='s-body'><ul class='s-items'>"+items.map(function(it){return "<li>"+it+"</li>";}).join("")+"</ul>"+
+      "<p class='resched-note' data-resched hidden></p>"+
       "<div class='home'><b>Para casa:</b> "+s.home+"</div>"+
       "<p class='estimate-note'>Plano estimado — esta conduta pode ser ajustada no momento, conforme a avaliação da fisioterapeuta e a sua necessidade naquele dia.</p></div>";
     el.querySelector(".s-head").addEventListener("click",function(){
@@ -953,10 +1023,23 @@ function render(){
     var el=document.getElementById("session-"+i);
     el.classList.toggle("is-done",s.done);
     el.classList.toggle("is-next",i===ni&&!s.done);
+    var d=parseDate(s.date);
+    el.querySelector(".s-date .d").textContent=d.getDate();
+    el.querySelector(".s-date .m").textContent=MESES[d.getMonth()];
+    el.querySelector("[data-when]").textContent=fmt(s.date)+(s.rescheduled?" · reagendada de "+fmtShort(s.rescheduledFrom):"");
+    var items=s.holiday?["Data de feriado — sessão a remarcar em comum acordo com a dra."].concat(s.items):s.items;
+    el.querySelector(".s-items").innerHTML=items.map(function(it){return "<li>"+it+"</li>";}).join("");
+    var rn=el.querySelector("[data-resched]");
+    if(s.rescheduled){
+      rn.hidden=false;
+      rn.textContent="Sessão reagendada: era "+fmt(s.rescheduledFrom)+" e passou para "+fmt(s.date)+". As sessões seguintes foram deslocadas para as próximas quartas e sextas, às 19h.";
+    }else rn.hidden=true;
     var b=el.querySelector("[data-badge]");
     if(b){
       if(s.done){b.className="badge done-b";b.textContent="feita ✓";}
       else if(i===ni){b.className="badge next-b";b.textContent="próxima";}
+      else if(s.holiday){b.className="badge holiday";b.textContent="feriado · remarcar";}
+      else if(s.rescheduled){b.className="badge resched-b";b.textContent="reagendada";}
       else{b.className="badge";b.textContent="a fazer";}
     }
   });
@@ -975,7 +1058,7 @@ function render(){
     var s=sessions[ni];
     document.getElementById("nextLabel").textContent="Próxima sessão · Semana "+s.week+" de 24 — "+PHASES[s.phase].name;
     document.getElementById("nextTitle").textContent=s.title;
-    document.getElementById("nextWhen").textContent=fmt(s.date)+" · Av. Brasil, 595, sala 302 · Iguaçu, Ipatinga/MG"+(s.holiday?" · feriado: remarcar com a dra.":"");
+    document.getElementById("nextWhen").textContent=fmt(s.date)+" · Av. Brasil, 595, sala 302 · Iguaçu, Ipatinga/MG"+(s.rescheduled?" · reagendada de "+fmtShort(s.rescheduledFrom):"")+(s.holiday?" · feriado: remarcar com a dra.":"");
     document.getElementById("nextItems").innerHTML=s.items.map(function(it){return "<li>"+it+"</li>";}).join("");
     btnFui.disabled=false;btnFui.textContent="Sim, fui ✓";
     btnSticky.disabled=false;btnSticky.textContent="Sim, fui ✓";
@@ -1009,10 +1092,11 @@ function markDone(){
   var s=sessions[ni];s.done=true;lastDone=ni;
   var done=sessions.filter(function(x){return x.done;}).length;
   var restored=pendingLoss>0;
-  lastSessionInfo={session:s,done:done,prevFlower:flowerLevel,prevPending:pendingLoss,prevMissed:missedForIndex};
+  lastSessionInfo={session:s,done:done,prevFlower:flowerLevel,prevPending:pendingLoss,prevMissed:missedForIndex,
+    prevMissTarget:missTarget,prevMissChoice:missChoice,prevMissLoss:missLossApplied};
   flowerLevel=Math.min(FLOWER_TOTAL,done,flowerLevel+1);
   if(pendingLoss>0)pendingLoss--;
-  missedForIndex=-1;
+  missedForIndex=-1;missTarget=-1;missChoice=null;missLossApplied=false;wantReschedule=null;
   document.getElementById("missPanel").classList.remove("show");
   document.getElementById("celTitle").textContent="Parabéns, Vinícius! 🌻";
   document.getElementById("celText").textContent="Sessão de "+fmtShort(s.date)+" registrada — "+done+" de "+TOTAL+" concluídas ("+Math.round(done/TOTAL*100)+"% da 1ª fase; faltam "+(100-Math.round(done/TOTAL*100))+"%). "+(restored?"Renasceu só a parte que tinha apagado com a falta — uma parte por sessão: ":"No seu girassol nasceu ")+partName(flowerLevel)+": agora são "+flowerLevel+" de 48 partes. É assim, um passo de cada vez, que o movimento volta. Não perca a próxima sessão!";
@@ -1028,48 +1112,209 @@ document.getElementById("feeling").addEventListener("input",updateWaDone);
 document.getElementById("btnUndo").addEventListener("click",function(){
   if(lastDone>=0){
     sessions[lastDone].done=false;lastDone=-1;
-    if(lastSessionInfo){flowerLevel=lastSessionInfo.prevFlower;pendingLoss=lastSessionInfo.prevPending;missedForIndex=lastSessionInfo.prevMissed;}
+    if(lastSessionInfo){flowerLevel=lastSessionInfo.prevFlower;pendingLoss=lastSessionInfo.prevPending;missedForIndex=lastSessionInfo.prevMissed;
+      missTarget=lastSessionInfo.prevMissTarget;missChoice=lastSessionInfo.prevMissChoice;missLossApplied=lastSessionInfo.prevMissLoss;}
     lastSessionInfo=null;
   }
   document.getElementById("celebrate").classList.remove("show");render();
 });
-/* Não fui: motivo breve enviado direto ao WhatsApp da dra. (página estática não salva) */
+/* Não fui: primeiro pergunta se a sessão foi reagendada.
+   - Sim: informa a nova data, esta sessão muda e as seguintes são deslocadas
+     para as próximas quartas/sextas às 19h, sem perder parte do girassol.
+   - Não: mantém as datas, perde a última parte do girassol, conta o motivo e
+     diz se deseja reagendar. Tudo é enviado ao WhatsApp da dra.
+   (Página estática: nada é salvo no aparelho; o aviso vai pelo WhatsApp.) */
+function showMissStep(step){
+  ["Ask","Yes","Done","No"].forEach(function(s){
+    document.getElementById("missStep"+s).hidden=s!==step;
+  });
+}
+function closeMiss(){document.getElementById("missPanel").classList.remove("show");}
+function applyMissLoss(){
+  if(missLossApplied)return;
+  missedForIndex=missTarget;
+  if(flowerLevel>0){
+    missLostName=partName(flowerLevel);
+    flowerLevel--;pendingLoss++;missLossApplied=true;
+  }else missLostName="";
+}
+function reverseMissLoss(){
+  if(missLossApplied){
+    flowerLevel=Math.min(FLOWER_TOTAL,flowerLevel+1);
+    if(pendingLoss>0)pendingLoss--;
+    missLossApplied=false;
+  }
+  if(missedForIndex===missTarget)missedForIndex=-1;
+}
+function updateWantButtons(){
+  var y=document.getElementById("btnWantYes"),n=document.getElementById("btnWantNo");
+  y.classList.toggle("selected",wantReschedule===true);
+  n.classList.toggle("selected",wantReschedule===false);
+  y.setAttribute("aria-pressed",wantReschedule===true?"true":"false");
+  n.setAttribute("aria-pressed",wantReschedule===false?"true":"false");
+}
 function updateWaMiss(){
-  var ni=nextIndex();
+  if(missTarget<0)return;
+  var s=sessions[missTarget];
   var reason=document.getElementById("missReason").value.trim();
-  var text="Olá, dra. Andresa! Sou o Vinícius. Não consegui ir à sessão";
-  if(ni>=0){var s=sessions[ni];text+=" de "+fmtShort(s.date)+" ("+s.title+")";}
-  text+=".";
-  if(reason)text+=" Me conte mais sobre o motivo: "+reason;
-  text+=" Meu girassol ficou com "+flowerLevel+" de 48 partes. Podemos remarcar?";
+  var text="Olá, dra. Andresa! Sou o Vinícius. Não consegui ir à sessão de "+
+    fmtLong(missOriginalDate||s.date)+" ("+s.title+") e ela ainda não foi reagendada.";
+  if(reason)text+=" Motivo: "+reason+(/[.!?…]$/.test(reason)?"":".");
+  if(wantReschedule===true)text+=" Deseja reagendar? Sim, quero reagendar — podemos ver uma nova data?";
+  else if(wantReschedule===false)text+=" Por agora não consigo reagendar, mas te aviso quando puder.";
+  else text+=" Podemos remarcar?";
+  text+=" As datas do meu plano ficaram como estão e meu girassol ficou com "+flowerLevel+" de 48 partes.";
   document.getElementById("btnWaMiss").href=wa(text);
+}
+function missAskText(){
+  var s=sessions[missTarget];
+  return "Você não foi à sessão de "+fmtLong(missOriginalDate||s.date)+" ("+s.title+"). "+
+    "Imprevistos acontecem, sem culpa. Só me conte:";
 }
 function markMissed(){
   document.getElementById("celebrate").classList.remove("show");
-  var ni=nextIndex();
-  var missText=document.getElementById("missText");
-  if(ni>=0&&ni!==missedForIndex){
-    missedForIndex=ni;
-    if(flowerLevel>0){
-      var lost=partName(flowerLevel);
-      flowerLevel--;pendingLoss++;
-      missText.textContent="Imprevistos acontecem, sem culpa. Desta vez, "+lost+" apagou do desenho do seu girassol — agora são "+flowerLevel+" de 48 partes. Quando você voltar, ela renasce — só ela, pois cada sessão faz nascer uma única parte. Só me conte brevemente o que houve, para a dra. entender e remarcar com você.";
-    }else{
-      missText.textContent="Imprevistos acontecem, sem culpa. O esboço do seu girassol continua esperando a primeira parte nascer na próxima sessão. Só me conte brevemente o que houve, para a dra. entender e remarcar com você.";
-    }
-    render();
+  var ni=nextIndex();if(ni===-1)return;
+  if(missTarget!==ni){
+    missTarget=ni;missChoice=null;missLossApplied=false;wantReschedule=null;
+    missOriginalDate=sessions[ni].date;
+    document.getElementById("missReason").value="";
+    document.getElementById("reschedDate").value="";
+    updateWantButtons();
   }
-  updateWaMiss();
+  if(missChoice===null){
+    missOriginalDate=sessions[ni].date;
+    document.getElementById("missText").textContent=missAskText();
+    showMissStep("Ask");
+  }else if(missChoice==="yes")showMissStep("Yes");
+  else if(missChoice==="no"){showMissStep("No");updateWaMiss();}
+  else if(missChoice==="confirmed")showMissStep("Done");
   var panel=document.getElementById("missPanel");
   panel.classList.add("show");
   panel.scrollIntoView({behavior:"smooth",block:"center"});
-  document.getElementById("missReason").focus();
+}
+function chooseReschedYes(){
+  missChoice="yes";
+  reverseMissLoss();
+  document.getElementById("missText").textContent=
+    "Que bom que foi reagendada! Assim seu girassol não perde nenhuma parte — continua com "+
+    flowerLevel+" de 48. Informe a nova data e eu atualizo o plano inteiro:";
+  var input=document.getElementById("reschedDate");
+  if(!input.value)input.value=isoOf(nextSlotAfter(parseDate(missOriginalDate||sessions[missTarget].date)));
+  if(missTarget>0){
+    var prev=parseDate(sessions[missTarget-1].date);prev.setDate(prev.getDate()+1);
+    input.min=isoOf(prev);
+  }else input.removeAttribute("min");
+  document.getElementById("reschedError").classList.remove("show");
+  showMissStep("Yes");
+  render();
+}
+function chooseReschedNo(){
+  missChoice="no";
+  applyMissLoss();
+  document.getElementById("missText").textContent=missLostName?
+    "Tudo bem, sem culpa. Como a sessão não foi reagendada, "+missLostName+
+    " apagou do desenho do seu girassol — agora são "+flowerLevel+" de 48 partes. "+
+    "Quando você voltar, ela renasce — só ela, pois cada sessão faz nascer uma única parte. "+
+    "As datas do plano ficam como estão. Só me conte brevemente o que houve:":
+    "Tudo bem, sem culpa. O esboço do seu girassol continua esperando a primeira parte nascer "+
+    "na próxima sessão, e as datas do plano ficam como estão. Só me conte brevemente o que houve:";
+  showMissStep("No");
+  updateWaMiss();
+  render();
+}
+function backToMissAsk(){
+  missChoice=null;
+  reverseMissLoss();
+  document.getElementById("missText").textContent=missAskText();
+  showMissStep("Ask");
+  render();
+}
+function confirmReschedule(){
+  var input=document.getElementById("reschedDate");
+  var err=document.getElementById("reschedError");
+  var newDate=input.value;
+  var original=sessions[missTarget].date;
+  function fail(msg){err.textContent=msg;err.classList.add("show");input.focus();}
+  if(!newDate)return fail("Escolha a data para a qual a sessão foi reagendada.");
+  if(newDate===original)return fail("Essa já é a data atual da sessão. Escolha a nova data combinada com a dra.");
+  if(missTarget>0&&newDate<=sessions[missTarget-1].date)
+    return fail("A nova data precisa ser depois da sessão anterior ("+fmtShort(sessions[missTarget-1].date)+").");
+  err.classList.remove("show");
+  reverseMissLoss();
+  var s=sessions[missTarget];
+  s.rescheduledFrom=original;s.rescheduled=true;s.date=newDate;
+  var prev=parseDate(newDate);
+  for(var i=missTarget+1;i<sessions.length;i++){
+    if(sessions[i].done){prev=parseDate(sessions[i].date);continue;}
+    var d=nextSlotAfter(prev);
+    sessions[i].date=isoOf(d);prev=d;
+  }
+  sessions.forEach(function(x){x.holiday=!!HOLIDAYS[x.date];});
+  missChoice="confirmed";
+  var following=missTarget+1<TOTAL?sessions[missTarget+1]:null;
+  var last=sessions[TOTAL-1];
+  var html="Pronto, plano atualizado! 🌻<br>Esta sessão (<b>"+s.title+"</b>) passou de <b>"+
+    fmtLong(original)+"</b> para <b>"+fmtLong(newDate)+"</b>.";
+  var text="Olá, dra. Andresa! Sou o Vinícius. Não fui à sessão de "+fmtLong(original)+
+    " ("+s.title+"), mas ela foi reagendada para "+fmtLong(newDate)+". Meu plano foi atualizado:";
+  if(following){
+    html+=" A seguinte agora é <b>"+fmtLong(following.date)+"</b> e todas as outras foram "+
+      "deslocadas para as próximas quartas e sextas, às 19h — o plano agora termina em <b>"+
+      fmtLong(last.date)+"</b>.";
+    text+=" a sessão seguinte passou para "+fmtLong(following.date)+
+      " e todas as outras foram deslocadas para as próximas quartas e sextas, às 19h; "+
+      "o plano agora termina em "+fmtLong(last.date)+".";
+  }else{
+    html+=" É a última sessão do plano.";
+    text+=" é a última sessão do plano.";
+  }
+  html+=" Seu girassol não perdeu nenhuma parte: continua com <b>"+flowerLevel+" de 48</b>.";
+  text+=" Meu girassol não perdeu nenhuma parte: continua com "+flowerLevel+" de 48.";
+  if(s.holiday){
+    html+="<br><b>Atenção:</b> a nova data cai em feriado — confirme com a dra. pelo WhatsApp.";
+    text+=" Atenção: a nova data cai em feriado, pode confirmar comigo?";
+  }
+  document.getElementById("reschedSuccess").innerHTML=html;
+  document.getElementById("btnWaResched").href=wa(text);
+  document.getElementById("missText").textContent=
+    "Sessão reagendada e plano atualizado. Envie o aviso para a dra. pelo WhatsApp:";
+  showMissStep("Done");
+  render();
+  document.getElementById("missPanel").scrollIntoView({behavior:"smooth",block:"center"});
 }
 document.getElementById("btnNao").addEventListener("click",markMissed);
 document.getElementById("btnNaoSticky").addEventListener("click",markMissed);
+document.getElementById("btnReschedYes").addEventListener("click",chooseReschedYes);
+document.getElementById("btnReschedNo").addEventListener("click",chooseReschedNo);
+document.getElementById("btnReschedConfirm").addEventListener("click",confirmReschedule);
+document.getElementById("btnReschedBack").addEventListener("click",backToMissAsk);
+document.getElementById("btnMissBack").addEventListener("click",backToMissAsk);
+document.getElementById("btnWantYes").addEventListener("click",function(){
+  wantReschedule=wantReschedule===true?null:true;updateWantButtons();updateWaMiss();
+});
+document.getElementById("btnWantNo").addEventListener("click",function(){
+  wantReschedule=wantReschedule===false?null:false;updateWantButtons();updateWaMiss();
+});
 document.getElementById("missReason").addEventListener("input",updateWaMiss);
-document.getElementById("btnMissClose").addEventListener("click",function(){
-  document.getElementById("missPanel").classList.remove("show");
+document.getElementById("btnMissClose").addEventListener("click",closeMiss);
+document.getElementById("btnMissNoClose").addEventListener("click",closeMiss);
+document.getElementById("btnMissDoneClose").addEventListener("click",closeMiss);
+document.getElementById("btnMissAgain").addEventListener("click",function(){
+  missChoice=null;missLossApplied=false;wantReschedule=null;missedForIndex=-1;
+  missOriginalDate=sessions[missTarget].date;
+  document.getElementById("missReason").value="";
+  document.getElementById("reschedDate").value="";
+  updateWantButtons();
+  document.getElementById("missText").textContent=missAskText();
+  showMissStep("Ask");
+});
+document.getElementById("btnSeePlan").addEventListener("click",function(){
+  closeMiss();
+  var phaseEl=document.querySelectorAll(".phase")[sessions[missTarget].phase];
+  if(phaseEl)phaseEl.classList.add("open");
+  var el=document.getElementById("session-"+missTarget);
+  el.classList.add("open");
+  el.scrollIntoView({behavior:"smooth",block:"center"});
 });
 function buildReportPDF(){
   var doc=new MiniPDF();
