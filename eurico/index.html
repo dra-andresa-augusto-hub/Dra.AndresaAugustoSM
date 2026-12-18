@@ -76,6 +76,19 @@ details.config summary{cursor:pointer;font-weight:700;color:var(--navy2);min-hei
 .copo svg{width:100%;height:100%}
 .copo .agua{transition:all .35s ease}
 .copo:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.agua-calc{margin-top:14px;background:#eef5fb;border:1px solid #c9ddef;border-radius:14px;padding:16px;text-align:left}
+.agua-calc h4{margin:0 0 4px;color:var(--navy);font-family:Georgia,serif;font-size:1.05rem}
+.agua-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:12px}
+.agua-grid input,.agua-grid select{width:100%}
+.agua-resultado{margin-top:12px;background:#fff;border:1px solid #c9ddef;border-radius:12px;padding:12px 14px}
+.agua-resultado .meta{font-size:1.55rem;font-weight:800;color:var(--navy);line-height:1.15}
+.agua-resultado p{margin:4px 0}
+.evidencia{font-size:.86rem;background:#f4f7fb;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0}
+.evidencia strong{color:var(--navy)}
+.evidencia .ref{display:block;margin-top:6px;color:var(--muted);font-size:.8rem;line-height:1.45}
+.evidencia a,.refs a{color:var(--navy2);font-weight:600}
+.refs{margin:8px 0;padding-left:22px;font-size:.9rem}
+.refs li{margin:8px 0}
 
 /* ---------- exercícios ---------- */
 .fases{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -205,7 +218,27 @@ footer a{color:var(--navy2);font-weight:600;display:inline-block;padding:6px 4px
         <div class="barra"><i id="progBarra"></i></div>
         <p class="nota" id="progProx">Sua próxima sessão planta o caule do girassol. 🌻</p>
         <h3 style="margin-top:20px;font-size:1.15rem">Água do dia 💧</h3>
-        <p class="nota" style="margin:2px 0 0">Toque em cada copo que você beber. Músculo forte e articulação saudável também precisam de água.</p>
+        <p class="nota" style="margin:2px 0 0">Calcule quanta água você precisa beber por dia e depois toque em cada copo que você beber. Músculo forte e articulação saudável também precisam de água.</p>
+        <div class="agua-calc">
+          <h4>Calculadora de água</h4>
+          <p class="nota" style="margin:0">Coloque seu peso, idade e altura. A meta de copos abaixo se ajusta ao seu resultado e fica salva neste aparelho.</p>
+          <div class="agua-grid">
+            <div><label for="aguaPeso">Peso (kg)</label><input id="aguaPeso" type="number" inputmode="decimal" min="30" max="250" step="0.1" placeholder="Ex.: 80"></div>
+            <div><label for="aguaIdade">Idade (anos)</label><input id="aguaIdade" type="number" inputmode="numeric" min="14" max="110" step="1" placeholder="Ex.: 51"></div>
+            <div><label for="aguaAltura">Altura (cm)</label><input id="aguaAltura" type="number" inputmode="numeric" min="120" max="230" step="1" placeholder="Ex.: 175"></div>
+            <div><label for="aguaSexo">Sexo</label><select id="aguaSexo"><option value="masculino">Masculino</option><option value="feminino">Feminino</option></select></div>
+            <div><label for="aguaAtividade">Seu dia</label><select id="aguaAtividade">
+              <option value="0">Rotina leve</option>
+              <option value="250" selected>Exercícios do plano / caminhada</option>
+              <option value="500">Muito ativo ou calor forte</option>
+            </select></div>
+          </div>
+          <button class="btn gold" id="btnAgua" type="button" style="margin-top:12px">Calcular minha água</button>
+          <div class="agua-resultado" id="aguaResultado" role="status">
+            <p class="nota" style="margin:0">Preencha seu peso para ver sua meta diária em litros, copos e garrafas.</p>
+          </div>
+          <p class="nota">Estimativa prática pelo peso (30–35&nbsp;ml/kg, ajustada pela idade e pelo dia), para orientar a hidratação de adultos saudáveis. Como referência, a EFSA considera adequada uma ingestão total de água — bebidas e alimentos juntos — de 2,5&nbsp;L/dia para homens e 2,0&nbsp;L/dia para mulheres, em temperatura e atividade moderadas. Se você tem doença renal, cardíaca ou restrição de líquidos orientada por médico, siga a orientação dele e avise a dra.</p>
+        </div>
         <div class="copos" id="copos" role="group" aria-label="Copos de água de hoje"></div>
         <p class="nota" id="aguaTxt"></p>
       </div>
@@ -249,7 +282,7 @@ footer a{color:var(--navy2);font-weight:600;display:inline-block;padding:6px 4px
   <!-- EXERCÍCIOS -->
   <section class="card" aria-labelledby="ex-t">
     <h2 id="ex-t">Seus exercícios</h2>
-    <p class="sub">Cada cartão tem um videozinho de movimento em repetição — toque no botão para pausar ou continuar. Faça devagar, respirando, e pare se a dor passar de 3 de 10. As séries e repetições são editáveis pela dra. conforme você evolui.</p>
+    <p class="sub">Cada cartão tem um videozinho de movimento em repetição — toque no botão para pausar ou continuar. Faça devagar, respirando, e pare se a dor passar de 3 de 10. As séries e repetições são editáveis pela dra. conforme você evolui. Em cada cartão, a <strong>base científica</strong> explica por que você está fazendo aquele exercício, com a referência da revisão sistemática ou do ensaio clínico randomizado.</p>
     <div class="ex-grid" id="exGrid"></div>
   </section>
 
@@ -280,6 +313,21 @@ footer a{color:var(--navy2);font-weight:600;display:inline-block;padding:6px 4px
       </div>
     </div>
     <p class="nota">Se você usa bengala ou muleta, ela vai na mão do lado <strong>oposto</strong> ao quadril operado, e só retiramos o apoio quando a pelve ficar nivelada sem ele. Não tenha pressa de largar o apoio: andar reto com apoio vale mais do que andar inclinado sem.</p>
+  </section>
+
+  <!-- REFERÊNCIAS -->
+  <section class="card" aria-labelledby="refs-t">
+    <h2 id="refs-t">Referências bibliográficas</h2>
+    <p class="sub">Seu plano foi montado a partir da literatura científica — revisões sistemáticas e ensaios clínicos randomizados. Toque numa referência para abrir o estudo.</p>
+    <ol class="refs">
+      <li>Fransen M, McConnell S, Harmer AR, Van der Esch M, Simic M, Bennell KL. <em>Exercise for osteoarthritis of the knee.</em> Cochrane Database of Systematic Reviews. 2015;(1):CD004376. Revisão sistemática Cochrane de 54 ensaios: exercício terapêutico reduz a dor e melhora a função do joelho. <a href="https://pubmed.ncbi.nlm.nih.gov/26405113/" target="_blank" rel="noopener">Abrir no PubMed</a></li>
+      <li>Juhl C, Christensen R, Roos EM, Zhang W, Lund H. <em>Impact of exercise type and dose on pain and disability in knee osteoarthritis: a systematic review and meta-regression analysis of randomized controlled trials.</em> Arthritis &amp; Rheumatology. 2014;66(3):622–636. Revisão sistemática de 48 ensaios: exercícios específicos para o quadríceps reduziram mais a dor. <a href="https://pubmed.ncbi.nlm.nih.gov/24574223/" target="_blank" rel="noopener">Abrir no PubMed</a></li>
+      <li>Kise NJ, Risberg MA, Stensrud S, Ranstam J, Engebretsen L, Roos EM. <em>Exercise therapy versus arthroscopic partial meniscectomy for degenerative meniscal tear in middle aged patients: randomised controlled trial with two year follow-up.</em> BMJ. 2016;354:i3740. Ensaio clínico randomizado: 12 semanas de exercício supervisionado tiveram resultado semelhante ao da cirurgia na função do joelho, com melhor força da coxa no curto prazo. <a href="https://www.bmj.com/content/354/bmj.i3740" target="_blank" rel="noopener">Abrir no BMJ</a></li>
+      <li>Bennell KL, Hunt MA, Wrigley TV, Hunter DJ, McManus FJ, Hodges PW, Li L, Hinman RS. <em>Hip strengthening reduces symptoms but not knee load in people with medial knee osteoarthritis and varus malalignment: a randomised controlled trial.</em> Osteoarthritis and Cartilage. 2010;18(5):621–628. Ensaio clínico randomizado: fortalecer a lateral do quadril em casa por 12 semanas melhorou dor, função e força. <a href="https://pubmed.ncbi.nlm.nih.gov/20175973/" target="_blank" rel="noopener">Abrir no PubMed</a></li>
+      <li>Coulter CL, Scarvell JM, Neeman TM, Smith PN. <em>Physiotherapist-directed rehabilitation exercises in the outpatient or home setting improve strength, gait speed and cadence after elective total hip replacement: a systematic review.</em> Journal of Physiotherapy. 2013. DOI: 10.1016/S1836-9553(13)70198-X. Revisão sistemática com metanálise de ensaios randomizados: após a artroplastia de quadril, exercícios orientados por fisioterapeuta — em casa ou na clínica — melhoraram a força dos abdutores do quadril, a velocidade e a cadência da marcha. <a href="https://openresearch-repository.anu.edu.au/items/39691eb8-b7d2-4c6a-b4c7-bf4f6f0a7689" target="_blank" rel="noopener">Abrir a referência</a></li>
+      <li>EFSA Panel on Dietetic Products, Nutrition and Allergies. <em>Scientific Opinion on Dietary Reference Values for water.</em> EFSA Journal. 2010;8(3):1459. Referência europeia de ingestão adequada de água total: 2,5&nbsp;L/dia para homens e 2,0&nbsp;L/dia para mulheres adultos. <a href="https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2010.1459" target="_blank" rel="noopener">Abrir na EFSA</a></li>
+    </ol>
+    <p class="nota">As referências sustentam o tipo de exercício e a progressão do plano; a dose exata para você é ajustada pela dra. conforme dor, vídeos da marcha e exames.</p>
   </section>
 
   <!-- SESSÕES -->
@@ -329,15 +377,15 @@ footer a{color:var(--navy2);font-weight:600;display:inline-block;padding:6px 4px
 (function(){
 "use strict";
 var KEY = "eurico-plano-progresso-v1"; /* chave fixa: atualizações do plano não apagam as marcações */
-var TOTAL_SESSOES = 12, TOTAL_COPOS = 8;
+var TOTAL_SESSOES = 12, metaCopos = 8, copoMl = 250;
 
-var estado = { config:{ano:"",codigo:"ASM0801",quadril:"",joelho:"",link:""}, doses:{}, sessoes:{}, agua:{}, acesso:false };
+var estado = { config:{ano:"",codigo:"ASM0801",quadril:"",joelho:"",link:""}, doses:{}, sessoes:{}, agua:{}, aguaCalc:{peso:"",idade:"",altura:"",sexo:"masculino",atividade:"250"}, acesso:false };
 try{
   var salvo = JSON.parse(localStorage.getItem(KEY) || "null");
   if(salvo){
     estado.config = Object.assign(estado.config, salvo.config||{});
     estado.doses = salvo.doses||{}; estado.sessoes = salvo.sessoes||{};
-    estado.agua = salvo.agua||{}; estado.acesso = !!salvo.acesso;
+    estado.agua = salvo.agua||{}; estado.aguaCalc = Object.assign(estado.aguaCalc, salvo.aguaCalc||{}); estado.acesso = !!salvo.acesso;
   }
 }catch(e){}
 if(!estado.config.codigo) estado.config.codigo = "ASM0801"; /* código definido pela dra. */
@@ -421,6 +469,30 @@ var EXERCICIOS = [
   B:pose(EMPE,{kneeR:[126,94],ankleR:[126,124],elbowR:[130,62],wristR:[116,78],elbowL:[90,68],wristL:[88,94]})}
 ];
 
+/* base científica de cada exercício: por que fazer + referência */
+var EVIDENCIAS = {
+ quadset:{porque:"Ativar o quadríceps é o primeiro passo: numa revisão sistemática de 48 ensaios clínicos randomizados, exercícios específicos para o quadríceps reduziram mais a dor no joelho do que exercícios gerais da perna.",
+   ref:"Juhl C et al. Arthritis & Rheumatology. 2014;66(3):622–636 (revisão sistemática).", url:"https://pubmed.ncbi.nlm.nih.gov/24574223/"},
+ heelslide:{porque:"Manter o joelho se movendo faz parte dos programas de exercício que, na revisão sistemática Cochrane de 54 ensaios, reduziram a dor e melhoraram a função — sem precisar de carga no início.",
+   ref:"Fransen M et al. Cochrane Database of Systematic Reviews. 2015;(1):CD004376 (revisão sistemática Cochrane).", url:"https://pubmed.ncbi.nlm.nih.gov/26405113/"},
+ slr:{porque:"Fortalecer a coxa protege o joelho mesmo com possível lesão de menisco: num ensaio clínico randomizado, 12 semanas de exercício supervisionado melhoraram a força da coxa e tiveram resultado semelhante ao da cirurgia na função do joelho em 2 anos.",
+   ref:"Kise NJ et al. BMJ. 2016;354:i3740 (ensaio clínico randomizado).", url:"https://www.bmj.com/content/354/bmj.i3740"},
+ extensao:{porque:"É o fortalecimento direto do quadríceps, o músculo que mais importa para a dor no joelho: a revisão sistemática de Juhl e colaboradores mostrou maior redução de dor com exercícios específicos para ele.",
+   ref:"Juhl C et al. Arthritis & Rheumatology. 2014;66(3):622–636 (revisão sistemática).", url:"https://pubmed.ncbi.nlm.nih.gov/24574223/"},
+ ponte:{porque:"Isquiotibiais e glúteos fortes estabilizam joelho e pelve. Programas de fortalecimento como este são a base do exercício terapêutico que a revisão Cochrane mostrou reduzir dor e melhorar função no joelho.",
+   ref:"Fransen M et al. Cochrane Database of Systematic Reviews. 2015;(1):CD004376 (revisão sistemática Cochrane).", url:"https://pubmed.ncbi.nlm.nih.gov/26405113/"},
+ sentar:{porque:"Treinar o gesto de levantar e sentar leva a força para a vida real — escada, cadeira, marcha. Na revisão Cochrane, programas com fortalecimento e treino funcional melhoraram dor e função do joelho.",
+   ref:"Fransen M et al. Cochrane Database of Systematic Reviews. 2015;(1):CD004376 (revisão sistemática Cochrane).", url:"https://pubmed.ncbi.nlm.nih.gov/26405113/"},
+ flexaope:{porque:"Os isquiotibiais freiam e guiam a perna a cada passo. No ensaio clínico randomizado do BMJ, o programa de exercício melhorou a força dos músculos da coxa já nos primeiros 3 meses.",
+   ref:"Kise NJ et al. BMJ. 2016;354:i3740 (ensaio clínico randomizado).", url:"https://www.bmj.com/content/354/bmj.i3740"},
+ abducao:{porque:"A lateral do quadril segura a pelve nivelada e alivia o joelho: num ensaio clínico randomizado, 12 semanas de fortalecimento do quadril em casa melhoraram dor, função e força de quem tinha dor no joelho.",
+   ref:"Bennell KL et al. Osteoarthritis and Cartilage. 2010;18(5):621–628 (ensaio clínico randomizado).", url:"https://pubmed.ncbi.nlm.nih.gov/20175973/"},
+ peso:{porque:"Depois da artroplastia de quadril, reaprender a apoiar o peso sem inclinar é essencial: uma revisão sistemática com metanálise mostrou que exercícios orientados por fisioterapeuta melhoraram a força dos abdutores do quadril e a marcha após a cirurgia.",
+   ref:"Coulter CL et al. Journal of Physiotherapy. 2013 (revisão sistemática com metanálise).", url:"https://openresearch-repository.anu.edu.au/items/39691eb8-b7d2-4c6a-b4c7-bf4f6f0a7689"},
+ marcha:{porque:"Treinar a marcha leva força e controle para o andar de verdade. Na revisão sistemática após artroplastia de quadril, a reabilitação com exercícios melhorou velocidade e cadência da marcha, em casa ou na clínica.",
+   ref:"Coulter CL et al. Journal of Physiotherapy. 2013 (revisão sistemática com metanálise).", url:"https://openresearch-repository.anu.edu.au/items/39691eb8-b7d2-4c6a-b4c7-bf4f6f0a7689"}
+};
+
 function desenhar(ctx, ex, t, W, H){
   var sx = W/220, sy = H/170;
   ctx.clearRect(0,0,W,H);
@@ -483,6 +555,8 @@ function montarExercicios(){
       '<div class="corpo"><h3>'+ex.nome+'</h3><p class="obj">'+ex.obj+'</p>'+
       '<ol>'+ex.passos.map(function(p){return "<li>"+p+"</li>";}).join("")+'</ol>'+
       '<p class="cuidado"><strong>Cuidado:</strong> '+ex.cuidado+'</p>'+
+      (EVIDENCIAS[ex.id] ? '<p class="evidencia"><strong>Por que este exercício? Base científica:</strong> '+EVIDENCIAS[ex.id].porque+
+        '<span class="ref">'+EVIDENCIAS[ex.id].ref+' <a href="'+EVIDENCIAS[ex.id].url+'" target="_blank" rel="noopener">Abrir o estudo</a></span></p>' : '')+
       '<div class="dose">'+
         '<div><label>Séries</label><input data-dose="series" value="'+d.series+'" aria-label="Séries de '+ex.nome+'"></div>'+
         '<div><label>Repetições</label><input data-dose="reps" value="'+d.reps+'" aria-label="Repetições de '+ex.nome+'"></div>'+
@@ -552,10 +626,10 @@ function atualizarGirassol(){
 function montarCopos(){
   var caixa = $("copos"); caixa.innerHTML="";
   var bebidos = estado.agua[hoje()]||0;
-  for(var i=1;i<=TOTAL_COPOS;i++){
+  for(var i=1;i<=metaCopos;i++){
     (function(n){
       var b=document.createElement("button"); b.type="button"; b.className="copo";
-      b.setAttribute("aria-label","Copo de água "+n+" de "+TOTAL_COPOS+(n<=bebidos?", bebido":", não bebido"));
+      b.setAttribute("aria-label","Copo de água "+n+" de "+metaCopos+(n<=bebidos?", bebido":", não bebido"));
       b.setAttribute("aria-pressed", n<=bebidos ? "true":"false");
       var nivel = n<=bebidos ? 34 : 62;
       b.innerHTML = '<svg viewBox="0 0 52 72"><path d="M8 6 L14 66 Q15 70 20 70 L32 70 Q37 70 38 66 L44 6 Z" fill="#eef3f9" stroke="#9db0c4" stroke-width="2.5"/>'+
@@ -568,10 +642,51 @@ function montarCopos(){
       caixa.appendChild(b);
     })(i);
   }
-  $("aguaTxt").textContent = bebidos===0 ? "Nenhum copo ainda hoje. Comece com um agora 💧"
-    : bebidos>=TOTAL_COPOS ? "Meta de água do dia completa! 💧🌻"
-    : bebidos+" de "+TOTAL_COPOS+" copos hoje. Continue!";
+  $("aguaTxt").textContent = bebidos===0 ? "Nenhum copo ainda hoje. Comece com um agora 💧 (cada copo ≈ "+copoMl+" ml)"
+    : bebidos>=metaCopos ? "Meta de água do dia completa! 💧🌻"
+    : bebidos+" de "+metaCopos+" copos hoje (cada copo ≈ "+copoMl+" ml). Continue!";
 }
+
+/* ---------------- calculadora de água ---------------- */
+function calcularAgua(mostrar){
+  var c = estado.aguaCalc;
+  var peso = parseFloat(String(c.peso).replace(",","."));
+  var idade = parseInt(c.idade,10);
+  var altura = parseFloat(String(c.altura).replace(",","."));
+  var caixa = $("aguaResultado");
+  if(!peso || peso<30 || peso>250){
+    if(mostrar) caixa.innerHTML = '<p class="nota" style="margin:0">Coloque seu peso em kg (entre 30 e 250) para calcular sua meta de água.</p>';
+    return;
+  }
+  var mlKg = (!idade || idade<=55) ? 35 : (idade<=65 ? 30 : 25);
+  var ml = Math.round((peso*mlKg + (parseInt(c.atividade,10)||0))/50)*50;
+  metaCopos = Math.max(4, Math.min(16, Math.round(ml/250)));
+  copoMl = Math.round(ml/metaCopos/10)*10;
+  var litros = (ml/1000).toFixed(2).replace(".",",").replace(/0$/,"");
+  var garrafas = (ml/500).toFixed(1).replace(".",",");
+  var imc = (altura>=120 && altura<=230) ? (peso/Math.pow(altura/100,2)) : null;
+  var efsa = c.sexo==="feminino" ? "2,0" : "2,5";
+  caixa.innerHTML =
+    '<p class="meta">'+litros+' litros por dia 💧</p>'+
+    '<p><strong>'+metaCopos+' copos</strong> de ≈ '+copoMl+' ml · ou <strong>'+garrafas+' garrafas</strong> de 500 ml</p>'+
+    '<p class="nota">Conta: '+String(peso).replace(".",",")+' kg × '+mlKg+' ml/kg'+(parseInt(c.atividade,10)?' + '+c.atividade+' ml pelo seu dia':'')+
+    (imc ? ' · seu IMC é '+imc.toFixed(1).replace(".",",") : '')+
+    '. Referência EFSA de água total (bebidas + alimentos): '+efsa+' L/dia. Distribua ao longo do dia: um copo ao acordar, um a cada refeição e um antes e depois dos exercícios.</p>';
+  montarCopos();
+}
+function sincronizarAgua(){
+  $("aguaPeso").value = estado.aguaCalc.peso||"";
+  $("aguaIdade").value = estado.aguaCalc.idade||"";
+  $("aguaAltura").value = estado.aguaCalc.altura||"";
+  $("aguaSexo").value = estado.aguaCalc.sexo||"masculino";
+  $("aguaAtividade").value = estado.aguaCalc.atividade||"250";
+  calcularAgua(false);
+}
+[["aguaPeso","peso"],["aguaIdade","idade"],["aguaAltura","altura"],["aguaSexo","sexo"],["aguaAtividade","atividade"]].forEach(function(par){
+  $(par[0]).addEventListener("input", function(e){ estado.aguaCalc[par[1]]=e.target.value; salvar(); calcularAgua(false); });
+  $(par[0]).addEventListener("change", function(e){ estado.aguaCalc[par[1]]=e.target.value; salvar(); calcularAgua(false); });
+});
+$("btnAgua").addEventListener("click", function(){ calcularAgua(true); });
 
 /* ---------------- sessões ---------------- */
 function montarSessoes(){
@@ -727,6 +842,7 @@ $("btnPdf").addEventListener("click", function(){
 montarExercicios();
 montarSessoes();
 montarCopos();
+sincronizarAgua();
 atualizarGirassol();
 sincronizarConfig();
 if(estado.acesso){ $("plano").hidden=false; $("loginMsg").innerHTML='<span class="ok">Acesso já confirmado neste aparelho. Bem-vindo de volta, Eurico! 🌻</span>'; }
