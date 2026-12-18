@@ -31,6 +31,8 @@ h1 em{color:var(--gold2)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .chip{border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:13.5px;color:#eef2fa;background:rgba(255,255,255,.06)}
 .chip b{color:var(--gold2)}
+.schedule-note{margin-top:18px;max-width:680px;border:1px solid rgba(230,200,122,.55);background:rgba(255,255,255,.08);border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.65;color:#eef2fa;position:relative;z-index:1}
+.schedule-note b{color:var(--gold2)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:0 10px 30px rgba(10,31,68,.06)}
 .progress-card{margin-top:-64px;position:relative;z-index:2}
 .pc-grid{display:grid;grid-template-columns:250px 1fr;gap:26px;align-items:center}
@@ -374,7 +376,7 @@ body.locked{overflow:hidden}
 .btn-lock:active{transform:scale(.98)}
 @keyframes gateShake{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 .gate-card.shake{animation:gateShake .28s ease 2}
-@media(max-width:480px){.gate{padding:18px 14px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}.gate-card{padding:24px 22px 20px}.gate-card img{width:64px;height:64px}.gate-brand{font-size:24px;margin-top:8px}.gate-title{font-size:30px;margin-top:16px}.gate-form{margin-top:16px;gap:11px}.gate-note{margin-top:14px}.gate-help{margin-top:10px}.gate-slogan{font-size:18px;margin-top:8px}.bname{font-size:20px}.brand img{width:52px;height:52px}.brand{gap:10px}.btn-lock{padding:8px 13px;font-size:13px}}
+@media(max-width:480px){.gate{align-items:flex-start;padding:18px 14px calc(120px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}.gate-card{padding:24px 22px 20px}.gate-card img{width:64px;height:64px}.gate-brand{font-size:24px;margin-top:8px}.gate-title{font-size:30px;margin-top:16px}.gate-form{margin-top:16px;gap:11px}.gate-note{margin-top:14px}.gate-help{margin-top:10px}.gate-slogan{font-size:18px;margin-top:8px}.bname{font-size:20px}.brand img{width:52px;height:52px}.brand{gap:10px}.btn-lock{padding:8px 13px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -420,11 +422,13 @@ body.locked{overflow:hidden}
   <p class="case">Seu plano de acompanhamento foi montado a partir da sua avaliação. É um cuidado <b>longo</b>, que pede aderência e acompanhamento fisioterapêutico contínuo para trabalhar, gradualmente, sensibilidade, propriocepção, equilíbrio, força e marcha.</p>
   <div class="chips">
     <span class="chip">Avaliação · <b>11/12/2026</b></span>
-    <span class="chip">Sessões · <b>quartas e sextas, 19h</b></span>
+    <span class="chip">Começo ajustado · <b>qui 17, sex 18 e seg 21/12</b></span>
+    <span class="chip">Depois · <b>quartas e sextas, 19h</b></span>
     <span class="chip">Plano inicial · <b>24 semanas</b></span>
     <span class="chip">Ao final · <b>reavaliação completa</b></span>
     <span class="chip">Local · <b>Ipatinga/MG</b></span>
   </div>
+  <p class="schedule-note" id="scheduleNote"><b>Datas do começo, sem confusão:</b> quarta-feira, 16/12, <b>não teve atendimento</b> — ele passou para <b>quinta-feira, 17/12</b>. Na <b>sexta-feira, 18/12, às 18h</b>, você tem atendimento. <b>Segunda-feira, 21/12, às 19h, está confirmado.</b> Sábado, 19/12, não está marcado por enquanto — só venha se a dra. confirmar com você. Depois de segunda, seguimos nas quartas e sextas, às 19h. E fique tranquilo: o que você marcar aqui <b>fica salvo neste aparelho</b> e não se perde se a página for atualizada. 🌻</p>
 </div></header>
 
 <main class="wrap">
@@ -575,8 +579,8 @@ body.locked{overflow:hidden}
   <div class="pillars" id="pillars"></div>
 
   <section>
-    <div class="sec-head"><span class="n">01</span><h2>Sua próxima sessão</h2></div>
-    <p class="sec-sub">É aqui que a recuperação acontece: presença, constância e um passo de cada vez. Seu corpo está reaprendendo, e seu girassol só nasce com você aqui: cada presença acende uma parte dele; se um dia não der para vir, conte se a sessão foi reagendada — se foi, nada se perde e as datas seguintes se ajustam; se não foi, a última parte conquistada apaga, sem culpa, e renasce quando você voltar. O progresso oficial do plano é atualizado pela dra. Andresa a cada sessão.</p>
+    <div class="sec-head"><span class="n">01</span><h2 id="nextHeading">Sua próxima sessão</h2></div>
+    <p class="sec-sub">É aqui que a recuperação acontece: presença, constância e um passo de cada vez. Seu corpo está reaprendendo, e seu girassol só nasce com você aqui: cada presença acende uma parte dele; se um dia não der para vir, conte se a sessão foi reagendada — se foi, nada se perde e as datas seguintes se ajustam; se não foi, a última parte conquistada apaga, sem culpa, e renasce quando você voltar. O progresso oficial do plano é atualizado pela dra. Andresa a cada sessão. Se uma sessão já passou e você ainda não marcou, ela aparece aqui primeiro, para você confirmar com calma — e a marcação fica salva neste aparelho, mesmo fechando e abrindo o plano de novo.</p>
     <div class="card next">
       <div class="pc-label" id="nextLabel">Próxima sessão</div>
       <h3 id="nextTitle">—</h3>
@@ -729,7 +733,7 @@ body.locked{overflow:hidden}
       <div class="rh-sub">Fisioterapeuta · CREFITO 409314-F · A vida acontece em movimento.</div>
       <h3>Relatório de Evolução</h3>
       <p>Vinícius · 1ª fase, 24 semanas · <span id="rptDate"></span><br>
-      Plano de acompanhamento · quartas e sextas, 19h · Av. Brasil, 595, sala 302 · Iguaçu, Ipatinga/MG</p>
+      Plano de acompanhamento · início ajustado em 17/12 · depois quartas e sextas, 19h · Av. Brasil, 595, sala 302 · Iguaçu, Ipatinga/MG</p>
     </div>
     <div class="report-grid">
       <div class="report-card"><h4>Progresso da 1ª fase</h4>
@@ -1019,21 +1023,39 @@ var PILLARS=[
 {name:"Propriocepção e equilíbrio",desc:"Perceber o corpo e se equilibrar com segurança"},
 {name:"Ativação e força gradual",desc:"Músculos reaprendendo, carga subindo aos poucos"},
 {name:"Marcha e função",desc:"Andar e viver o dia a dia com autonomia"}];
+/* Começo ajustado combinado com a dra. (18/12/2026): quarta 16/12 não teve
+   atendimento — a 1ª sessão passou para quinta 17/12; sexta 18/12 às 18h;
+   segunda 21/12 confirmada (sábado 19/12 NÃO está marcado). Depois disso,
+   quartas e sextas às 19h, como de costume. */
+var START_DATES=["2026-12-17","2026-12-18","2026-12-21"];
+var START_TIMES=["19h","18h","19h"];
+var START_NOTES=[
+  "Quarta-feira, 16/12, não teve atendimento: esta sessão passou para quinta-feira, 17/12. Se você já foi, marque \u201cSim, fui\u201d aqui no plano para registrar.",
+  "Nesta sexta o atendimento é às 18h, um pouquinho mais cedo que o horário de costume.",
+  "Atendimento confirmado nesta segunda-feira. Depois dele, seguimos nas quartas e sextas, às 19h."];
 var sessions=[];
+var slotCursor=new Date(2026,11,21); /* segunda 21/12: daqui em diante, qua/sex */
 PHASES.forEach(function(ph,pi){
   ph.sessions.forEach(function(s,si){
-    var d=new Date(2026,11,16);d.setDate(d.getDate()+Math.floor(sessions.length/2)*7+(sessions.length%2)*2);
-    var iso=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
-    sessions.push({title:s[0],items:[s[1],s[2]],home:s[3],date:iso,week:pi*4+Math.floor(si/2)+1,phase:pi,holiday:!!HOLIDAYS[iso],done:false});
+    var idx=sessions.length,iso,time,note="";
+    if(idx<START_DATES.length){iso=START_DATES[idx];time=START_TIMES[idx];note=START_NOTES[idx];}
+    else{
+      do{slotCursor.setDate(slotCursor.getDate()+1);}while(slotCursor.getDay()!==3&&slotCursor.getDay()!==5);
+      iso=slotCursor.getFullYear()+"-"+("0"+(slotCursor.getMonth()+1)).slice(-2)+"-"+("0"+slotCursor.getDate()).slice(-2);
+      time="19h";
+    }
+    sessions.push({title:s[0],items:[s[1],s[2]],home:s[3],date:iso,time:time,note:note,
+      week:pi*4+Math.floor(si/2)+1,phase:pi,holiday:!!HOLIDAYS[iso],done:false,
+      rescheduled:idx===0,rescheduledFrom:idx===0?"2026-12-16":null});
   });
 });
 var TOTAL=sessions.length;
 var MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 var DIAS=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 function parseDate(iso){var p=iso.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
-function fmt(iso){var d=parseDate(iso);return DIAS[d.getDay()]+", "+d.getDate()+" de "+MESES[d.getMonth()]+" · 19h";}
+function fmt(iso,time){var d=parseDate(iso);return DIAS[d.getDay()]+", "+d.getDate()+" de "+MESES[d.getMonth()]+" · "+(time||"19h");}
 function fmtShort(iso){var d=parseDate(iso);return d.getDate()+"/"+(d.getMonth()+1);}
-function fmtLong(iso){var d=parseDate(iso);return DIAS[d.getDay()]+", "+d.getDate()+" de "+MESES[d.getMonth()]+" de "+d.getFullYear()+" · 19h";}
+function fmtLong(iso,time){var d=parseDate(iso);return DIAS[d.getDay()]+", "+d.getDate()+" de "+MESES[d.getMonth()]+" de "+d.getFullYear()+" · "+(time||"19h");}
 function fmtDateFull(iso){var d=parseDate(iso);return ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear();}
 /* Mensagem curta para a dra.: nome, data, dia/sessão e só o texto que o
    paciente escreveu — sem repetir "fui na fisioterapia", itens trabalhados,
@@ -1054,10 +1076,14 @@ function nextSlotAfter(d){
   return n;
 }
 function nextIndex(){
-  var today=new Date();today.setHours(0,0,0,0);
-  for(var i=0;i<sessions.length;i++){if(!sessions[i].done&&parseDate(sessions[i].date)>=today)return i;}
-  for(var j=0;j<sessions.length;j++){if(!sessions[j].done)return j;}
+  /* A primeira sessão ainda não marcada — mesmo que já tenha passado.
+     Assim, quem já foi ontem consegue confirmar ontem antes de hoje. */
+  for(var i=0;i<sessions.length;i++){if(!sessions[i].done)return i;}
   return -1;
+}
+function dayDiff(iso){
+  var today=new Date();today.setHours(0,0,0,0);
+  return Math.round((parseDate(iso)-today)/86400000);
 }
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function barGradient(pct){
@@ -1142,6 +1168,51 @@ var flowerLevel=0;      /* partes já nascidas (acesas) */
 var pendingLoss=0;      /* parte que apagou com a falta e renasce na volta */
 var missedForIndex=-1;  /* uma perda por sessão faltada, sem clique duplicado */
 var missTarget=-1,missChoice=null,missLossApplied=false,wantReschedule=null,missOriginalDate=null,missLostName="";
+/* O que ele já marcou fica salvo NESTE aparelho/navegador (como os copos de
+   água), para fechar e abrir o plano sem perder nada. As marcações são
+   guardadas pela ORDEM da sessão, não pela data: se a dra. ajustar as datas
+   de novo numa atualização da página (basta trocar SCHEDULE_VERSION), as
+   datas novas entram e o que já foi marcado continua marcado. */
+var SCHEDULE_VERSION="2026-12-18-inicio-ajustado";
+var PROGRESS_KEY="plano-vinicius-progresso-v1";
+function saveProgress(){
+  try{
+    localStorage.setItem(PROGRESS_KEY,JSON.stringify({
+      v:SCHEDULE_VERSION,
+      done:sessions.map(function(s){return !!s.done;}),
+      flower:flowerLevel,pending:pendingLoss,missed:missedForIndex,
+      dates:sessions.map(function(s){return s.date;}),
+      times:sessions.map(function(s){return s.time||"19h";}),
+      reschedFrom:sessions.map(function(s){return s.rescheduledFrom||null;})
+    }));
+  }catch(e){}
+}
+(function loadProgress(){
+  try{
+    var saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"null");
+    if(!saved||typeof saved!=="object")return;
+    if(Array.isArray(saved.done))
+      sessions.forEach(function(s,i){s.done=!!saved.done[i];});
+    var doneCount=sessions.filter(function(s){return s.done;}).length;
+    flowerLevel=clamp(typeof saved.flower==="number"?saved.flower:doneCount,0,FLOWER_TOTAL);
+    pendingLoss=clamp(typeof saved.pending==="number"?saved.pending:0,0,FLOWER_TOTAL);
+    missedForIndex=(typeof saved.missed==="number"&&saved.missed>=0&&saved.missed<TOTAL)?saved.missed:-1;
+    /* Datas reagendadas por ele só valem enquanto a versão do calendário
+       for a mesma; numa atualização de datas da dra., valem as datas novas
+       da página — e as marcações acima são mantidas do mesmo jeito. */
+    if(saved.v===SCHEDULE_VERSION&&Array.isArray(saved.dates)){
+      sessions.forEach(function(s,i){
+        if(saved.dates[i])s.date=saved.dates[i];
+        if(Array.isArray(saved.times)&&saved.times[i])s.time=saved.times[i];
+        if(Array.isArray(saved.reschedFrom)){
+          s.rescheduledFrom=saved.reschedFrom[i]||null;
+          s.rescheduled=!!s.rescheduledFrom;
+        }
+        s.holiday=!!HOLIDAYS[s.date];
+      });
+    }
+  }catch(e){}
+})();
 function partName(level){ /* nome da parte de número `level` (1 a 48) */
   var first=["o caule","a primeira folha","o centro do girassol","outra folhinha","mais uma folha","a última folhinha"];
   if(level<=6)return first[level-1];
@@ -1208,7 +1279,7 @@ PHASES.forEach(function(ph,phi){
     var items=s.holiday?["Data de feriado — sessão a remarcar em comum acordo com a dra."].concat(s.items):s.items;
     el.innerHTML="<button class='s-head' type='button' aria-expanded='false'>"+
       "<span class='s-date'><span class='d'>"+d.getDate()+"</span><span class='m'>"+MESES[d.getMonth()]+"</span></span>"+
-      "<span class='s-main'><span class='t'>"+s.title+"</span><span class='s' data-when>"+fmt(s.date)+"</span></span><span class='badge' data-badge>a fazer</span></button>"+
+      "<span class='s-main'><span class='t'>"+s.title+"</span><span class='s' data-when>"+fmt(s.date,s.time)+"</span></span><span class='badge' data-badge>a fazer</span></button>"+
       "<div class='s-body'><ul class='s-items'>"+items.map(function(it){return "<li>"+it+"</li>";}).join("")+"</ul>"+
       "<p class='resched-note' data-resched hidden></p>"+
       "<div class='home'><b>Para casa:</b> "+s.home+"</div>"+
@@ -1223,6 +1294,7 @@ PHASES.forEach(function(ph,phi){
 });
 var lastDone=-1;
 function render(){
+  saveProgress();
   var done=sessions.filter(function(s){return s.done;}).length;
   var pct=done/TOTAL;
   document.getElementById("doneCount").textContent=done;
@@ -1235,7 +1307,8 @@ function render(){
     document.getElementById(id).className=flowerLevel>=[0,1,7,17,31,48][i]?"on":"";
   });
   var msg=document.getElementById("progressMsg");
-  if(done===0)msg.textContent="Avaliação feita e tratamento aceito. Seu girassol ainda é um esboço apagado: a cada sessão que você for, uma parte dele nasce — caule, folha, centro, folhinhas e pétalas, uma a uma.";
+  if(done===0&&dayDiff(sessions[0].date)<0)msg.textContent="Sua primeira sessão foi na "+fmt(sessions[0].date,sessions[0].time)+" (a de quarta, 16/12, passou para quinta). Marque \u201cSim, fui\u201d na sessão aqui do plano para registrar: nasce a primeira parte do seu girassol e fica salvo neste aparelho.";
+  else if(done===0)msg.textContent="Avaliação feita e tratamento aceito. Seu girassol ainda é um esboço apagado: a cada sessão que você for, uma parte dele nasce — caule, folha, centro, folhinhas e pétalas, uma a uma.";
   else if(done<12)msg.textContent="Você começou! "+Math.round(pct*100)+"% das 24 semanas concluídas. O corpo responde a quem aparece.";
   else if(done<24)msg.textContent=Math.round(pct*100)+"% do plano concluído. A constância está construindo a sua recuperação.";
   else if(done<TOTAL)msg.textContent=Math.round(pct*100)+"% do plano concluído — "+flowerLevel+" de 48 partes do seu girassol já nasceram. Não pare agora.";
@@ -1256,14 +1329,15 @@ function render(){
     var d=parseDate(s.date);
     el.querySelector(".s-date .d").textContent=d.getDate();
     el.querySelector(".s-date .m").textContent=MESES[d.getMonth()];
-    el.querySelector("[data-when]").textContent=fmt(s.date)+(s.rescheduled?" · reagendada de "+fmtShort(s.rescheduledFrom):"");
+    el.querySelector("[data-when]").textContent=fmt(s.date,s.time)+(s.rescheduled?" · reagendada de "+fmtShort(s.rescheduledFrom):"");
     var items=s.holiday?["Data de feriado — sessão a remarcar em comum acordo com a dra."].concat(s.items):s.items;
     el.querySelector(".s-items").innerHTML=items.map(function(it){return "<li>"+it+"</li>";}).join("");
     var rn=el.querySelector("[data-resched]");
     if(s.rescheduled){
       rn.hidden=false;
-      rn.textContent="Sessão reagendada: era "+fmt(s.rescheduledFrom)+" e passou para "+fmt(s.date)+". As sessões seguintes foram deslocadas para as próximas quartas e sextas, às 19h.";
-    }else rn.hidden=true;
+      rn.textContent="Sessão reagendada: era "+fmt(s.rescheduledFrom)+" e passou para "+fmt(s.date,s.time)+"."+(s.note?" "+s.note:" As sessões seguintes foram deslocadas para as próximas quartas e sextas, às 19h.");
+    }else if(s.note){rn.hidden=false;rn.textContent=s.note;}
+    else rn.hidden=true;
     var b=el.querySelector("[data-badge]");
     if(b){
       if(s.done){b.className="badge done-b";b.textContent="feita ✓";}
@@ -1276,6 +1350,7 @@ function render(){
   var btnFui=document.getElementById("btnFui"),btnSticky=document.getElementById("btnFuiSticky");
   var btnNao=document.getElementById("btnNao"),btnNaoSticky=document.getElementById("btnNaoSticky");
   if(ni===-1){
+    document.getElementById("nextHeading").textContent="Sua próxima sessão";
     document.getElementById("nextLabel").textContent="Ciclo de 24 semanas concluído";
     document.getElementById("nextTitle").textContent="Seu girassol floriu! 🌻";
     document.getElementById("nextWhen").textContent="Fale com a dra. sobre a reavaliação final e os próximos passos.";
@@ -1286,9 +1361,13 @@ function render(){
     document.getElementById("btnWaNext").href=wa(waHeader(sessions[TOTAL-1].date,TOTAL-1));
   }else{
     var s=sessions[ni];
-    document.getElementById("nextLabel").textContent="Próxima sessão · Semana "+s.week+" de 24 — "+PHASES[s.phase].name;
+    var diff=dayDiff(s.date);
+    var rel=diff===-1?"Ontem":diff===0?"Hoje":diff===1?"Amanhã":diff<0?"Confirme esta sessão":"Próxima sessão";
+    document.getElementById("nextHeading").textContent=
+      diff===-1?"Sua sessão de ontem":diff===0?"Sua sessão de hoje":diff<0?"Confirme sua sessão":"Sua próxima sessão";
+    document.getElementById("nextLabel").textContent=rel+" · Semana "+s.week+" de 24 — "+PHASES[s.phase].name+(diff<0?" · toque em \u201cSim, fui\u201d para registrar":"");
     document.getElementById("nextTitle").textContent=s.title;
-    document.getElementById("nextWhen").textContent=fmt(s.date)+" · Av. Brasil, 595, sala 302 · Iguaçu, Ipatinga/MG"+(s.rescheduled?" · reagendada de "+fmtShort(s.rescheduledFrom):"")+(s.holiday?" · feriado: remarcar com a dra.":"");
+    document.getElementById("nextWhen").textContent=(diff===-1||diff===0||diff===1?rel+" · ":"")+fmt(s.date,s.time)+" · Av. Brasil, 595, sala 302 · Iguaçu, Ipatinga/MG"+(s.rescheduled?" · reagendada de "+fmtShort(s.rescheduledFrom):"")+(s.holiday?" · feriado: remarcar com a dra.":"");
     document.getElementById("nextItems").innerHTML=s.items.map(function(it){return "<li>"+it+"</li>";}).join("");
     btnFui.disabled=false;btnFui.textContent="Sim, fui ✓";
     btnSticky.disabled=false;btnSticky.textContent="Sim, fui ✓";
@@ -1356,7 +1435,7 @@ document.getElementById("btnUndo").addEventListener("click",function(){
    (Página estática, sem servidor: não há como gravar a resposta direto no
    painel da dra. a partir daqui. O botão principal é "Enviar para a dra.";
    por baixo, o WhatsApp fica só como reserva discreta, com a mesma
-   mensagem já preenchida. Só a meta de água fica salva neste aparelho.) */
+   mensagem já preenchida. As marcações das sessões e a meta de água ficam salvas neste aparelho.) */
 function showMissStep(step){
   ["Ask","Yes","Done","No"].forEach(function(s){
     document.getElementById("missStep"+s).hidden=s!==step;
@@ -1399,14 +1478,17 @@ function updateWaMiss(){
 }
 function missAskText(){
   var s=sessions[missTarget];
-  return "Você não foi à sessão de "+fmtLong(missOriginalDate||s.date)+" ("+s.title+"). "+
+  return "Você não foi à sessão de "+fmtLong(missOriginalDate||s.date,s.time)+" ("+s.title+"). "+
     "Imprevistos acontecem, sem culpa. Só me conte:";
 }
 function markMissed(){
   document.getElementById("celebrate").classList.remove("show");
   var ni=nextIndex();if(ni===-1)return;
   if(missTarget!==ni){
-    missTarget=ni;missChoice=null;missLossApplied=false;wantReschedule=null;
+    missTarget=ni;missChoice=null;wantReschedule=null;
+    /* Se a falta desta sessão já tinha apagado uma parte (mesmo numa
+       abertura anterior da página), não apaga de novo. */
+    missLossApplied=(missedForIndex===ni&&pendingLoss>0);
     missOriginalDate=sessions[ni].date;
     document.getElementById("missReason").value="";
     document.getElementById("reschedDate").value="";
@@ -1473,24 +1555,24 @@ function confirmReschedule(){
   err.classList.remove("show");
   reverseMissLoss();
   var s=sessions[missTarget];
-  s.rescheduledFrom=original;s.rescheduled=true;s.date=newDate;
+  s.rescheduledFrom=original;s.rescheduled=true;s.date=newDate;s.time="19h";s.note="";
   var prev=parseDate(newDate);
   for(var i=missTarget+1;i<sessions.length;i++){
     if(sessions[i].done){prev=parseDate(sessions[i].date);continue;}
     var d=nextSlotAfter(prev);
-    sessions[i].date=isoOf(d);prev=d;
+    sessions[i].date=isoOf(d);sessions[i].time="19h";sessions[i].note="";prev=d;
   }
   sessions.forEach(function(x){x.holiday=!!HOLIDAYS[x.date];});
   missChoice="confirmed";
   var following=missTarget+1<TOTAL?sessions[missTarget+1]:null;
   var last=sessions[TOTAL-1];
   var html="Pronto, plano atualizado! 🌻<br>Esta sessão (<b>"+s.title+"</b>) passou de <b>"+
-    fmtLong(original)+"</b> para <b>"+fmtLong(newDate)+"</b>.";
+    fmtLong(original)+"</b> para <b>"+fmtLong(newDate,"19h")+"</b>.";
   var text=waHeader(original,missTarget)+" · Reagendada para "+fmtDateFull(newDate);
   if(following){
-    html+=" A seguinte agora é <b>"+fmtLong(following.date)+"</b> e todas as outras foram "+
+    html+=" A seguinte agora é <b>"+fmtLong(following.date,following.time)+"</b> e todas as outras foram "+
       "deslocadas para as próximas quartas e sextas, às 19h — o plano agora termina em <b>"+
-      fmtLong(last.date)+"</b>.";
+      fmtLong(last.date,last.time)+"</b>.";
   }else{
     html+=" É a última sessão do plano.";
   }
@@ -1593,7 +1675,7 @@ function buildReportPDF(){
   doc.setFontSize(10.5);text(INK);
   doc.text("Vinícius",M,y);
   doc.setFontSize(9.5);text(MUTED);
-  doc.text("Plano de acompanhamento · quartas e sextas, 19h",M+20,y);
+  doc.text("Plano de acompanhamento · início em 17/12 · depois quartas e sextas, 19h",M+20,y);
   /* ---------- linha 1: donut + girassol ---------- */
   var topY=54,topH=60;
   card(M,topY,86,topH);
@@ -1762,7 +1844,7 @@ function buildReportPDF(){
     doc.text(tLines,M+6,ny+16);
     var iy=ny+16+tLines.length*5.6+1;
     doc.setFont("helvetica","bold");doc.setFontSize(9);text(GOLD);
-    doc.text(fmt(s.date)+" · semana "+s.week+"/24",M+6,iy);iy+=6;
+    doc.text(fmt(s.date,s.time)+" · semana "+s.week+"/24",M+6,iy);iy+=6;
     doc.setFont("helvetica","normal");doc.setFontSize(9);text(INK);
     s.items.forEach(function(it){
       var lines=doc.splitTextToSize("•  "+it,nw-12);
@@ -1894,7 +1976,7 @@ function fillReport(){
     var s=sessions[ni];
     document.getElementById("rptNextTitle").textContent=s.title;
     document.getElementById("rptNextWhen").textContent=
-      fmt(s.date)+" · semana "+s.week+"/24"+(s.holiday?" · feriado: remarcar":"");
+      fmt(s.date,s.time)+" · semana "+s.week+"/24"+(s.holiday?" · feriado: remarcar":"");
     document.getElementById("rptNextItems").innerHTML=
       s.items.map(function(it){return "<li>"+it+"</li>";}).join("");
   }else{
@@ -2301,6 +2383,10 @@ setInterval(function(){
   if(aguaHojeIso()!==aguaDiaRenderizado)renderAgua(false);
 },60000);
 
+if(isoOf(new Date())>"2026-12-21"){
+  var scheduleNote=document.getElementById("scheduleNote");
+  if(scheduleNote)scheduleNote.hidden=true;
+}
 render();
 var ni0=nextIndex();
 if(ni0>=0)document.getElementById("session-"+ni0).classList.add("open");
