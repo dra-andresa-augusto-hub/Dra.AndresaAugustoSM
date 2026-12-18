@@ -208,6 +208,29 @@
   .rep-actions button.act.primary{flex:1;min-width:240px;min-height:56px;font-size:18px}
   .hint.alert-text{color:var(--grave);font-weight:700}
   @media print{.btnrow,.seg,.rep-actions{display:none}}
+  /* janela de prévia do PDF */
+  .pdf-modal{position:fixed;inset:0;z-index:60;display:none;background:rgba(8,22,38,.72)}
+  .pdf-modal.show{display:block}
+  .pdf-sheet{
+    position:absolute;inset:0;margin:0 auto;max-width:880px;background:var(--card);color:var(--ink);
+    display:flex;flex-direction:column;
+    padding:16px 16px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  @media(min-width:700px){.pdf-sheet{inset:22px;border-radius:20px;box-shadow:0 18px 60px rgba(0,0,0,.45)}}
+  .pdf-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+  .pdf-head h2{margin:0;font-size:23px;color:var(--navy);line-height:1.2}
+  .pdf-head p{margin:4px 0 0;color:var(--muted);font-size:15.5px}
+  .pdf-close{
+    margin-left:auto;flex:none;appearance:none;border:2px solid var(--line);background:var(--card);
+    color:var(--navy);font:inherit;font-weight:800;font-size:17px;width:48px;height:48px;border-radius:50%;cursor:pointer;
+  }
+  .pdf-frame-wrap{flex:1;min-height:0;margin:10px 0 14px;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .pdf-frame-wrap iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+  .pdf-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .pdf-actions .act{flex:1;min-width:200px;min-height:56px;font-size:17px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+  .pdf-actions .act.whats{background:#1e7d4f;border-color:#1e7d4f;color:#fff}
+  .pdf-note{margin:10px 0 0;color:var(--muted);font-size:14.5px;text-align:center}
+  .pdf-note strong{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -391,13 +414,13 @@
         </div>
 
         <h2 style="margin-top:22px">3 · Relatório para a família</h2>
-        <p class="hint">Com a sua logo, o girassol, o desenho da cabecinha, a explicação em linguagem simples, as orientações para os pais e o plano de sessões conforme a gravidade. <strong>Você pode baixar o PDF direto, em um toque, sem precisar gerar o relatório antes</strong> — ou tocar em “Ver relatório antes” para conferir na tela. O plano é ajustado por você após o exame completo.</p>
+        <p class="hint">Com a sua logo, o girassol, o desenho da cabecinha, a explicação em linguagem simples, as orientações para os pais e o plano de sessões conforme a gravidade. <strong>Você pode gerar o PDF direto, em um toque, sem precisar gerar o relatório antes</strong> — ele abre numa janela aqui na tela para você ver antes de mandar — ou tocar em “Ver relatório antes” para conferir na tela. O plano é ajustado por você após o exame completo.</p>
         <div class="btnrow">
-          <button type="button" class="act primary btn-pdf" id="btnPdf">Baixar em PDF</button>
+          <button type="button" class="act primary btn-pdf" id="btnPdf">Gerar PDF e ver</button>
           <button type="button" class="act" id="btnRelatorio">Ver relatório antes</button>
           <span class="copied pdf-msg"></span>
         </div>
-        <p class="hint" id="relHint" style="margin-top:10px">Preencha as 4 medidas e toque em “Baixar em PDF”.</p>
+        <p class="hint" id="relHint" style="margin-top:10px">Preencha as 4 medidas e toque em “Gerar PDF e ver”: abre uma janela com o PDF para você conferir e mandar para a família.</p>
       </div>
     </div>
   </div>
@@ -406,7 +429,7 @@
   <!-- RELATÓRIO PARA A FAMÍLIA -->
   <div id="reportWrap" style="display:none;margin-top:16px">
     <div class="rep-actions">
-      <button type="button" class="act primary btn-pdf">Baixar este relatório em PDF</button>
+      <button type="button" class="act primary btn-pdf">Gerar PDF deste relatório</button>
       <span class="copied pdf-msg"></span>
     </div>
     <div id="report" class="report">
@@ -460,8 +483,30 @@
       </div>
     </div>
     <div class="rep-actions" style="margin-top:12px">
-      <button type="button" class="act primary btn-pdf">Baixar este relatório em PDF</button>
+      <button type="button" class="act primary btn-pdf">Gerar PDF deste relatório</button>
       <span class="copied pdf-msg"></span>
+    </div>
+  </div>
+
+  <!-- JANELA DO PDF GERADO -->
+  <div class="pdf-modal" id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
+    <div class="pdf-sheet">
+      <div class="pdf-head">
+        <div>
+          <h2 id="pdfModalTitle">PDF pronto 🌻</h2>
+          <p id="pdfModalSub">Confira o relatório aqui embaixo. Depois toque em compartilhar para mandar pelo WhatsApp, ou em baixar para guardar no celular.</p>
+        </div>
+        <button type="button" class="pdf-close" id="pdfClose" aria-label="Fechar a janela do PDF">✕</button>
+      </div>
+      <div class="pdf-frame-wrap">
+        <iframe id="pdfFrame" title="Prévia do relatório em PDF"></iframe>
+      </div>
+      <div class="pdf-actions">
+        <button type="button" class="act whats" id="pdfShare">Compartilhar pelo WhatsApp</button>
+        <a class="act primary" id="pdfDownload" href="#" download>Baixar PDF</a>
+        <a class="act" id="pdfOpen" href="#" target="_blank" rel="noopener">Abrir PDF</a>
+      </div>
+      <p class="pdf-note" id="pdfNote">Se a prévia ficar em branco neste celular, toque em <strong>Abrir PDF</strong> — o relatório abre para você ver.</p>
     </div>
   </div>
 
@@ -699,8 +744,8 @@
     var relHint = $("relHint");
     relHint.classList.remove("alert-text");
     relHint.textContent = ready
-      ? "Pronto: toque em “Baixar em PDF” para gerar o PDF direto, ou em “Ver relatório antes” para conferir na tela."
-      : "Preencha as 4 medidas e toque em “Baixar em PDF”. Não precisa gerar o relatório antes.";
+      ? "Pronto: toque em “Gerar PDF e ver” — abre a janela com o PDF para conferir e enviar, ou em “Ver relatório antes” para conferir na tela."
+      : "Preencha as 4 medidas e toque em “Gerar PDF e ver”. Não precisa gerar o relatório antes.";
     if(ready && $("reportWrap").style.display!=="none") buildReport(false);
   }
 
@@ -965,6 +1010,48 @@
     });
     return Promise.all(promessas);
   }
+  var pdfAtual = null; // {blob, url, fname}
+  function mostrarPreviaPdf(blob, fname){
+    if(pdfAtual && pdfAtual.url) URL.revokeObjectURL(pdfAtual.url);
+    var url = URL.createObjectURL(blob);
+    pdfAtual = {blob:blob, url:url, fname:fname};
+    $("pdfFrame").src = url;
+    var dl = $("pdfDownload"); dl.href = url; dl.setAttribute("download", fname);
+    $("pdfOpen").href = url;
+    $("pdfNote").innerHTML = "Se a prévia ficar em branco neste celular, toque em <strong>Abrir PDF</strong> — o relatório abre para você ver.";
+    $("pdfModal").classList.add("show");
+    document.body.style.overflow = "hidden";
+    $("pdfShare").focus();
+  }
+  function fecharPreviaPdf(){
+    $("pdfModal").classList.remove("show");
+    document.body.style.overflow = "";
+  }
+  $("pdfClose").addEventListener("click", fecharPreviaPdf);
+  $("pdfModal").addEventListener("click", function(ev){
+    if(ev.target === $("pdfModal")) fecharPreviaPdf();
+  });
+  document.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape" && $("pdfModal").classList.contains("show")) fecharPreviaPdf();
+  });
+  $("pdfShare").addEventListener("click", function(){
+    if(!pdfAtual) return;
+    var arquivo;
+    try { arquivo = new File([pdfAtual.blob], pdfAtual.fname, {type:"application/pdf"}); }
+    catch(e){ arquivo = null; }
+    if(arquivo && navigator.share && navigator.canShare && navigator.canShare({files:[arquivo]})){
+      navigator.share({
+        files:[arquivo],
+        title:"Relatório da cabecinha do bebê",
+        text:"Olá! Segue o relatório da avaliação da cabecinha do bebê 🌻 Dra. Andresa Augusto — A vida acontece em movimento."
+      }).catch(function(err){
+        if(err && err.name === "AbortError") return; // ela fechou a janela de compartilhar
+        $("pdfNote").innerHTML = "Não consegui abrir o compartilhamento aqui. Toque em <strong>Baixar PDF</strong> e depois anexe o arquivo na conversa do WhatsApp.";
+      });
+    } else {
+      $("pdfNote").innerHTML = "Neste aparelho o compartilhamento direto não abriu. Toque em <strong>Baixar PDF</strong>, abra o WhatsApp da família e anexe o arquivo baixado — ou toque em <strong>Abrir PDF</strong> e use o botão de compartilhar do próprio PDF.";
+    }
+  });
   var pdfEmAndamento = false;
   function gerarPdf(){
     if(pdfEmAndamento) return;
@@ -994,9 +1081,10 @@
           html2canvas:{scale:2, useCORS:true, backgroundColor:"#ffffff"},
           jsPDF:{unit:"mm", format:"a4", orientation:"portrait"},
           pagebreak:{mode:["css","legacy"]}
-        }).from($("report")).save();
-      }).then(function(){
-        terminar("PDF baixado ✓ Agora é só anexar no WhatsApp da família.");
+        }).from($("report")).outputPdf("blob");
+      }).then(function(blob){
+        terminar("PDF pronto ✓ Ele abriu na janela para você ver e mandar pelo WhatsApp.");
+        mostrarPreviaPdf(blob, fname);
       }).catch(function(){
         terminar("Não consegui gerar o PDF aqui. O relatório está aberto logo abaixo: use o menu do navegador (Compartilhar ou Imprimir) e salve como PDF.");
         $("reportWrap").scrollIntoView({behavior:"smooth", block:"start"});
@@ -1008,7 +1096,7 @@
       // O gerador pode não ter carregado junto com a página: tenta carregar de novo uma vez.
       var s = document.createElement("script");
       s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
-      s.onload = function(){ if(window.html2pdf){ baixar(); } else { terminar("Gerador de PDF não carregou. Confira a internet e toque de novo em “Baixar em PDF”."); } };
+      s.onload = function(){ if(window.html2pdf){ baixar(); } else { terminar("Gerador de PDF não carregou. Confira a internet e toque de novo em “Gerar PDF e ver”."); } };
       s.onerror = function(){
         terminar("Gerador de PDF não carregou. Confira a internet e toque de novo, ou use o menu do navegador (Compartilhar ou Imprimir) com o relatório aberto abaixo.");
         $("reportWrap").scrollIntoView({behavior:"smooth", block:"start"});
