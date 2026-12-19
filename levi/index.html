@@ -164,8 +164,10 @@ ul{padding-left:1.2rem} li{margin-bottom:6px}
 .bloco-rel .n{font-weight:900}.bloco-rel .r{font-size:.8rem;color:var(--muted)}
 .historico{margin:8px 0 0;padding-left:1.1rem;color:var(--muted);font-size:.93rem}
 .acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.btn{border:none;border-radius:999px;padding:12px 22px;font-weight:900;background:var(--navy);color:#fff}
+.btn{border:none;border-radius:999px;padding:12px 22px;font-weight:900;background:var(--navy);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:48px}
 .btn.ouro{background:var(--gold);color:#fff}
+.btn.whats{background:var(--green);color:#fff}
 .btn.claro{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .nota{font-size:.85rem;color:var(--muted)}
 
@@ -649,11 +651,15 @@ body.locked>.topo,body.locked>.wrap{display:none}
         </div>
       </div>
 
+      <label class="rotulo" for="recado">Quer falar alguma coisa com a Dra. Andresa? (opcional)</label>
+      <textarea id="recado" placeholder="Escreva aqui a dúvida ou o recado. Ele vai junto no PDF e na mensagem do WhatsApp."></textarea>
+
       <div class="acoes">
         <button class="btn ouro" id="btnPdf" type="button">Gerar PDF do relatório</button>
+        <a class="btn whats" id="btnWhats" href="https://wa.me/5531997867911" target="_blank" rel="noopener">Falar com a Dra. Andresa no WhatsApp</a>
         <button class="btn claro" id="btnCopiar" type="button">Copiar resumo para enviar</button>
       </div>
-      <p class="nota">As marcações ficam nesta tela enquanto ela está aberta. Gere o PDF ou copie o resumo para guardar e enviar para a Dra. Andresa.</p>
+      <p class="nota">O PDF sai no mesmo padrão deste relatório: cabeçalho azul-marinho, progresso, girassol bebê com as partes conquistadas, pilares, blocos, evoluções e os dados da cabecinha. As marcações ficam nesta tela enquanto ela está aberta — gere o PDF ou envie pelo WhatsApp para guardar.</p>
       <p class="nota" id="copiaOk" style="display:none;color:var(--green);font-weight:800">Resumo copiado. É só colar no WhatsApp.</p>
     </div>
   </section>
@@ -987,6 +993,18 @@ function renderRelatorio(){
   });
   $("historico").innerHTML = hist || "<li>Avaliação feita em 19/12/2026 e plano definido. A primeira sessão monta o corpinho do girassol bebê.</li>";
   $("relData").textContent = new Date().toLocaleDateString("pt-BR");
+  atualizarWhats();
+}
+function atualizarWhats(){
+  var btn = $("btnWhats");
+  if (!btn) return;
+  var c = contagens();
+  var recado = ($("recado") && $("recado").value || "").trim();
+  var msg = "Oi, Dra. Andresa! Sou a Amanda, mãe do Levi. "
+    + "Conferi o relatório do plano dele: "+c.done+" de 20 sessões feitas e o girassol bebê com "
+    + c.partes+" de 20 partes."
+    + (recado ? " Queria te falar: "+recado : " Queria falar com você sobre o plano.");
+  btn.href = "https://wa.me/5531997867911?text="+encodeURIComponent(msg);
 }
 function escapeHtml(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 
@@ -1289,6 +1307,8 @@ function textoResumo(){
     }
   });
   if (!algum) linhas.push("Avaliação feita e plano definido. Primeira sessão a caminho.");
+  var recado = ($("recado") && $("recado").value || "").trim();
+  if (recado){ linhas.push(""); linhas.push("Recado para a Dra. Andresa: "+recado); }
   linhas.push("");
   linhas.push("© Dra. Andresa Augusto® — Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.");
   linhas.push("WhatsApp (31) 99786-7911 · @dra.andresa.augustosm");
@@ -1306,58 +1326,350 @@ $("btnCopiar").addEventListener("click",function(){
     document.body.removeChild(ta);
   }
 });
+/* PDF do relatório no padrão sequinho: cabeçalho azul-marinho, progresso,
+   girassol bebê (bonequinho) com as partes conquistadas, pilares, blocos,
+   evoluções e dados da cabecinha. Desenhado direto no PDF, sem biblioteca. */
 function gerarPDF(){
-  var texto = textoResumo()
-    .replace(/—/g,"-").replace(/–/g,"-").replace(/·/g,"-").replace(/🌻/g,"");
-  var linhas = [];
-  texto.split("\n").forEach(function(l){
-    while (l.length>92){ var corte=l.lastIndexOf(" ",92); if(corte<40)corte=92;
-      linhas.push(l.slice(0,corte)); l=l.slice(corte+1); }
-    linhas.push(l);
-  });
-  function esc(s){return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
-  var paginas=[]; var porPagina=44;
-  for (var i=0;i<linhas.length;i+=porPagina) paginas.push(linhas.slice(i,i+porPagina));
-  var objetos=[]; /* strings latin1 */
-  function obj(n,conteudo){ objetos[n]=conteudo; }
-  var nPaginas = paginas.length;
-  var kids = paginas.map(function(_,i){return (4+i*2)+" 0 R";}).join(" ");
-  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
-  obj(2,"<< /Type /Pages /Kids ["+kids+"] /Count "+nPaginas+" >>");
-  obj(3,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
-  paginas.forEach(function(pag,i){
-    var stream = "BT /F1 12 Tf 48 800 Td 16 TL\n";
-    pag.forEach(function(l,li){
-      stream += (li===0?"":"T* ")+"("+esc(l)+") Tj\n";
+  var c = contagens();
+  var pct = Math.round(c.done/TOTAL*100);
+  var hoje = new Date().toLocaleDateString("pt-BR");
+  var prox = -1;
+  for (var k=0;k<TOTAL;k++) if (sessoes[k].status==="pending"){ prox=k; break; }
+  var fase = prox>=0 ? ("Bloco "+(blocoDe(prox)+1)+" · "+BLOCOS[blocoDe(prox)].nome) : "Reavaliação";
+
+  var NAVY=[0.043,0.141,0.251], NAVY2=[0.071,0.212,0.369], GOLD=[0.725,0.541,0.180],
+      GOLDL=[0.878,0.667,0.227], GOLDCREAM=[0.910,0.784,0.467], INK=[0.090,0.157,0.235],
+      MUTED=[0.357,0.420,0.490], LINE=[0.867,0.898,0.933], GREEN=[0.114,0.541,0.373],
+      AMBERBG=[0.992,0.953,0.863], WHITE=[1,1,1], LIGHT=[0.843,0.890,0.941];
+  var F={n:"F1",b:"F2",i:"F3",serif:"F4",serifi:"F5"};
+
+  function limpa(s){
+    return String(s==null?"":s).replace(/[—–]/g,"-").replace(/[‘’]/g,"'")
+      .replace(/[“”]/g,'"').replace(/…/g,"...").replace(/🌻/g,"").replace(/\s+$/,"");
+  }
+  function esc(s){ return limpa(s).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)"); }
+  function cor(c,fill){ return c.map(function(v){return v.toFixed(3);}).join(" ")+(fill?" rg":" RG"); }
+  function larguraTxt(s,size,bold){ return limpa(s).length*size*(bold?0.56:0.50); }
+
+  var paginas=[[]];
+  function op(s){ paginas[paginas.length-1].push(s); }
+  function novaPagina(){ paginas.push([]); return 782; }
+
+  function ret(x,y,w,h,fill,stroke,r){
+    var s="";
+    if (fill) s+=cor(fill,true)+" ";
+    if (stroke) s+=cor(stroke,false)+" 1 w ";
+    s+="[] 0 d ";
+    if (r){
+      r=Math.min(r,w/2,h/2);
+      var k=(r*0.5523).toFixed(2);
+      s+=(x+r)+" "+y+" m "+(x+w-r)+" "+y+" l "
+        +(x+w-r+ +k)+" "+y+" "+(x+w)+" "+(y+r-k)+" "+(x+w)+" "+(y+r)+" c "
+        +(x+w)+" "+(y+h-r)+" l "
+        +(x+w)+" "+(y+h-r+ +k)+" "+(x+w-r+k*1)+" "+(y+h)+" "+(x+w-r)+" "+(y+h)+" c "
+        +(x+r)+" "+(y+h)+" l "
+        +(x+r-k)+" "+(y+h)+" "+x+" "+(y+h-r+ +k)+" "+x+" "+(y+h-r)+" c "
+        +x+" "+(y+r)+" l "
+        +x+" "+(y+r-k)+" "+(x+r-k)+" "+y+" "+(x+r)+" "+y+" c h ";
+    } else {
+      s+=x+" "+y+" "+w+" "+h+" re ";
+    }
+    s+= fill&&stroke ? "B" : (fill ? "f" : "S");
+    op(s);
+  }
+  function linha(x1,y1,x2,y2,c,w,dashed){
+    op(cor(c,false)+" "+(w||1)+" w "+(dashed?"[4 4] 0 d ":"[] 0 d ")
+      +x1.toFixed(1)+" "+y1.toFixed(1)+" m "+x2.toFixed(1)+" "+y2.toFixed(1)+" l S [] 0 d");
+  }
+  function elipse(cx,cy,rx,ry,fill,stroke,dashed,w){
+    var k=0.5523, s="";
+    if (fill) s+=cor(fill,true)+" ";
+    if (stroke) s+=cor(stroke,false)+" "+(w||1.4)+" w ";
+    s+=(dashed?"[4 4] 0 d ":"[] 0 d ");
+    s+=(cx+rx).toFixed(1)+" "+cy.toFixed(1)+" m "
+      +(cx+rx).toFixed(1)+" "+(cy+ry*k).toFixed(1)+" "+(cx+rx*k).toFixed(1)+" "+(cy+ry).toFixed(1)+" "+cx.toFixed(1)+" "+(cy+ry).toFixed(1)+" c "
+      +(cx-rx*k).toFixed(1)+" "+(cy+ry).toFixed(1)+" "+(cx-rx).toFixed(1)+" "+(cy+ry*k).toFixed(1)+" "+(cx-rx).toFixed(1)+" "+cy.toFixed(1)+" c "
+      +(cx-rx).toFixed(1)+" "+(cy-ry*k).toFixed(1)+" "+(cx-rx*k).toFixed(1)+" "+(cy-ry).toFixed(1)+" "+cx.toFixed(1)+" "+(cy-ry).toFixed(1)+" c "
+      +(cx+rx*k).toFixed(1)+" "+(cy-ry).toFixed(1)+" "+(cx+rx).toFixed(1)+" "+(cy-ry*k).toFixed(1)+" "+(cx+rx).toFixed(1)+" "+cy.toFixed(1)+" c h ";
+    s+= fill&&stroke ? "B" : (fill ? "f" : "S");
+    op(s+" [] 0 d");
+  }
+  /* elipse girada, em coordenadas do desenho do mascotinho (200x250, y p/ baixo) */
+  function elipseGirada(ox,oy,esc2,cx,cy,rx,ry,graus,fill,stroke,dashed){
+    var rad=graus*Math.PI/180, cos=Math.cos(rad), sin=Math.sin(rad), pts=[];
+    for (var i=0;i<28;i++){
+      var t=i/28*2*Math.PI, px=rx*Math.cos(t), py=ry*Math.sin(t);
+      var gx=cx+px*cos-py*sin, gy=cy+px*sin+py*cos;
+      pts.push((ox+gx*esc2).toFixed(1)+" "+(oy+(250-gy)*esc2).toFixed(1));
+    }
+    var s="";
+    if (fill) s+=cor(fill,true)+" ";
+    if (stroke) s+=cor(stroke,false)+" 1.4 w ";
+    s+=(dashed?"[4 4] 0 d ":"[] 0 d ")+pts[0]+" m ";
+    for (var j=1;j<pts.length;j++) s+=pts[j]+" l ";
+    s+="h "+(fill&&stroke?"B":(fill?"f":"S"))+" [] 0 d";
+    op(s);
+  }
+  function txt(x,y,s,size,font,c,align){
+    s=limpa(s);
+    if (align==="c") x-=larguraTxt(s,size,font===F.b||font===F.serif)/2;
+    if (align==="r") x-=larguraTxt(s,size,font===F.b||font===F.serif);
+    op("BT /"+font+" "+size+" Tf "+cor(c,true)+" "+x.toFixed(1)+" "+y.toFixed(1)+" Td ("+esc(s)+") Tj ET");
+  }
+  function quebra(s,max){
+    var palavras=limpa(s).split(/\s+/), linhas=[], atual="";
+    palavras.forEach(function(p){
+      if ((atual+" "+p).trim().length>max){ if(atual) linhas.push(atual); atual=p; }
+      else atual=(atual+" "+p).trim();
     });
-    stream += "ET";
-    obj(4+i*2,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents "+(5+i*2)+" 0 R >>");
-    obj(5+i*2,"<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream");
+    if (atual) linhas.push(atual);
+    return linhas.length?linhas:[""];
+  }
+  function rotulo(x,y,s){ txt(x,y,s.toUpperCase(),8.5,F.b,GOLD); linha(x,y-5,x+34,y-5,GOLDL,2); }
+
+  /* Girassol bebê: mesmas 20 partes da tela (1 corpinho, 2-3 pezinhos,
+     4-5 bracinhos de folha, 6 rostinho, 7 olhinhos, 8 boquinha, 9-20 pétalas) */
+  function mascote(ox,oy,esc2,partes){
+    function on(n){ return partes>=n; }
+    function X(v){ return ox+v*esc2; }
+    function Y(v){ return oy+(250-v)*esc2; }
+    elipse(X(100),Y(230),54*esc2,8*esc2,[0.90,0.85,0.75],null);
+    for (var p=0;p<12;p++){
+      var ang=p*30, rad=ang*Math.PI/180;
+      var pcx=100+46*Math.sin(rad), pcy=88-46*Math.cos(rad);
+      var ativo=on(9+p);
+      elipseGirada(ox,oy,esc2,pcx,pcy,13,34,ang,
+        ativo?(p%2===0?[0.973,0.741,0.165]:[0.961,0.620,0.106]):[1,0.965,0.875],
+        ativo?[0.867,0.541,0.024]:[0.796,0.698,0.478],!ativo);
+    }
+    elipseGirada(ox,oy,esc2,52,138,26,12,-32,on(4)?[0.486,0.722,0.361]:[0.933,0.965,0.902],
+      on(4)?[0.365,0.612,0.259]:[0.725,0.812,0.643],!on(4));
+    elipseGirada(ox,oy,esc2,148,138,26,12,32,on(5)?[0.486,0.722,0.361]:[0.933,0.965,0.902],
+      on(5)?[0.365,0.612,0.259]:[0.725,0.812,0.643],!on(5));
+    elipse(X(100),Y(166),36*esc2,42*esc2,on(1)?[0.659,0.816,0.553]:[0.933,0.965,0.902],
+      on(1)?[0.486,0.722,0.361]:[0.725,0.812,0.643],!on(1),1.6);
+    if (on(1)) elipse(X(100),Y(178),21*esc2,27*esc2,[0.804,0.918,0.729],null);
+    elipse(X(78),Y(214),17*esc2,10*esc2,on(2)?[0.486,0.722,0.361]:[0.933,0.965,0.902],
+      on(2)?[0.365,0.612,0.259]:[0.725,0.812,0.643],!on(2),1.6);
+    elipse(X(122),Y(214),17*esc2,10*esc2,on(3)?[0.486,0.722,0.361]:[0.933,0.965,0.902],
+      on(3)?[0.365,0.612,0.259]:[0.725,0.812,0.643],!on(3),1.6);
+    elipse(X(100),Y(88),35*esc2,35*esc2,on(6)?[0.627,0.416,0.231]:[0.992,0.945,0.843],
+      on(6)?[0.490,0.310,0.149]:[0.796,0.698,0.478],!on(6),1.8);
+    if (on(7)){
+      elipse(X(87),Y(84),4.2*esc2,4.2*esc2,[0.200,0.125,0.059],null);
+      elipse(X(113),Y(84),4.2*esc2,4.2*esc2,[0.200,0.125,0.059],null);
+      elipse(X(88.5),Y(82.5),1.4*esc2,1.4*esc2,WHITE,null);
+      elipse(X(114.5),Y(82.5),1.4*esc2,1.4*esc2,WHITE,null);
+    } else if (on(6)){
+      elipse(X(87),Y(84),4.2*esc2,4.2*esc2,null,[0.490,0.310,0.149],true,1.2);
+      elipse(X(113),Y(84),4.2*esc2,4.2*esc2,null,[0.490,0.310,0.149],true,1.2);
+    }
+    if (on(8)){
+      elipse(X(75),Y(98),7.5*esc2,4.5*esc2,[0.949,0.631,0.549],null);
+      elipse(X(125),Y(98),7.5*esc2,4.5*esc2,[0.949,0.631,0.549],null);
+    }
+    if (on(6)){
+      var pts=[];
+      for (var i=0;i<=12;i++){
+        var t=i/12, mx=91+18*t, my=95+9*Math.sin(t*Math.PI)*0.9;
+        pts.push(X(mx).toFixed(1)+" "+Y(my).toFixed(1));
+      }
+      op(cor(on(8)?[0.200,0.125,0.059]:[0.490,0.310,0.149],false)+" "+(on(8)?2.2:1.4)+" w "
+        +(on(8)?"[] 0 d ":"[3 3] 0 d ")+pts[0]+" m "
+        +pts.slice(1).map(function(q){return q+" l";}).join(" ")+" S [] 0 d");
+    }
+  }
+
+  /* ---------- Página 1 ---------- */
+  ret(0,748,595,94,NAVY,null);
+  ret(0,744,595,4,GOLDL,null);
+  txt(44,782,"A",46,F.serif,GOLDL);
+  txt(92,806,"Dra. Andresa Augusto®",20,F.b,WHITE);
+  txt(92,786,"Fisioterapeuta · Registro 409314-F",11,F.b,GOLDCREAM);
+  txt(92,768,"A vida acontece em movimento.",11.5,F.serifi,LIGHT);
+
+  txt(48,712,"Relatório de Evolução — Levi",23,F.serif,NAVY);
+  txt(48,692,"Avaliação em 19/12/2026 · 20 sessões em média (12 a 24) · reavaliação após a 20ª",10.5,F.n,MUTED);
+  txt(547,712,fase.toUpperCase(),9,F.b,GOLD,"r");
+  txt(547,696,hoje,10,F.n,MUTED,"r");
+
+  /* progresso + girassol bebê */
+  ret(48,536,240,138,WHITE,LINE,12);
+  rotulo(66,648,"Progresso do plano");
+  (function anel(cx,cy,r,frac){
+    function arco(inicio,fim,c){
+      if (fim<=inicio) return;
+      var pts=[], passos=Math.max(2,Math.round((fim-inicio)*48));
+      for (var i=0;i<=passos;i++){
+        var t=inicio+(fim-inicio)*i/passos, ang=Math.PI/2-t*2*Math.PI;
+        pts.push((cx+r*Math.cos(ang)).toFixed(1)+" "+(cy+r*Math.sin(ang)).toFixed(1));
+      }
+      op(cor(c,false)+" 13 w 1 J [] 0 d "+pts[0]+" m "
+        +pts.slice(1).map(function(q){return q+" l";}).join(" ")+" S");
+    }
+    arco(0,1,[0.890,0.918,0.949]);
+    arco(0,frac,GOLDL);
+  })(116,592,38,c.done/TOTAL);
+  txt(116,586,pct+"%",20,F.serif,NAVY,"c");
+  txt(116,570,"feito",8.5,F.n,MUTED,"c");
+  elipse(176,618,5,5,GOLDL,null);
+  txt(188,614,pct+"% feito",11.5,F.b,INK);
+  elipse(176,598,5,5,[0.765,0.816,0.871],null);
+  txt(188,594,(100-pct)+"% falta",11.5,F.b,INK);
+  txt(176,574,c.done+" de 20 sessões",10.5,F.n,MUTED);
+  txt(176,558,"Faltam "+(TOTAL-c.done)+" sessões",10.5,F.n,MUTED);
+
+  ret(304,536,243,138,AMBERBG,LINE,12);
+  rotulo(322,648,"Como está o girassol bebê do Levi");
+  mascote(322,538,0.44,c.partes);
+  txt(432,622,c.partes+" de 20",17,F.serif,NAVY);
+  txt(432,606,"partes conquistadas",10,F.n,MUTED);
+  quebra(c.partes===20
+      ? "O mascotinho ficou completo. Hora da reavaliação."
+      : "Cada sessão feita monta uma parte do bonequinho; falta sem reagendar perde uma.",
+    24).forEach(function(l,i){ txt(432,588-i*14,l,9.5,F.n,INK); });
+
+  /* pilares */
+  var y=506;
+  rotulo(48,y,"Equilíbrio e progresso por pilar"); y-=16;
+  PILARES.forEach(function(nome,idx){
+    var n=sessoes.filter(function(s){return s.status==="done"&&s.worked.indexOf(idx)>=0;}).length;
+    var p=Math.round(n/TOTAL*100);
+    y-=20;
+    txt(48,y,nome,10.5,F.b,INK);
+    txt(547,y,p+"%",10.5,F.b,INK,"r");
+    ret(48,y-14,499,9,LINE,null,4.5);
+    if (n>0) ret(48,y-14,Math.max(9,499*n/TOTAL),9,GOLDL,null,4.5);
+    y-=16;
   });
-  var pdf = "%PDF-1.4\n";
+
+  /* blocos */
+  y-=14;
+  rotulo(48,y,"Os 4 blocos do plano"); y-=18;
+  BLOCOS.forEach(function(b,bi){
+    var n=0;
+    for (var k2=bi*5;k2<bi*5+5;k2++) if (sessoes[k2].status==="done") n++;
+    var bx=48+bi*128;
+    ret(bx,y-64,115,64,WHITE,LINE,10);
+    if (n>0) ret(bx+6,y-58,103,Math.max(8,52*n/5),GREEN,null,6);
+    txt(bx+57.5,y-80,n+"/5",12,F.b,INK,"c");
+    txt(bx+57.5,y-94,b.nome,9,F.n,MUTED,"c");
+  });
+  y-=112;
+
+  /* evoluções */
+  function secao(titulo,espaco){
+    if (y<espaco+70) y=novaPagina();
+    rotulo(48,y,titulo); y-=22;
+  }
+  secao("O que está indo fazer",40);
+  if (prox>=0){
+    txt(48,y,"Sessão "+(prox+1)+" · "+BLOCOS[blocoDe(prox)].nome,12,F.serif,NAVY); y-=17;
+    quebra(BLOCOS[blocoDe(prox)].foco,98).forEach(function(l){
+      if (y<84) y=novaPagina();
+      txt(48,y,l,10.5,F.n,MUTED); y-=15;
+    });
+  } else {
+    quebra("Plano concluído. Hora da reavaliação completa com a Dra. Andresa.",98)
+      .forEach(function(l){ txt(48,y,l,10.5,F.n,MUTED); y-=15; });
+  }
+  y-=10;
+  secao("O que já foi feito · evoluções",60);
+  var evolucoes=[];
+  sessoes.forEach(function(s,idx){
+    if (s.status==="done"){
+      evolucoes.push("Sessão "+(idx+1)+" — feita"
+        +(s.feeling?" · Levi "+s.feeling:"")
+        +(s.note?" · "+s.note:"")+".");
+    } else if (s.status==="missed"){
+      evolucoes.push("Sessão "+(idx+1)+" — não foi"
+        +(s.reason?" ("+s.reason+")":"")
+        +(s.rescheduled?", reagendado.":", sem reagendar ainda.")
+        +(s.note?" "+s.note:""));
+    }
+  });
+  if (!evolucoes.length)
+    evolucoes.push("Avaliação feita em 19/12/2026 e plano definido. A primeira sessão monta o corpinho do girassol bebê.");
+  evolucoes.forEach(function(ev){
+    quebra(ev,98).forEach(function(l){
+      if (y<84) y=novaPagina();
+      txt(48,y,l,10.5,F.n,INK); y-=15;
+    });
+    y-=3;
+  });
+
+  /* cabecinha */
+  y-=12;
+  secao("Cabecinha · calculadora de assimetria craniana",60);
+  textoCalculadora().split("\n").slice(1).forEach(function(l){
+    quebra(l,98).forEach(function(q){
+      if (y<84) y=novaPagina();
+      txt(48,y,q,10.5,F.n,INK); y-=15;
+    });
+  });
+
+  /* recado */
+  var recado=($("recado")&&$("recado").value||"").trim();
+  if (recado){
+    y-=12;
+    secao("Recado para a Dra. Andresa",40);
+    quebra(recado,98).forEach(function(l){
+      if (y<84) y=novaPagina();
+      txt(48,y,l,10.5,F.i,INK); y-=15;
+    });
+  }
+
+  /* rodapé em todas as páginas */
+  paginas.forEach(function(pag,i){
+    pag.push(cor(LINE,false)+" 1 w [] 0 d 48 60 m 547 60 l S");
+    pag.push("BT /F1 8.5 Tf "+cor(MUTED,true)+" 48 47 Td ("+esc("© Dra. Andresa Augusto® · CREFITO 409314-F · Av. Brasil, 595, sala 302 · Iguaçu · Ipatinga/MG")+") Tj ET");
+    pag.push("BT /F1 8.5 Tf "+cor(MUTED,true)+" 48 35 Td ("+esc("WhatsApp (31) 99786-7911 · @dra.andresa.augustosm")+") Tj ET");
+    pag.push("BT /F1 8.5 Tf "+cor(MUTED,true)+" 48 23 Td ("+esc("Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.")+") Tj ET");
+    pag.push("BT /F1 8.5 Tf "+cor(MUTED,true)+" 520 23 Td ("+(i+1)+"/"+paginas.length+") Tj ET");
+  });
+
+  /* ---------- Monta o arquivo ---------- */
+  var objetos=[];
+  function obj(n,conteudo){ objetos[n]=conteudo; }
+  var nPag=paginas.length;
+  var kids=paginas.map(function(_,i){return (8+i*2)+" 0 R";}).join(" ");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids ["+kids+"] /Count "+nPag+" >>");
+  obj(3,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  obj(4,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  obj(5,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>");
+  obj(6,"<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>");
+  obj(7,"<< /Type /Font /Subtype /Type1 /BaseFont /Times-Italic /Encoding /WinAnsiEncoding >>");
+  paginas.forEach(function(pag,i){
+    var stream=pag.join("\n");
+    obj(8+i*2,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R >> >> /Contents "+(9+i*2)+" 0 R >>");
+    obj(9+i*2,"<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream");
+  });
+  var pdf="%PDF-1.4\n";
   var offsets=[0];
   for (var n=1;n<objetos.length;n++){
     offsets[n]=pdf.length;
-    pdf += n+" 0 obj\n"+objetos[n]+"\nendobj\n";
+    pdf+=n+" 0 obj\n"+objetos[n]+"\nendobj\n";
   }
-  var xref = pdf.length;
-  pdf += "xref\n0 "+objetos.length+"\n0000000000 65535 f \n";
+  var xref=pdf.length;
+  pdf+="xref\n0 "+objetos.length+"\n0000000000 65535 f \n";
   for (var m=1;m<objetos.length;m++){
-    var o = String(offsets[m]);
+    var o=String(offsets[m]);
     while(o.length<10) o="0"+o;
-    pdf += o+" 00000 n \n";
+    pdf+=o+" 00000 n \n";
   }
-  pdf += "trailer\n<< /Size "+objetos.length+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
-  var bytes = new Uint8Array(pdf.length);
+  pdf+="trailer\n<< /Size "+objetos.length+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  var bytes=new Uint8Array(pdf.length);
   for (var b=0;b<pdf.length;b++) bytes[b]=pdf.charCodeAt(b)&0xff;
-  var blob = new Blob([bytes],{type:"application/pdf"});
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "relatorio-levi.pdf";
+  var blob=new Blob([bytes],{type:"application/pdf"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="relatorio-levi.pdf";
   document.body.appendChild(a); a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},800);
 }
 $("btnPdf").addEventListener("click",gerarPDF);
+$("recado").addEventListener("input",atualizarWhats);
 
 /* ---------- Início ---------- */
 selecionar(0);
