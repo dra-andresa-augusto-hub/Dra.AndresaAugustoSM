@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>TCLE de Uso de Imagem — Dra. Andresa Augusto</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --navy:#0b1d3d; --navy2:#12295a; --gold:#c9a24b; --gold-soft:#f6ecd4;
+    --ink:#1c2433; --muted:#5b6577; --line:#d9dee8; --bg:#eef1f6;
+    --ok:#177245; --err:#b3261e; --radius:14px;
+  }
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  .wrap{max-width:760px;margin:0 auto;padding:0 14px 40px}
+
+  /* Letterhead */
+  header.letterhead{background:var(--navy);color:#fff;margin:0 -14px;padding:22px 22px 18px;
+    border-bottom:4px solid var(--gold)}
+  header.letterhead h1{font-family:Georgia,"Times New Roman",serif;font-size:26px;margin:0 0 4px;font-weight:700}
+  header.letterhead h1 sup{font-size:13px;color:var(--gold)}
+  header.letterhead .role{color:var(--gold);font-size:14px;font-weight:600;margin:0 0 2px}
+  header.letterhead .addr{color:#c7d2e8;font-size:13px;margin:0}
+  header.letterhead .slogan{font-family:Georgia,serif;font-style:italic;color:#e8d9ae;font-size:14px;margin:10px 0 0}
+
+  .doc-title{margin:22px 0 4px;font-family:Georgia,"Times New Roman",serif;font-size:23px;color:var(--navy);line-height:1.25}
+  .doc-sub{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.5}
+
+  section.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;margin:0 0 16px;box-shadow:0 1px 3px rgba(11,29,61,.06)}
+  section.card h2{font-size:16px;color:var(--navy);margin:0 0 14px}
+  section.card h2 .step{display:inline-flex;align-items:center;justify-content:center;
+    width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;
+    font-size:13px;margin-right:8px;vertical-align:-6px}
+
+  label.field{display:block;margin:0 0 14px}
+  label.field span{display:block;font-size:14px;font-weight:600;color:var(--navy);margin:0 0 6px}
+  label.field small{font-weight:400;color:var(--muted)}
+  input[type="text"],input[type="tel"]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;
+    border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none}
+  input:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(18,41,90,.15)}
+  input.invalid{border-color:var(--err)}
+  .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+  .error{display:none;font-size:14px;color:var(--err);font-weight:600;margin:10px 0 0;line-height:1.45}
+  .error.show{display:block}
+
+  .terms{font-size:15px;line-height:1.65;color:var(--ink)}
+  .terms p{margin:0 0 12px}
+  .terms strong{color:var(--navy)}
+  .terms .fill{font-weight:700;color:var(--navy);border-bottom:1.5px dotted var(--gold);padding:0 2px}
+  .terms ol{margin:0 0 12px;padding-left:22px}
+  .terms li{margin:0 0 10px}
+
+  label.consent{display:flex;gap:12px;align-items:flex-start;background:var(--gold-soft);
+    border:1.5px solid var(--gold);border-radius:12px;padding:16px;cursor:pointer;margin-top:16px}
+  label.consent input{width:28px;height:28px;flex:0 0 auto;margin:2px 0 0;accent-color:var(--navy)}
+  label.consent .txt{font-size:16px;line-height:1.5;font-weight:600;color:var(--navy)}
+
+  .sig-box{position:relative;border:1.5px dashed #9aa7bf;border-radius:12px;background:#fff;overflow:hidden}
+  .sig-box canvas{display:block;width:100%;height:190px;touch-action:none;cursor:crosshair}
+  .sig-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;gap:4px;
+    align-items:center;justify-content:center;color:#8a95ab;font-size:16px;pointer-events:none;text-align:center;padding:12px}
+  .sig-placeholder .big{font-size:30px}
+  .sig-line{position:absolute;left:24px;right:24px;bottom:34px;border-bottom:1.5px solid #c3cbdb;pointer-events:none}
+  .sig-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .date-line{font-size:15px;color:var(--muted);margin:14px 0 0}
+  .date-line strong{color:var(--navy)}
+
+  button{font-family:inherit;cursor:pointer;border-radius:12px;border:1.5px solid transparent;
+    min-height:52px;padding:12px 20px;font-size:16px;font-weight:700}
+  button:active{transform:translateY(1px)}
+  .btn-clear{background:#fff;border-color:var(--line);color:var(--navy)}
+  .btn-generate{width:100%;background:var(--navy);color:#fff;font-size:19px;min-height:62px;
+    box-shadow:0 4px 14px rgba(11,29,61,.25)}
+  .btn-download{background:var(--ok);color:#fff;flex:1 1 100%;font-size:18px;min-height:58px}
+  .btn-open{background:#fff;border-color:var(--navy);color:var(--navy);flex:1 1 45%}
+  .btn-share{background:#25d366;color:#07351a;flex:1 1 45%}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .share-note{font-size:13px;color:var(--muted);line-height:1.5;margin:10px 0 0}
+
+  #previewSection{display:none}
+  #previewSection.show{display:block}
+  .sheet{background:#fff;border:1px solid var(--line);border-radius:6px;padding:0 0 18px;
+    overflow:hidden;box-shadow:0 2px 10px rgba(11,29,61,.10);margin-bottom:14px}
+  .sheet-head{background:var(--navy);color:#fff;padding:16px 20px;border-bottom:3px solid var(--gold)}
+  .sheet-head .n{font-family:Georgia,serif;font-size:20px;font-weight:700}
+  .sheet-head .n sup{font-size:11px;color:var(--gold)}
+  .sheet-head .r{color:var(--gold);font-size:12.5px;font-weight:600}
+  .sheet-head .a{color:#c7d2e8;font-size:12px}
+  .sheet-body{padding:18px 20px 0;font-size:14.5px;line-height:1.65}
+  .sheet-body h3{font-family:Georgia,serif;color:var(--navy);font-size:19px;margin:0 0 12px;line-height:1.3}
+  .sheet-body p{margin:0 0 10px}
+  .sheet-body ol{margin:0 0 10px;padding-left:20px}
+  .sheet-body li{margin:0 0 8px}
+  .sheet-sig{margin-top:18px}
+  .sheet-sig img{max-width:300px;width:80%;display:block}
+  .sheet-sig .who{border-top:1.5px solid var(--ink);padding-top:6px;max-width:340px;font-size:14px}
+  .sheet-foot{margin:20px 20px 0;padding-top:10px;border-top:1px solid var(--line);
+    font-size:11.5px;color:var(--muted);line-height:1.55}
+  iframe.pdfview{width:100%;height:520px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .pdfview-label{font-size:13px;color:var(--muted);margin:0 0 8px}
+
+  footer.page{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6;padding:0 8px}
+  footer.page strong{color:var(--navy)}
+  @media (max-width:480px){
+    header.letterhead h1{font-size:23px}
+    .btn-open,.btn-share{flex:1 1 100%}
+    iframe.pdfview{height:440px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="letterhead">
+    <h1>Dra. Andresa Augusto<sup>®</sup></h1>
+    <p class="role">Fisioterapeuta · Registro 409314-F</p>
+    <p class="addr">Av. Brasil, 595, sala 302 · Iguaçu · Ipatinga/MG</p>
+    <p class="slogan">A vida acontece em movimento.</p>
+  </header>
+
+  <h2 class="doc-title">Termo de Consentimento Livre e Esclarecido — Uso de Imagem</h2>
+  <p class="doc-sub">Preencha os dados, leia a autorização, assine com o dedo na tela e gere o PDF para guardar ou compartilhar.</p>
+
+  <section class="card">
+    <h2><span class="step">1</span>Dados</h2>
+    <label class="field">
+      <span>Nome do paciente</span>
+      <input type="text" id="paciente" autocomplete="off" placeholder="Nome completo do paciente">
+    </label>
+    <label class="field">
+      <span>Nome do responsável</span>
+      <input type="text" id="responsavel" autocomplete="name" placeholder="Nome completo de quem autoriza">
+    </label>
+    <label class="field">
+      <span>CPF do responsável</span>
+      <input type="tel" id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14">
+    </label>
+    <label class="field" style="margin-bottom:0">
+      <span>Parentesco / vínculo <small>(ex.: mãe, pai, o próprio paciente)</small></span>
+      <input type="text" id="parentesco" autocomplete="off" placeholder="Mãe">
+    </label>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">2</span>Autorização</h2>
+    <div class="terms">
+      <p>Eu, <span class="fill" id="fillResp">________________________</span>, CPF <span class="fill" id="fillCpf">___.___.___-__</span>, responsável pelo(a) paciente <span class="fill" id="fillPac">________________________</span>, autorizo a <strong>Dra. Andresa Augusto</strong>, fisioterapeuta, Registro 409314-F, a captar e utilizar imagens (fotos e vídeos) do(a) paciente registradas durante os atendimentos no consultório.</p>
+      <ol>
+        <li><strong>Onde as imagens podem ser usadas:</strong> nas redes sociais profissionais da Dra. Andresa Augusto (como Instagram e Facebook), no site do consultório e em materiais de divulgação e educação em saúde do consultório.</li>
+        <li><strong>Uso respeitoso:</strong> as imagens serão usadas de forma respeitosa e educativa, sem exposição constrangedora, sem venda ou cessão a terceiros para fins comerciais e sem divulgação de dados de saúde além do que a própria imagem mostrar.</li>
+        <li><strong>Sem obrigação:</strong> esta autorização é totalmente voluntária e gratuita. Não autorizar não traz nenhum prejuízo ao atendimento, que continua normalmente.</li>
+        <li><strong>Revogação:</strong> posso revogar esta autorização a qualquer momento, bastando comunicar a Dra. Andresa Augusto pelo WhatsApp do consultório. A partir da revogação, as imagens deixam de ser utilizadas em novas publicações e serão retiradas dos canais sob controle do consultório em prazo razoável.</li>
+        <li><strong>Dados pessoais:</strong> nome e CPF informados neste termo servem apenas para identificar quem autorizou e ficarão guardados com o prontuário, conforme a Lei Geral de Proteção de Dados (LGPD).</li>
+      </ol>
+      <p>Declaro que li, entendi e concordo livremente com os termos acima.</p>
+    </div>
+
+    <label class="consent" for="autorizo">
+      <input type="checkbox" id="autorizo">
+      <span class="txt">Li e AUTORIZO o uso de imagem nas condições acima.</span>
+    </label>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">3</span>Assinatura do responsável</h2>
+    <div class="sig-box">
+      <canvas id="sigCanvas"></canvas>
+      <div class="sig-line"></div>
+      <div class="sig-placeholder" id="sigPlaceholder">
+        <span class="big">✍️</span>
+        <span>Assine aqui com o dedo</span>
+      </div>
+    </div>
+    <div class="sig-actions">
+      <button type="button" class="btn-clear" id="btnClear">Limpar assinatura</button>
+    </div>
+    <p class="date-line">Ipatinga/MG, <strong id="todayLabel"></strong> <span>(data de hoje, automática)</span></p>
+    <p class="error" id="formError" role="alert"></p>
+  </section>
+
+  <button type="button" class="btn-generate" id="btnGenerate">Gerar PDF e ver</button>
+
+  <section class="card" id="previewSection" style="margin-top:16px">
+    <h2>Documento assinado</h2>
+    <div class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div class="n">Dra. Andresa Augusto<sup>®</sup></div>
+        <div class="r">Fisioterapeuta · Registro 409314-F</div>
+        <div class="a">Av. Brasil, 595, sala 302 · Iguaçu · Ipatinga/MG · WhatsApp (31) 99786-7911</div>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+      <div class="sheet-foot">© Dra. Andresa Augusto® · Registro 409314-F — Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.</div>
+    </div>
+
+    <p class="pdfview-label">PDF gerado (se não abrir aqui no celular, use “Abrir PDF”):</p>
+    <iframe class="pdfview" id="pdfFrame" title="Pré-visualização do PDF do TCLE"></iframe>
+
+    <div class="actions">
+      <button type="button" class="btn-download" id="btnDownload">⬇ Baixar PDF</button>
+      <button type="button" class="btn-open" id="btnOpen">Abrir PDF</button>
+      <button type="button" class="btn-share" id="btnShare">Compartilhar pelo WhatsApp</button>
+    </div>
+    <p class="share-note" id="shareNote">Ao tocar em compartilhar, escolha o WhatsApp na lista do celular e o contato que vai receber o PDF assinado.</p>
+  </section>
+
+  <footer class="page">
+    <strong>© Dra. Andresa Augusto®</strong> · Registro 409314-F<br>
+    Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.<br>
+    WhatsApp (31) 99786-7911 · @dra.andresa.augustosm
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var pacienteEl=$("paciente"), respEl=$("responsavel"), cpfEl=$("cpf"), parEl=$("parentesco"),
+      autorizoEl=$("autorizo"), errorEl=$("formError");
+
+  /* ---------- Data de hoje (Ipatinga/MG) ---------- */
+  function todayBR(){
+    try{
+      return new Intl.DateTimeFormat("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",timeZone:"America/Sao_Paulo"}).format(new Date());
+    }catch(e){
+      var d=new Date(), p=function(n){return (n<10?"0":"")+n;};
+      return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear();
+    }
+  }
+  var TODAY = todayBR();
+  $("todayLabel").textContent = TODAY;
+
+  /* ---------- CPF: máscara + validação ---------- */
+  function cpfDigits(v){ return (v||"").replace(/\D/g,"").slice(0,11); }
+  function cpfMask(d){
+    if(d.length<=3) return d;
+    if(d.length<=6) return d.slice(0,3)+"."+d.slice(3);
+    if(d.length<=9) return d.slice(0,3)+"."+d.slice(3,6)+"."+d.slice(6);
+    return d.slice(0,3)+"."+d.slice(3,6)+"."+d.slice(6,9)+"-"+d.slice(9);
+  }
+  function cpfValid(d){
+    if(d.length!==11) return false;
+    if(/^(\d)\1{10}$/.test(d)) return false;
+    var s=0,i;
+    for(i=0;i<9;i++) s+=parseInt(d[i],10)*(10-i);
+    var r=(s*10)%11; if(r===10) r=0;
+    if(r!==parseInt(d[9],10)) return false;
+    s=0;
+    for(i=0;i<10;i++) s+=parseInt(d[i],10)*(11-i);
+    r=(s*10)%11; if(r===10) r=0;
+    return r===parseInt(d[10],10);
+  }
+  cpfEl.addEventListener("input",function(){ cpfEl.value=cpfMask(cpfDigits(cpfEl.value)); syncFills(); });
+
+  /* ---------- Preenchimento ao vivo no texto ---------- */
+  function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function syncFills(){
+    $("fillPac").textContent  = pacienteEl.value.trim() || "________________________";
+    $("fillResp").textContent = respEl.value.trim()     || "________________________";
+    $("fillCpf").textContent  = cpfEl.value.trim()      || "___.___.___-__";
+  }
+  [pacienteEl,respEl,parEl].forEach(function(el){ el.addEventListener("input",syncFills); });
+  syncFills();
+
+  /* ---------- Assinatura com o dedo ---------- */
+  var canvas=$("sigCanvas"), ctx=canvas.getContext("2d");
+  var drawing=false, hasSigned=false, last=null, strokePoints=0;
+
+  function sizeCanvas(preserve){
+    var rect=canvas.getBoundingClientRect();
+    var dpr=window.devicePixelRatio||1;
+    var prev=null;
+    if(preserve && hasSigned){ prev=document.createElement("canvas"); prev.width=canvas.width; prev.height=canvas.height; prev.getContext("2d").drawImage(canvas,0,0); }
+    canvas.width=Math.round(rect.width*dpr);
+    canvas.height=Math.round(rect.height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.lineWidth=2.6; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle="#14264d";
+    if(prev) ctx.drawImage(prev,0,0,rect.width,rect.height);
+  }
+  sizeCanvas(false);
+  var resizeTimer=null;
+  window.addEventListener("resize",function(){
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(function(){ sizeCanvas(true); },250);
+  });
+
+  function pos(e){
+    var rect=canvas.getBoundingClientRect();
+    return {x:e.clientX-rect.left, y:e.clientY-rect.top};
+  }
+  canvas.addEventListener("pointerdown",function(e){
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    drawing=true; last=pos(e); strokePoints=0;
+    ctx.beginPath(); ctx.moveTo(last.x,last.y);
+    ctx.lineTo(last.x+0.1,last.y+0.1); ctx.stroke();
+  });
+  canvas.addEventListener("pointermove",function(e){
+    if(!drawing) return;
+    e.preventDefault();
+    var p=pos(e);
+    var mid={x:(last.x+p.x)/2, y:(last.y+p.y)/2};
+    ctx.beginPath(); ctx.moveTo(last.x,last.y);
+    ctx.quadraticCurveTo(last.x,last.y,mid.x,mid.y);
+    ctx.lineTo(p.x,p.y); ctx.stroke();
+    last=p; strokePoints++;
+    if(strokePoints>2 && !hasSigned){ hasSigned=true; $("sigPlaceholder").style.display="none"; }
+  });
+  function endStroke(e){
+    if(!drawing) return;
+    drawing=false;
+    if(strokePoints>2){ hasSigned=true; $("sigPlaceholder").style.display="none"; }
+  }
+  canvas.addEventListener("pointerup",endStroke);
+  canvas.addEventListener("pointercancel",endStroke);
+
+  $("btnClear").addEventListener("click",function(){
+    var rect=canvas.getBoundingClientRect();
+    ctx.clearRect(0,0,rect.width,rect.height);
+    hasSigned=false; strokePoints=0;
+    $("sigPlaceholder").style.display="flex";
+  });
+
+  function signatureJPEG(){
+    var out=document.createElement("canvas");
+    out.width=canvas.width; out.height=canvas.height;
+    var o=out.getContext("2d");
+    o.fillStyle="#ffffff"; o.fillRect(0,0,out.width,out.height);
+    o.drawImage(canvas,0,0);
+    return {dataURL:out.toDataURL("image/jpeg",0.92), w:out.width, h:out.height};
+  }
+
+  /* ---------- Validação ---------- */
+  function validate(){
+    var problems=[];
+    [pacienteEl,respEl,cpfEl].forEach(function(el){ el.classList.remove("invalid"); });
+    if(!pacienteEl.value.trim()){ problems.push("o nome do paciente"); pacienteEl.classList.add("invalid"); }
+    if(!respEl.value.trim()){ problems.push("o nome do responsável"); respEl.classList.add("invalid"); }
+    var d=cpfDigits(cpfEl.value);
+    if(d.length!==11){ problems.push("o CPF completo do responsável (11 números)"); cpfEl.classList.add("invalid"); }
+    else if(!cpfValid(d)){ problems.push("um CPF válido — confira os números digitados"); cpfEl.classList.add("invalid"); }
+    if(!autorizoEl.checked) problems.push("marcar a caixinha “Li e AUTORIZO”");
+    if(!hasSigned) problems.push("assinar com o dedo no quadro de assinatura");
+    if(problems.length){
+      errorEl.textContent="Falta só: "+problems.join("; ")+".";
+      errorEl.classList.add("show");
+      errorEl.scrollIntoView({behavior:"smooth",block:"center"});
+      return false;
+    }
+    errorEl.classList.remove("show");
+    return true;
+  }
+
+  function data(){
+    return {
+      paciente:pacienteEl.value.trim(),
+      responsavel:respEl.value.trim(),
+      cpf:cpfMask(cpfDigits(cpfEl.value)),
+      parentesco:parEl.value.trim()||"responsável",
+      data:TODAY
+    };
+  }
+  function fileName(d){
+    var slug=d.paciente.normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-+|-+$/g,"").toLowerCase();
+    return "TCLE-uso-de-imagem-"+(slug||"paciente")+".pdf";
+  }
+
+  /* ---------- PDF gerado no próprio celular (sem servidor) ---------- */
+  function winAnsiBytes(str){
+    var special={"\u2013":150,"\u2014":151,"\u2018":145,"\u2019":146,"\u201C":147,"\u201D":148,"\u2022":149,"\u2026":133};
+    var out=[];
+    for(var i=0;i<str.length;i++){
+      var c=str.charCodeAt(i);
+      if(special[str[i]]!==undefined) out.push(special[str[i]]);
+      else if(c<256) out.push(c);
+      else out.push(63);
+    }
+    return out;
+  }
+  function pdfEscape(str){
+    return str.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+  }
+  var measureCtx=document.createElement("canvas").getContext("2d");
+  function textWidth(str,size,bold){
+    measureCtx.font=(bold?"bold ":"")+size+"px Helvetica, Arial, sans-serif";
+    return measureCtx.measureText(str).width*1.03;
+  }
+  function wrap(str,maxW,size,bold){
+    var words=str.split(/\s+/), lines=[], line="";
+    words.forEach(function(w){
+      var test=line?line+" "+w:w;
+      if(textWidth(test,size,bold)<=maxW || !line) line=test;
+      else{ lines.push(line); line=w; }
+    });
+    if(line) lines.push(line);
+    return lines;
+  }
+
+  function buildPDF(d){
+    var sig=signatureJPEG();
+    var b64=sig.dataURL.split(",")[1];
+    var bin=atob(b64), imgBytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) imgBytes[i]=bin.charCodeAt(i);
+
+    var W=595,H=842,M=52,CW=W-2*M;
+    var c=[]; // content stream lines (latin-1 safe strings)
+    function rect(x,y,w,h,r,g,b){ c.push(r+" "+g+" "+b+" rg "+x+" "+y+" "+w+" "+h+" re f"); }
+    function text(str,x,y,size,bold,r,g,b){
+      c.push("BT /"+(bold?"F2":"F1")+" "+size+" Tf "+r+" "+g+" "+b+" rg "+x+" "+y+" Td ("+pdfEscape(str)+") Tj ET");
+    }
+    function para(str,x,y,size,leading,bold,r,g,b){
+      var lines=wrap(str,CW-(x-M),size,bold);
+      lines.forEach(function(ln){ text(ln,x,y,size,bold,r,g,b); y-=leading; });
+      return y;
+    }
+    var NAVY=[0.043,0.114,0.239], GOLD=[0.788,0.635,0.294], INK=[0.11,0.14,0.20], MUT=[0.36,0.40,0.47];
+
+    // Letterhead
+    rect(0,H-78,W,78,NAVY[0],NAVY[1],NAVY[2]);
+    rect(0,H-82,W,4,GOLD[0],GOLD[1],GOLD[2]);
+    text("Dra. Andresa Augusto®",M,H-40,21,true,1,1,1);
+    text("Fisioterapeuta · Registro 409314-F",M,H-58,11,true,GOLD[0],GOLD[1],GOLD[2]);
+    var slogan="A vida acontece em movimento.";
+    text(slogan,W-M-textWidth(slogan,11,false),H-40,11,false,0.91,0.85,0.68);
+    var addr="Av. Brasil, 595, sala 302 · Iguaçu · Ipatinga/MG";
+    text(addr,W-M-textWidth(addr,9.5,false),H-58,9.5,false,0.78,0.82,0.91);
+
+    var y=H-122;
+    y=para("Termo de Consentimento Livre e Esclarecido",M,y,17,21,true,NAVY[0],NAVY[1],NAVY[2]);
+    y=para("Autorização de uso de imagem — consultório",M,y+2,12.5,16,false,MUT[0],MUT[1],MUT[2]);
+    y-=8;
+
+    var intro="Eu, "+d.responsavel+", CPF "+d.cpf+", responsável pelo(a) paciente "+d.paciente+" (vínculo: "+d.parentesco+")"+
+      ", autorizo a Dra. Andresa Augusto, fisioterapeuta, Registro 409314-F, a captar e utilizar imagens "+
+      "(fotos e vídeos) do(a) paciente registradas durante os atendimentos no consultório, nas condições abaixo:";
+    y=para(intro,M,y,11,15.5,false,INK[0],INK[1],INK[2]);
+    y-=6;
+
+    var clauses=[
+      ["1. Onde as imagens podem ser usadas: ","nas redes sociais profissionais da Dra. Andresa Augusto (como Instagram e Facebook), no site do consultório e em materiais de divulgação e educação em saúde do consultório."],
+      ["2. Uso respeitoso: ","as imagens serão usadas de forma respeitosa e educativa, sem exposição constrangedora, sem venda ou cessão a terceiros para fins comerciais e sem divulgação de dados de saúde além do que a própria imagem mostrar."],
+      ["3. Sem obrigação: ","esta autorização é totalmente voluntária e gratuita. Não autorizar não traz nenhum prejuízo ao atendimento, que continua normalmente."],
+      ["4. Revogação: ","posso revogar esta autorização a qualquer momento, bastando comunicar a Dra. Andresa Augusto pelo WhatsApp do consultório. A partir da revogação, as imagens deixam de ser utilizadas em novas publicações e serão retiradas dos canais sob controle do consultório em prazo razoável."],
+      ["5. Dados pessoais: ","nome e CPF informados neste termo servem apenas para identificar quem autorizou e ficarão guardados com o prontuário, conforme a Lei Geral de Proteção de Dados (LGPD)."]
+    ];
+    clauses.forEach(function(cl){
+      // bold lead-in + regular rest, wrapped together: draw lead bold on first line start
+      var full=cl[0]+cl[1];
+      var lines=wrap(full,CW,11,false);
+      lines.forEach(function(ln,idx){
+        if(idx===0){
+          text(cl[0].trim(),M,y,11,true,NAVY[0],NAVY[1],NAVY[2]);
+          var rest=ln.slice(cl[0].length);
+          if(rest) text(rest,M+textWidth(cl[0],11,true),y,11,false,INK[0],INK[1],INK[2]);
+        }else{
+          text(ln,M,y,11,false,INK[0],INK[1],INK[2]);
+        }
+        y-=15.5;
+      });
+      y-=4;
+    });
+
+    y=para("Declaro que li, entendi e concordo livremente com os termos acima, e assino este termo eletronicamente com o dedo na tela do celular.",M,y,11,15.5,false,INK[0],INK[1],INK[2]);
+    y-=10;
+    text("Ipatinga/MG, "+d.data+".",M,y,11,false,INK[0],INK[1],INK[2]);
+    y-=14;
+
+    // Signature image
+    var sigW=250, sigH=Math.round(sigW*sig.h/sig.w);
+    if(sigH>110){ sigH=110; sigW=Math.round(sigH*sig.w/sig.h); }
+    var sigY=y-sigH;
+    c.push("q "+sigW+" 0 0 "+sigH+" "+M+" "+sigY+" cm /Im1 Do Q");
+    y=sigY-6;
+    rect(M,y,300,1.2,INK[0],INK[1],INK[2]);
+    y-=16;
+    text(d.responsavel,M,y,11.5,true,NAVY[0],NAVY[1],NAVY[2]); y-=15;
+    text("CPF "+d.cpf+" · vínculo: "+d.parentesco+" · paciente: "+d.paciente,M,y,10,false,MUT[0],MUT[1],MUT[2]);
+
+    // Footer
+    rect(M,58,CW,0.8,0.85,0.87,0.91);
+    text("WhatsApp (31) 99786-7911 · @dra.andresa.augustosm",M,44,9,false,MUT[0],MUT[1],MUT[2]);
+    text("© Dra. Andresa Augusto® · Registro 409314-F — Sistema desenvolvido pela Dra. Andresa Augusto,",M,32,8.5,false,MUT[0],MUT[1],MUT[2]);
+    text("de uso exclusivo dela e de seus pacientes.",M,21,8.5,false,MUT[0],MUT[1],MUT[2]);
+
+    var content=c.join("\n");
+    var contentBytes=new Uint8Array(winAnsiBytes(content));
+
+    var objects=[];
+    objects[1]="<< /Type /Catalog /Pages 2 0 R >>";
+    objects[2]="<< /Type /Pages /Kids [3 0 R] /Count 1 >>";
+    objects[3]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] "+
+      "/Resources << /Font << /F1 4 0 R /F2 5 0 R >> /XObject << /Im1 6 0 R >> >> /Contents 7 0 R >>";
+    objects[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+    objects[5]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+
+    var chunks=[], offsets=[], length=0;
+    function push(bytes){
+      if(typeof bytes==="string") bytes=new Uint8Array(winAnsiBytes(bytes));
+      chunks.push(bytes); length+=bytes.length;
+    }
+    push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+    var n;
+    for(n=1;n<=5;n++){
+      offsets[n]=length;
+      push(n+" 0 obj\n"+objects[n]+"\nendobj\n");
+    }
+    offsets[6]=length;
+    push("6 0 obj\n<< /Type /XObject /Subtype /Image /Width "+sig.w+" /Height "+sig.h+
+      " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+imgBytes.length+" >>\nstream\n");
+    push(imgBytes);
+    push("\nendstream\nendobj\n");
+    offsets[7]=length;
+    push("7 0 obj\n<< /Length "+contentBytes.length+" >>\nstream\n");
+    push(contentBytes);
+    push("\nendstream\nendobj\n");
+
+    var xrefPos=length;
+    var xref="xref\n0 8\n0000000000 65535 f \n";
+    for(n=1;n<=7;n++){
+      var off=("0000000000"+offsets[n]).slice(-10);
+      xref+=off+" 00000 n \n";
+    }
+    xref+="trailer\n<< /Size 8 /Root 1 0 R >>\nstartxref\n"+xrefPos+"\n%%EOF";
+    push(xref);
+
+    return new Blob(chunks,{type:"application/pdf"});
+  }
+
+  /* ---------- Prévia na tela + ações ---------- */
+  var currentBlob=null, currentURL=null, currentName="";
+
+  function renderSheet(d){
+    var sig=signatureJPEG();
+    $("sheetBody").innerHTML=
+      "<h3>Termo de Consentimento Livre e Esclarecido — Uso de Imagem</h3>"+
+      "<p>Eu, <strong>"+esc(d.responsavel)+"</strong>, CPF <strong>"+esc(d.cpf)+"</strong>, responsável"+
+      " pelo(a) paciente <strong>"+esc(d.paciente)+"</strong> (vínculo: "+esc(d.parentesco)+"), autorizo a <strong>Dra. Andresa Augusto</strong>, "+
+      "fisioterapeuta, Registro 409314-F, a captar e utilizar imagens (fotos e vídeos) do(a) paciente registradas "+
+      "durante os atendimentos no consultório, nas condições abaixo:</p>"+
+      "<ol>"+
+      "<li><strong>Onde as imagens podem ser usadas:</strong> nas redes sociais profissionais da Dra. Andresa Augusto (como Instagram e Facebook), no site do consultório e em materiais de divulgação e educação em saúde do consultório.</li>"+
+      "<li><strong>Uso respeitoso:</strong> sem exposição constrangedora, sem venda ou cessão a terceiros para fins comerciais e sem divulgação de dados de saúde além do que a própria imagem mostrar.</li>"+
+      "<li><strong>Sem obrigação:</strong> autorização voluntária e gratuita; não autorizar não traz nenhum prejuízo ao atendimento.</li>"+
+      "<li><strong>Revogação:</strong> posso revogar a qualquer momento pelo WhatsApp do consultório; as imagens deixam de ser usadas em novas publicações e serão retiradas dos canais sob controle do consultório em prazo razoável.</li>"+
+      "<li><strong>Dados pessoais:</strong> nome e CPF servem apenas para identificar quem autorizou e ficam guardados com o prontuário, conforme a LGPD.</li>"+
+      "</ol>"+
+      "<p>Declaro que li, entendi e concordo livremente com os termos acima, e assino este termo eletronicamente com o dedo na tela do celular.</p>"+
+      "<p>Ipatinga/MG, "+esc(d.data)+".</p>"+
+      "<div class='sheet-sig'><img alt='Assinatura do responsável' src='"+sig.dataURL+"'>"+
+      "<div class='who'><strong>"+esc(d.responsavel)+"</strong><br>CPF "+esc(d.cpf)+" · vínculo: "+esc(d.parentesco)+" · paciente: "+esc(d.paciente)+"</div></div>";
+  }
+
+  function generate(showPreview){
+    if(!validate()) return null;
+    var d=data();
+    currentBlob=buildPDF(d);
+    currentName=fileName(d);
+    if(currentURL) URL.revokeObjectURL(currentURL);
+    currentURL=URL.createObjectURL(currentBlob);
+    if(showPreview){
+      renderSheet(d);
+      $("pdfFrame").src=currentURL;
+      $("previewSection").classList.add("show");
+      $("previewSection").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    return {blob:currentBlob,url:currentURL,name:currentName};
+  }
+
+  $("btnGenerate").addEventListener("click",function(){ generate(true); });
+
+  $("btnDownload").addEventListener("click",function(){
+    var g=generate(false); if(!g) return;
+    var a=document.createElement("a");
+    a.href=g.url; a.download=g.name;
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  $("btnOpen").addEventListener("click",function(){
+    var g=generate(false); if(!g) return;
+    window.open(g.url,"_blank");
+  });
+
+  $("btnShare").addEventListener("click",function(){
+    var g=generate(false); if(!g) return;
+    var d=data();
+    var file=null;
+    try{ file=new File([g.blob],g.name,{type:"application/pdf"}); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({
+        files:[file],
+        title:"TCLE de uso de imagem — "+d.paciente,
+        text:"TCLE de uso de imagem assinado — paciente "+d.paciente+", responsável "+d.responsavel+", em "+d.data+"."
+      }).catch(function(){ /* usuário cancelou */ });
+    }else{
+      // Sem compartilhamento de arquivo neste aparelho: baixa o PDF para anexar no WhatsApp.
+      var a=document.createElement("a");
+      a.href=g.url; a.download=g.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      $("shareNote").textContent="Este aparelho não compartilha arquivo direto da página, então o PDF foi baixado. Abra o WhatsApp, entre na conversa e anexe o PDF baixado ("+g.name+").";
+    }
+  });
+})();
+</script>
+</body>
+</html>
