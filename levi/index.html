@@ -251,6 +251,52 @@ body.locked>.topo,body.locked>.wrap{display:none}
 .resumo-lista li:last-child{margin-bottom:0}
 .detalhes{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
 .detalhes summary{font-weight:900;cursor:pointer;min-height:44px;display:flex;align-items:center}
+
+/* Plano sessão a sessão */
+.plano-nota{background:var(--amber-soft);border:1px solid var(--gold);border-radius:var(--radius);padding:16px 20px;margin-bottom:6px}
+.plano-nota p{margin:0}
+.fase-grupo{margin-top:30px}
+.fase-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;border-bottom:3px solid var(--gold);padding-bottom:10px}
+.fase-cab h3{margin:0;font-size:1.35rem}
+.fase-cab .faixa{font-weight:900;color:var(--gold);font-size:.85rem;letter-spacing:.05em;text-transform:uppercase}
+.fase-cab p{flex-basis:100%;margin:2px 0 0;color:var(--muted);font-size:.94rem}
+.sessoes-detalhe{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+@media(max-width:760px){.sessoes-detalhe{grid-template-columns:1fr}}
+.sessao-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.sessao-card.feita{border-color:var(--green)}
+.sessao-card.faltou{border-color:var(--red)}
+.sessao-card.proxima{outline:3px solid var(--gold);outline-offset:1px}
+.sessao-topo{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.sessao-num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:"Lora",serif;font-weight:700;font-size:1.15rem}
+.sessao-card.feita .sessao-num{background:var(--green)}
+.sessao-card.faltou .sessao-num{background:var(--red)}
+.sessao-topo h4{margin:0;font-family:"Lora",serif;font-size:1.08rem;line-height:1.25}
+.sessao-status{margin-left:auto;flex:none;font-size:.72rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase;
+  border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--muted)}
+.sessao-card.feita .sessao-status{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.sessao-card.faltou .sessao-status{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.sessao-card.proxima .sessao-status{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+.sessao-card .foco{margin:0 0 10px;color:var(--muted);font-size:.95rem}
+.sessao-card ul{margin:0 0 12px;padding-left:1.15rem;font-size:.94rem}
+.sessao-card li{margin-bottom:5px}
+.sessao-meta{border-top:1px solid var(--line);padding-top:10px;font-size:.9rem;color:var(--muted)}
+.sessao-meta p{margin:0 0 6px}
+.sessao-meta p:last-child{margin-bottom:0}
+.sessao-meta b{color:var(--ink)}
+.painel-detalhe{background:var(--amber-soft);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:14px}
+.painel-detalhe p{margin:0 0 8px;color:var(--muted);font-size:.94rem}
+.painel-detalhe ul{margin:0;padding-left:1.15rem;font-size:.94rem}
+.painel-detalhe li{margin-bottom:4px}
+.sessao-ilustracao{background:var(--amber-soft);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:8px 6px;margin-bottom:12px}
+.sessao-ilustracao svg{width:230px;max-width:100%;height:auto;display:block}
+.painel-detalhe .sessao-ilustracao{background:var(--card);margin-bottom:12px}
+@keyframes pulso-seta{0%,100%{opacity:.35}50%{opacity:1}}
+.mov-sobe{animation:sobe 2.4s ease-in-out infinite}
+.mov-gira{animation:gira 3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 85%}
+.mov-balanca{animation:balanca 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
+.mov-abre{animation:abre 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.mov-seta{animation:pulso-seta 1.8s ease-in-out infinite}
 </style>
 </head>
 <body class="locked">
@@ -297,7 +343,7 @@ body.locked>.topo,body.locked>.wrap{display:none}
 
   <div class="hero">
     <h1>Plano de tratamento do Levi</h1>
-    <p>Olá, Amanda. Aqui está, de forma direta: o cálculo de simetria craniana, o resumo do que a Dra. Andresa viu na avaliação e o plano de tratamento. A cada sessão feita, o girassol bebê do Levi ganha uma parte.</p>
+    <p>Olá, Amanda. Aqui está, de forma direta: o cálculo de simetria craniana, o resumo do que a Dra. Andresa viu na avaliação e o plano de tratamento sessão a sessão, para você acompanhar o que vai ser trabalhado em cada uma. A cada sessão feita, o girassol bebê do Levi ganha uma parte.</p>
     <div class="chips">
       <span class="chip">Avaliação: <b>19/12/2026</b></span>
       <span class="chip">Idade: <b>3 meses e 15 dias</b></span>
@@ -307,7 +353,7 @@ body.locked>.topo,body.locked>.wrap{display:none}
     <nav class="nav">
       <a href="#calculadora">Cálculo de simetria craniana</a>
       <a class="alt" href="#resumo">Resumo da avaliação</a>
-      <a class="alt" href="#blocos">Plano</a>
+      <a class="alt" href="#blocos">Plano sessão a sessão</a>
       <a class="alt" href="#girassol">Girassol bebê</a>
       <a class="alt" href="#marcar">Marcar sessão</a>
     </nav>
@@ -401,28 +447,14 @@ body.locked>.topo,body.locked>.wrap{display:none}
     </div>
   </section>
 
-  <!-- BLOCOS -->
+  <!-- PLANO SESSÃO A SESSÃO -->
   <section id="blocos">
-    <h2 class="sec-tit">3 · Plano de tratamento — 20 sessões em média</h2>
-    <p class="sec-sub">Faixa de <b>12 a 24 sessões, média de 20</b>, com reavaliação completa depois da 20ª. Os blocos avançam pela resposta do Levi, não só pelo calendário — sem promessa de resultado.</p>
-    <div class="grid g2">
-      <div class="card achado"><span class="tag">Bloco 1 · Sessões 1–5</span>
-        <h3>Plantar</h3>
-        <p>Soltura suave do pescoço e do ECOM, tummy time curto e frequente com apoio nos cotovelos (olho no braço direito), abertura da mão e polegar fora da palma, orientações de posicionamento para casa. Remedir a cabeça com método padronizado.</p>
-        <p><b>Para avançar:</b> tolerar o de bruços sem choro inconsolável e aceitar o apoio dos dois cotovelos por alguns instantes.</p></div>
-      <div class="card achado"><span class="tag">Bloco 2 · Sessões 6–10</span>
-        <h3>Broto</h3>
-        <p>Ativação muscular e facilitação neuromuscular proprioceptiva (FNP) suave para tônus e força, controle cervical e de tronco em transições assistidas, alcance de brinquedo na linha média com as duas mãos.</p>
-        <p><b>Para avançar:</b> sustentar a cabeça no centro por mais tempo e começar a tirar uma mão do apoio para alcançar.</p></div>
-      <div class="card achado"><span class="tag">Bloco 3 · Sessões 11–15</span>
-        <h3>Caule firme</h3>
-        <p>Sustentação maior de bruços, transferência de peso para os lados, simetria entre braço direito e esquerdo, preparo para rolar e para o sentar com apoio, conforme a idade e a reavaliação do momento.</p>
-        <p><b>Para avançar:</b> apoio de cotovelos simétrico e mão abrindo com polegar fora da palma na maior parte do tempo acordado.</p></div>
-      <div class="card achado"><span class="tag">Bloco 4 · Sessões 16–20</span>
-        <h3>Florir e reavaliar</h3>
-        <p>Consolidar ganhos, deixar a família segura nas rotinas de casa e fazer a <b>reavaliação completa na 20ª sessão</b>: remediar a cabeça, tônus, Moro, polegar, tummy time e controle de tronco — e decidir juntos se encerra, espaça ou continua dentro da faixa combinada.</p>
-        <p><b>Sem promessa:</b> o ritmo é do Levi. Se algo não evoluir, a conduta é revista antes de simplesmente somar sessões.</p></div>
+    <h2 class="sec-tit">3 · Plano de tratamento — sessão a sessão</h2>
+    <p class="sec-sub">São <b>20 sessões em média</b> (faixa de 12 a 24), com reavaliação completa depois da 20ª. Abaixo está, uma a uma, o que está previsto para ser trabalhado em cada sessão, o que fazer em casa até a próxima e o sinal de que ele está pronto para avançar.</p>
+    <div class="plano-nota">
+      <p><b>Plano estimado, ajustável:</b> esta é a ordem prevista a partir da avaliação de 19/12/2026. O ritmo é do Levi — se ele responder mais rápido, a Dra. Andresa antecipa; se precisar de mais tempo em alguma etapa, ela repete e ajusta antes de avançar. O conteúdo da sessão seguinte é sempre confirmado na sessão anterior, conforme a reavaliação do momento. Sem promessa de resultado.</p>
     </div>
+    <div id="listaSessoesDetalhe"></div>
   </section>
 
   <!-- TÉCNICAS -->
@@ -555,6 +587,7 @@ body.locked>.topo,body.locked>.wrap{display:none}
 
     <div class="card painel">
       <h3 class="serif" id="painelTitulo" style="margin:0">Sessão 1 — o Levi foi?</h3>
+      <div class="painel-detalhe" id="painelDetalhe"></div>
       <div class="simnao">
         <button type="button" id="btnSim">Sim, foi</button>
         <button type="button" id="btnNao">Não foi</button>
@@ -685,6 +718,367 @@ var BLOCOS = [
   {nome:"Caule firme", foco:"Sustentação maior de bruços, transferência de peso, simetria dos braços e preparo para rolar."},
   {nome:"Florir e reavaliar", foco:"Consolidar ganhos, autonomia da família e reavaliação completa na 20ª sessão."}
 ];
+
+/* Plano estimado sessão a sessão, a partir da avaliação de 19/12/2026.
+   Ajustável: a Dra. Andresa antecipa, repete ou muda conforme a resposta
+   do Levi e a reavaliação de cada momento. */
+var FASES = [
+  {faixa:"Sessões 1 a 5", criterio:"Para avançar de fase: tolerar o de bruços sem choro inconsolável e aceitar o apoio dos dois cotovelos por alguns instantes."},
+  {faixa:"Sessões 6 a 10", criterio:"Para avançar de fase: sustentar a cabeça no centro por mais tempo e começar a tirar uma mão do apoio para alcançar."},
+  {faixa:"Sessões 11 a 15", criterio:"Para avançar de fase: apoio de cotovelos simétrico e mão abrindo, com o polegar fora da palma, na maior parte do tempo acordado."},
+  {faixa:"Sessões 16 a 20", criterio:"Sem promessa: o ritmo é do Levi. Se algo não evoluir, a conduta é revista antes de simplesmente somar sessões."}
+];
+var SESSOES = [
+ {t:"Acolher e marcar o ponto de partida",
+  f:"Primeira sessão do plano: rever com a Amanda o que foi visto na avaliação e registrar de onde estamos partindo, para comparar depois.",
+  trab:["Soltura suave do pescoço e do ECOM, como já foi feita na avaliação",
+        "Tummy time curto com apoio nos cotovelos, observando o braço direito, que sai do apoio",
+        "Olhar a mão e o polegar: quanto tempo fica dentro da palma e se abre sozinho",
+        "Combinar o posicionamento em casa: variar colo, lado da mamada e direção da cabeça no berço"],
+  casa:"Começar o tummy time curto, várias vezes ao dia, acordado e supervisionado, parando antes da exaustão.",
+  sinal:"Ele aceita a sessão e o de bruços por alguns instantes, com o apoio dos cotovelos."},
+ {t:"Pescoço livre para os dois lados",
+  f:"Soltar o encurtamento cervical leve para ele virar a cabeça com a mesma facilidade para a esquerda e para a direita.",
+  trab:["Liberação suave da musculatura cervical e do ECOM",
+        "Seguir brinquedo e voz para os dois lados, sem forçar o movimento",
+        "Tummy time com reposicionamento calmo do braço direito quando ele sair do apoio",
+        "Brincadeira dos dois lados no colo, para não ficar sempre apoiado do mesmo lado"],
+  casa:"Brinquedo e conversa dos dois lados, várias vezes ao dia. Nada de forçar alongamento em casa.",
+  sinal:"Vira a cabeça para os dois lados seguindo o brinquedo, sem preferência marcada por um lado só."},
+ {t:"Apoio nos dois cotovelos",
+  f:"Firmar a base do tummy time: cotovelos embaixo dos ombros, peso dividido entre os dois braços.",
+  trab:["Tummy time progressivo, com o rosto da Amanda ou um brinquedo na altura dos olhos dele",
+        "Ativação de ombros e tronco contra a gravidade, no tempo que ele sustenta",
+        "Alcance na linha média com as duas mãos, ainda deitado de costas e no colo inclinado"],
+  casa:"Aumentar aos poucos o tempo de bruços ao longo do dia, sempre em períodos curtos e frequentes.",
+  sinal:"Sustenta o apoio dos dois cotovelos por mais tempo, com o braço direito escapando menos."},
+ {t:"Mão que abre, polegar que sai da palma",
+  f:"Convidar a mão a abrir pelo desejo de pegar, sem puxar o polegar nem forçar a abertura.",
+  trab:["Brinquedo leve e fácil de pegar na linha média, um pouco acima do peito",
+        "Toque suave no dorso da mão e brinquedos com textura para convidar os dedos a abrir",
+        "Soltura do pescoço e tummy time, mantendo o trabalho das sessões anteriores",
+        "Registrar: o polegar abre sozinho? É dos dois lados? O alcance está aparecendo?"],
+  casa:"Brincadeiras de 3 a 5 minutos com o brinquedo na distância certa, nos momentos em que ele está acordado e tranquilo.",
+  sinal:"Mão abre com mais frequência e o polegar passa mais tempo fora da palma."},
+ {t:"Revisão do primeiro ciclo",
+  f:"Fechar a fase Plantar medindo de novo e ajustando a dose do que a família faz em casa.",
+  trab:["Remedir a cabeça com o mesmo método da avaliação e comparar com 27,0 · 27,0 · 26,0 · 29,0 cm",
+        "Comparar tummy time, apoio do braço direito, Moro e polegar com o ponto de partida",
+        "Ajustar tempos e brincadeiras de casa conforme a resposta dele",
+        "Confirmar com a Amanda o foco das próximas sessões"],
+  casa:"Manter a rotina combinada e observar: tempo de bruços, braço direito no apoio e mão abrindo.",
+  sinal:"Tolera o de bruços sem choro inconsolável e aceita os dois cotovelos no apoio — pronto para a fase Broto."},
+
+ {t:"Ativação contra a gravidade",
+  f:"Chamar o músculo a trabalhar em tarefas reais, porque tônus não se ganha passivamente.",
+  trab:["Transições assistidas: deitado para o colo e colo inclinado, esperando ele tentar antes de ajudar",
+        "Controle cervical no centro, com ajuda na medida — nem fazer por ele, nem deixar sem suporte",
+        "FNP suave nos braços, com padrões diagonais e resistências leves dosadas na sessão"],
+  casa:"Nas brincadeiras, esperar a tentativa dele antes de ajudar. Parar nos sinais de cansaço.",
+  sinal:"Levanta e firma a cabeça no centro com menos ajuda do que no início do plano."},
+ {t:"Tronco que se firma",
+  f:"Fortalecer o controle de tronco que já está começando, base para rolar e sentar depois.",
+  trab:["Sustentação com apoio no tronco, pedindo a participação ativa dele o tempo todo",
+        "Tummy time um pouco mais longo, conforme ele sustenta",
+        "Alcance com as duas mãos na linha média, com brinquedos de tamanhos e texturas diferentes"],
+  casa:"Chão livre acordado, fora do bebê conforto, com brinquedo na frente e dos dois lados.",
+  sinal:"Tronco mais firme no colo inclinado e alcance aparecendo com as duas mãos."},
+ {t:"Um braço apoia, o outro alcança",
+  f:"O passo seguinte do tummy time: transferir o peso para um lado e liberar a outra mão.",
+  trab:["Transferência de peso para os lados, de bruços, com apoio da Dra. Andresa",
+        "Tirar uma mão do apoio para alcançar o brinquedo, dos dois lados",
+        "Atenção à simetria: o braço direito apoia e alcança como o esquerdo?"],
+  casa:"De bruços, colocar o brinquedo um pouco para o lado, alternando esquerda e direita.",
+  sinal:"Começa a tirar uma mão do apoio para alcançar, sem desabar para o lado."},
+ {t:"Preparo para rolar, como brincadeira",
+  f:"Apresentar o caminho do rolar sem forçar: virar a cabeça, girar o tronco e alcançar cruzando a linha média.",
+  trab:["Deitado de lado, com apoio, brincando e olhando para os dois lados",
+        "Alcance cruzando a linha média do corpo, suave e dos dois lados",
+        "Soltura do pescoço e ativação de tronco, mantendo a base das sessões anteriores"],
+  casa:"Brincar deitado de lado, dos dois lados, sempre acordado e supervisionado. Dormir continua de barriga para cima.",
+  sinal:"Aceita ficar de lado brincando e gira cabeça e tronco seguindo o brinquedo."},
+ {t:"Meio do caminho: medir de novo",
+  f:"Sessão de conferência: repetir as medidas e os testes para ver o que mudou em 10 sessões.",
+  trab:["Remedir a cabeça com o mesmo método e comparar com a avaliação e com a 5ª sessão",
+        "Rever tônus, Moro, polegar, tummy time e controle de tronco",
+        "Conversar com a Amanda sobre o que ela está vendo em casa",
+        "Ajustar o plano da segunda metade conforme o que as medidas mostrarem"],
+  casa:"Contar para a Dra. Andresa o que mudou em casa: sono, mamadas, brincadeiras e o que ele já faz sozinho.",
+  sinal:"Cabeça no centro por mais tempo e uma mão saindo do apoio para alcançar — pronto para a fase Caule firme."},
+
+ {t:"Apoio mais alto e simétrico",
+  f:"Subir o nível do apoio de bruços, sempre comparando o lado direito com o esquerdo.",
+  trab:["Apoio de antebraços e, conforme a tolerância, apoio mais alto nas mãos",
+        "Transferência de peso para os lados com mais independência",
+        "FNP suave e ativação muscular para tônus e força, dosados pela resposta dele"],
+  casa:"Tummy time com brinquedos um pouco mais altos, para ele levantar mais a cabeça e o tronco.",
+  sinal:"Apoio simétrico dos dois lados, sem o braço direito sair do lugar como no início."},
+ {t:"Virar para os lados com intenção",
+  f:"Transformar o preparo de rolar em movimento com vontade própria, dos dois lados.",
+  trab:["Rolar assistido para os dois lados, deixando ele completar o que já consegue",
+        "Controle de cabeça durante a virada, sem deixar a cabeça cair para trás",
+        "Alcance e mão aberta durante as brincadeiras de lado e de bruços"],
+  casa:"Brinquedo do lado para onde ele vai virar, para a virada nascer da vontade de pegar.",
+  sinal:"Inicia a virada sozinho ou com ajuda mínima, para os dois lados."},
+ {t:"Preparo para sentar com apoio",
+  f:"Conforme a idade e a reavaliação do momento: apresentar o sentar com apoio, sem forçar antes da hora.",
+  trab:["Sentar com apoio no tronco e as mãos apoiadas na frente, por períodos curtos",
+        "Equilíbrio assistido: pequenas inclinações para os lados, com segurança",
+        "Se ele ainda não estiver pronto, a sessão volta para tronco e rolar — o plano se ajusta a ele"],
+  casa:"Só o que a Dra. Andresa liberar na sessão. Nada de sentar apoiado em almofadas por conta própria.",
+  sinal:"Sustenta o tronco com apoio por alguns instantes, com a cabeça firme no centro."},
+ {t:"Pegar, segurar e explorar",
+  f:"A mão trabalhando a serviço da curiosidade: alcançar, segurar, levar à boca e soltar.",
+  trab:["Alcance com as duas mãos e preensão de brinquedos leves e seguros",
+        "Levar o brinquedo à boca e passar de uma mão para a outra, na linha média",
+        "Observar o polegar: fora da palma durante a brincadeira, dos dois lados?"],
+  casa:"Brinquedos leves e fáceis de pegar ao alcance dele, trocando de lado ao longo do dia.",
+  sinal:"Mão abrindo com o polegar fora da palma na maior parte do tempo acordado."},
+ {t:"Revisão do terceiro ciclo",
+  f:"Conferir marcos, simetria e medidas antes da fase final do plano.",
+  trab:["Remedir a cabeça com o mesmo método e comparar com as medidas anteriores",
+        "Rever tônus, Moro, polegar, tummy time, rolar e controle de tronco",
+        "Ajustar as brincadeiras de casa para a fase de consolidação",
+        "Combinar com a Amanda o que observar até a reavaliação da 20ª sessão"],
+  casa:"Manter a rotina e anotar o que ele passar a fazer de novo, para contar na sessão.",
+  sinal:"Apoio simétrico e mão aberta na maior parte do tempo — pronto para a fase Florir e reavaliar."},
+
+ {t:"Autonomia no chão",
+  f:"Juntar os movimentos numa sequência: bruços, lado e costas, com cada vez menos ajuda.",
+  trab:["Sequências de posição no chão, deixando ele iniciar e completar o que consegue",
+        "Transferências de peso e alcance para os lados com mais independência",
+        "Ativação muscular nas tarefas que ele já domina, para ganhar força e confiança"],
+  casa:"Tempo de chão livre todos os dias, com poucos brinquedos por vez para ele escolher e se mover.",
+  sinal:"Muda de posição com ajuda mínima e explora o chão com intenção."},
+ {t:"Força e simetria nas tarefas do dia",
+  f:"Usar o que foi ganho nas rotinas reais: colo, troca, brincadeira e mamada.",
+  trab:["Transferências e alcance para os dois lados, comparando direito e esquerdo",
+        "Controle de tronco nas posições do dia a dia, conforme a idade dele",
+        "Revisar com a Amanda como pegar, carregar e posicionar sem reforçar preferência de lado"],
+  casa:"Variar colo e lado da mamada, e deixar ele participar dos movimentos em vez de fazer tudo por ele.",
+  sinal:"Usa os dois lados do corpo de forma parecida nas brincadeiras e nas rotinas."},
+ {t:"Família segura nas rotinas de casa",
+  f:"Treinar a Amanda nas brincadeiras e posicionamentos, para o cuidado continuar sem depender da sessão.",
+  trab:["Repetir juntos, na sessão, as brincadeiras que a família faz em casa",
+        "Corrigir dose e jeito: tempo de bruços, distância do brinquedo e sinais de cansaço",
+        "Rever os sinais de alerta e quando avisar a Dra. Andresa e o pediatra"],
+  casa:"A Amanda conduz as brincadeiras com confiança e sabe o que observar em cada uma.",
+  sinal:"Família segura na rotina e sabendo o que acompanhar até a reavaliação."},
+ {t:"Preparar a reavaliação",
+  f:"Repetir os testes-chave e organizar a comparação com o ponto de partida.",
+  trab:["Repetir tummy time, apoio dos braços, mão e polegar, tônus e Moro",
+        "Comparar com os registros da 1ª, da 5ª, da 10ª e da 15ª sessão",
+        "Levantar com a Amanda as dúvidas para a decisão da 20ª sessão"],
+  casa:"Trazer as anotações do que ele faz de novo e as dúvidas que surgiram em casa.",
+  sinal:"Comparação pronta: dá para ver, com medidas e registros, o caminho percorrido."},
+ {t:"Reavaliação completa e decisão",
+  f:"A sessão de fechar o ciclo: remediar tudo e decidir juntos o próximo passo.",
+  trab:["Remedir a cabeça com o mesmo método da avaliação de 19/12/2026",
+        "Reavaliar tônus, Moro, polegar, tummy time, rolar e controle de tronco",
+        "Decidir juntos: encerrar, espaçar ou continuar dentro da faixa de 12 a 24 sessões",
+        "Se continuar, montar o novo plano sessão a sessão a partir desta reavaliação"],
+  casa:"Depois da decisão, a família sai sabendo o que manter em casa e quando voltar.",
+  sinal:"Decisão tomada com base nas medidas e na resposta do Levi — não só no calendário."}
+];
+
+
+/* Ilustração animada de cada sessão: o bebê girassol mostrando o movimento
+   principal daquela sessão (bruços, pescoço, mão, rolar, sentar, medir...). */
+var CENAS = ["avaliacao","pescoco","tummy","mao","medir",
+             "tronco","tronco","alcance","rolar","medir",
+             "tummyAlto","rolar","sentar","pegar","medir",
+             "chao","familia","familia","avaliacao","florir"];
+function cabecaBebe(cx,cy,r,classe){
+  var g = '<g class="'+(classe||"")+'">';
+  for (var i=0;i<10;i++){
+    g += '<ellipse cx="'+cx+'" cy="'+(cy-r-4)+'" rx="'+(r*0.34)+'" ry="'+(r*0.55)+'" fill="'+(i%2?"#f59e1b":"#f8bd2a")+'" stroke="#dd8a06" stroke-width="1.2" transform="rotate('+(i*36)+' '+cx+' '+cy+')"/>';
+  }
+  g += '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#f7cf9f" stroke="#d99a55" stroke-width="1.6"/>'
+     + '<circle cx="'+(cx-r*0.36)+'" cy="'+(cy-r*0.08)+'" r="'+(r*0.11)+'" fill="#33200f"/>'
+     + '<circle cx="'+(cx+r*0.36)+'" cy="'+(cy-r*0.08)+'" r="'+(r*0.11)+'" fill="#33200f"/>'
+     + '<ellipse cx="'+(cx-r*0.58)+'" cy="'+(cy+r*0.34)+'" rx="'+(r*0.24)+'" ry="'+(r*0.15)+'" fill="#f2a18c" opacity="0.85"/>'
+     + '<ellipse cx="'+(cx+r*0.58)+'" cy="'+(cy+r*0.34)+'" rx="'+(r*0.24)+'" ry="'+(r*0.15)+'" fill="#f2a18c" opacity="0.85"/>'
+     + '<path d="M'+(cx-r*0.3)+' '+(cy+r*0.3)+' Q '+cx+' '+(cy+r*0.62)+' '+(cx+r*0.3)+' '+(cy+r*0.3)+'" fill="none" stroke="#33200f" stroke-width="2.2" stroke-linecap="round"/>'
+     + '</g>';
+  return g;
+}
+function brinquedo(x,y){
+  return '<g class="mov-sobe"><circle cx="'+x+'" cy="'+y+'" r="13" fill="#e0aa3e" stroke="#b98a2e" stroke-width="2"/>'
+    + '<path d="M'+(x-13)+' '+y+' Q '+x+' '+(y-12)+' '+(x+13)+' '+y+'" fill="none" stroke="#1d8a5f" stroke-width="3"/>'
+    + '<circle cx="'+(x-4)+'" cy="'+(y-4)+'" r="3" fill="#fff" opacity="0.8"/></g>';
+}
+function chaoCena(){
+  return '<ellipse cx="110" cy="132" rx="92" ry="10" fill="#dde5ee"/>'
+    + '<line x1="14" y1="132" x2="206" y2="132" stroke="#b98a2e" stroke-width="4" stroke-linecap="round"/>';
+}
+function seta(d,pontas){
+  return '<g class="mov-seta"><path d="'+d+'" fill="none" stroke="#1d8a5f" stroke-width="3.5" stroke-linecap="round"/>'
+    + '<path d="'+pontas+'" fill="none" stroke="#1d8a5f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>';
+}
+function cenaSVG(tipo){
+  var c = "";
+  if (tipo==="tummy" || tipo==="tummyAlto"){
+    var alto = tipo==="tummyAlto";
+    c = chaoCena()
+      + '<g class="mov-sobe"><ellipse cx="104" cy="'+(alto?104:112)+'" rx="52" ry="17" fill="#12365e"/>'
+      + '<path d="M58 '+(alto?108:114)+' L34 124 M66 '+(alto?116:120)+' L48 130" stroke="#12365e" stroke-width="11" stroke-linecap="round"/>'
+      + '<path d="M138 '+(alto?104:112)+' L142 130 M122 '+(alto?110:118)+' L120 130" stroke="#f7cf9f" stroke-width="10" stroke-linecap="round"/>'
+      + cabecaBebe(158, alto?62:76, 21, "") + '</g>'
+      + brinquedo(196,104)
+      + seta(alto?"M186 78 L186 48":"M188 92 L188 66", alto?"M178 58 L186 46 L194 58":"M180 76 L188 64 L196 76");
+  } else if (tipo==="pescoco"){
+    c = chaoCena()
+      + '<path d="M82 132 L92 92 Q110 82 128 92 L138 132 Z" fill="#7cb85c"/>'
+      + '<path d="M92 104 L64 118 M128 104 L156 118" stroke="#f7cf9f" stroke-width="10" stroke-linecap="round"/>'
+      + cabecaBebe(110,58,24,"mov-gira")
+      + brinquedo(36,86) + brinquedo(184,86)
+      + seta("M52 52 Q66 34 84 36","M74 30 L86 36 L76 44")
+      + seta("M168 52 Q154 34 136 36","M146 30 L134 36 L144 44");
+  } else if (tipo==="mao"){
+    c = chaoCena() + cabecaBebe(52,66,20,"mov-balanca")
+      + '<g class="mov-abre"><ellipse cx="138" cy="94" rx="27" ry="30" fill="#f7cf9f" stroke="#d99a55" stroke-width="2"/>'
+      + '<path d="M118 72 L110 40 M132 66 L130 32 M146 66 L150 32 M159 72 L168 42" stroke="#f7cf9f" stroke-width="13" stroke-linecap="round"/>'
+      + '<path d="M116 100 Q92 96 86 76" fill="none" stroke="#f7cf9f" stroke-width="13" stroke-linecap="round"/></g>'
+      + '<circle cx="86" cy="72" r="17" fill="none" stroke="#1d8a5f" stroke-width="3" stroke-dasharray="5 5" class="mov-seta"/>'
+      + brinquedo(196,52);
+  } else if (tipo==="medir"){
+    c = '<ellipse cx="104" cy="74" rx="52" ry="60" fill="#fdf1d7" stroke="#b98a2e" stroke-width="3"/>'
+      + '<ellipse cx="50" cy="80" rx="8" ry="14" fill="#f2c894" stroke="#b98a2e" stroke-width="2"/>'
+      + '<ellipse cx="158" cy="80" rx="8" ry="14" fill="#f2c894" stroke="#b98a2e" stroke-width="2"/>'
+      + '<g class="mov-seta"><line x1="138" y1="34" x2="70" y2="114" stroke="#b98a2e" stroke-width="4" stroke-linecap="round"/>'
+      + '<line x1="70" y1="34" x2="138" y2="114" stroke="#12365e" stroke-width="4" stroke-linecap="round"/></g>'
+      + '<text x="104" y="12" text-anchor="middle" font-size="11" font-weight="700" fill="#5b6b7d">testa</text>'
+      + '<g><rect x="176" y="26" width="16" height="98" rx="3" fill="#f7ead0" stroke="#b98a2e" stroke-width="2"/>'
+      + '<path d="M176 42 H186 M176 60 H188 M176 78 H186 M176 96 H188 M176 112 H186" stroke="#b98a2e" stroke-width="2"/></g>'
+      + '<path d="M30 140 H178" stroke="#1d8a5f" stroke-width="3" stroke-dasharray="6 5"/>';
+  } else if (tipo==="tronco"){
+    c = chaoCena()
+      + '<g class="mov-balanca"><path d="M84 132 L96 84 Q110 76 124 84 L136 132 Z" fill="#12365e"/>'
+      + '<path d="M96 96 L68 82 M124 96 L152 82" stroke="#f7cf9f" stroke-width="10" stroke-linecap="round"/>'
+      + cabecaBebe(110,52,23,"") + '</g>'
+      + '<ellipse cx="72" cy="116" rx="17" ry="10" fill="#f2c894" transform="rotate(-24 72 116)"/>'
+      + '<ellipse cx="148" cy="116" rx="17" ry="10" fill="#f2c894" transform="rotate(24 148 116)"/>'
+      + seta("M110 22 L110 8","M102 16 L110 6 L118 16");
+  } else if (tipo==="alcance"){
+    c = chaoCena()
+      + '<ellipse cx="96" cy="114" rx="50" ry="16" fill="#12365e"/>'
+      + '<path d="M54 118 L32 126 M120 116 L122 130" stroke="#12365e" stroke-width="11" stroke-linecap="round"/>'
+      + '<path d="M132 108 L164 84" stroke="#f7cf9f" stroke-width="10" stroke-linecap="round" class="mov-sobe"/>'
+      + cabecaBebe(140,72,21,"mov-sobe")
+      + brinquedo(188,64)
+      + seta("M150 44 Q172 34 186 44","M176 34 L188 44 L175 50");
+  } else if (tipo==="rolar"){
+    c = chaoCena()
+      + '<g class="mov-balanca"><ellipse cx="104" cy="104" rx="44" ry="24" fill="#7cb85c"/>'
+      + '<path d="M76 118 L52 128 M132 116 L156 126" stroke="#12365e" stroke-width="11" stroke-linecap="round"/>'
+      + '<path d="M128 92 L154 78" stroke="#f7cf9f" stroke-width="10" stroke-linecap="round"/>'
+      + cabecaBebe(140,66,21,"") + '</g>'
+      + brinquedo(192,96)
+      + seta("M40 84 Q66 34 122 30","M108 22 L124 30 L110 40");
+  } else if (tipo==="sentar"){
+    c = chaoCena()
+      + '<g class="mov-balanca"><path d="M84 128 L92 84 Q110 74 128 84 L136 128 Z" fill="#12365e"/>'
+      + '<path d="M88 126 L56 132 M132 126 L164 132" stroke="#12365e" stroke-width="12" stroke-linecap="round"/>'
+      + '<path d="M94 96 L86 126 M126 96 L134 126" stroke="#f7cf9f" stroke-width="10" stroke-linecap="round"/>'
+      + cabecaBebe(110,52,23,"") + '</g>'
+      + '<ellipse cx="66" cy="104" rx="16" ry="10" fill="#f2c894" transform="rotate(-20 66 104)"/>'
+      + '<ellipse cx="154" cy="104" rx="16" ry="10" fill="#f2c894" transform="rotate(20 154 104)"/>'
+      + brinquedo(110,122);
+  } else if (tipo==="pegar"){
+    c = chaoCena()
+      + '<ellipse cx="110" cy="118" rx="46" ry="15" fill="#12365e"/>'
+      + '<path d="M88 106 L96 72 M132 106 L124 72" stroke="#f7cf9f" stroke-width="10" stroke-linecap="round"/>'
+      + cabecaBebe(110,92,20,"")
+      + brinquedo(110,48)
+      + seta("M66 66 Q78 44 96 38","M86 32 L98 38 L88 46")
+      + seta("M154 66 Q142 44 124 38","M134 32 L122 38 L132 46");
+  } else if (tipo==="chao"){
+    c = chaoCena()
+      + '<ellipse cx="66" cy="116" rx="36" ry="13" fill="#12365e"/>'
+      + cabecaBebe(104,92,17,"mov-sobe")
+      + '<g class="mov-balanca"><ellipse cx="168" cy="110" rx="30" ry="18" fill="#7cb85c"/>'
+      + cabecaBebe(190,88,15,"") + '</g>'
+      + seta("M52 74 Q104 30 152 66","M138 58 L154 68 L140 76")
+      + brinquedo(36,58);
+  } else if (tipo==="familia"){
+    c = '<path d="M28 128 V64 L70 34 L112 64 V128" fill="none" stroke="#b98a2e" stroke-width="4" stroke-linejoin="round"/>'
+      + chaoCena()
+      + '<circle cx="152" cy="42" r="15" fill="#f2c894"/><path d="M152 58 L138 128 H166 Z" fill="#12365e"/>'
+      + '<path d="M146 78 L116 98" stroke="#f2c894" stroke-width="9" stroke-linecap="round"/>'
+      + '<ellipse cx="88" cy="118" rx="34" ry="12" fill="#7cb85c"/>'
+      + cabecaBebe(118,100,16,"mov-sobe")
+      + brinquedo(70,92)
+      + '<path d="M186 78 q7 -12 16 -4 q9 -8 16 4 q0 12 -16 20 q-16 -8 -16 -20" fill="#e07b7b" class="mov-sobe" transform="translate(-14 -18) scale(0.8)"/>';
+  } else if (tipo==="florir"){
+    c = chaoCena()
+      + '<ellipse cx="96" cy="108" rx="27" ry="30" fill="#a8d08d" stroke="#7cb85c" stroke-width="2"/>'
+      + '<path d="M72 104 Q46 96 40 76 M120 104 Q146 96 152 76" fill="none" stroke="#7cb85c" stroke-width="11" stroke-linecap="round"/>'
+      + '<ellipse cx="80" cy="140" rx="14" ry="7" fill="#7cb85c"/><ellipse cx="112" cy="140" rx="14" ry="7" fill="#7cb85c"/>'
+      + cabecaBebe(96,52,26,"mov-balanca")
+      + '<g><rect x="162" y="44" width="40" height="56" rx="6" fill="#fff" stroke="#12365e" stroke-width="3"/>'
+      + '<rect x="174" y="36" width="16" height="12" rx="3" fill="#b98a2e"/>'
+      + '<path d="M172 72 L180 80 L194 60" fill="none" stroke="#1d8a5f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '<path d="M172 90 H192" stroke="#c3d0de" stroke-width="4" stroke-linecap="round"/></g>';
+  } else { /* avaliacao */
+    c = chaoCena()
+      + '<ellipse cx="88" cy="116" rx="46" ry="15" fill="#12365e"/>'
+      + '<path d="M118 108 L142 92 M108 122 L134 116" stroke="#f7cf9f" stroke-width="10" stroke-linecap="round"/>'
+      + cabecaBebe(48,96,20,"mov-balanca")
+      + '<g><rect x="162" y="36" width="42" height="60" rx="6" fill="#fff" stroke="#12365e" stroke-width="3"/>'
+      + '<rect x="175" y="28" width="16" height="12" rx="3" fill="#b98a2e"/>'
+      + '<path d="M172 56 H194 M172 68 H194 M172 80 H186" stroke="#c3d0de" stroke-width="4" stroke-linecap="round"/>'
+      + '<path d="M170 88 L177 94 L188 82" fill="none" stroke="#1d8a5f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>'
+      + brinquedo(128,52);
+  }
+  return c;
+}
+function ilustracaoSessao(k){
+  return '<div class="sessao-ilustracao"><svg viewBox="0 0 220 150" role="img" aria-label="Ilustração animada da sessão '+(k+1)+': '+SESSOES[k].t+'">'
+    + cenaSVG(CENAS[k]) + '</svg></div>';
+}
+
+function renderListaSessoes(){
+  var html = "";
+  BLOCOS.forEach(function(b, bi){
+    html += '<div class="fase-grupo">'
+      + '<div class="fase-cab"><span class="faixa">'+FASES[bi].faixa+'</span>'
+      + '<h3>'+b.nome+'</h3><p>'+b.foco+' '+FASES[bi].criterio+'</p></div>'
+      + '<div class="sessoes-detalhe">';
+    for (var k=bi*5;k<bi*5+5;k++){
+      var d = SESSOES[k];
+      html += '<article class="sessao-card" data-sessao="'+k+'">'
+        + '<div class="sessao-topo"><span class="sessao-num">'+(k+1)+'</span>'
+        + '<h4>Sessão '+(k+1)+' · '+d.t+'</h4>'
+        + '<span class="sessao-status">A fazer</span></div>'
+        + ilustracaoSessao(k)
+        + '<p class="foco">'+d.f+'</p><ul>'
+        + d.trab.map(function(x){return '<li>'+x+'</li>';}).join("")
+        + '</ul><div class="sessao-meta">'
+        + '<p><b>Em casa até a próxima:</b> '+d.casa+'</p>'
+        + '<p><b>Sinal de avanço:</b> '+d.sinal+'</p>'
+        + '</div></article>';
+    }
+    html += '</div></div>';
+  });
+  $("listaSessoesDetalhe").innerHTML = html;
+  atualizarStatusDetalhe();
+}
+function atualizarStatusDetalhe(){
+  var prox = -1;
+  for (var k=0;k<TOTAL;k++) if (sessoes[k].status==="pending"){ prox=k; break; }
+  Array.prototype.forEach.call(document.querySelectorAll(".sessao-card"),function(card){
+    var i = parseInt(card.getAttribute("data-sessao"),10);
+    var st = sessoes[i].status;
+    card.classList.toggle("feita", st==="done");
+    card.classList.toggle("faltou", st==="missed");
+    card.classList.toggle("proxima", i===prox);
+    var rot = card.querySelector(".sessao-status");
+    if (rot) rot.textContent = st==="done" ? "Feita"
+      : (st==="missed" ? (sessoes[i].rescheduled ? "Reagendada" : "Não foi")
+      : (i===prox ? "Próxima" : "A fazer"));
+  });
+}
+
 var TOTAL = 20;
 var sessoes = [];
 for (var i=0;i<TOTAL;i++) sessoes.push({status:"pending",worked:[],feeling:"",reason:"",rescheduled:null,note:""});
@@ -824,8 +1218,8 @@ function renderRelatorio(){
   for (var k=0;k<TOTAL;k++) if (sessoes[k].status==="pending"){ prox=k; break; }
   if (prox>=0){
     var b = BLOCOS[blocoDe(prox)];
-    $("indoTitulo").textContent = "Sessão "+(prox+1)+" · "+b.nome;
-    $("indoTexto").textContent = b.foco;
+    $("indoTitulo").textContent = "Sessão "+(prox+1)+" · "+SESSOES[prox].t;
+    $("indoTexto").textContent = SESSOES[prox].f+" Vai ser trabalhado: "+SESSOES[prox].trab.join("; ")+".";
     $("relFase").textContent = "Bloco "+(blocoDe(prox)+1)+" · "+b.nome;
   } else {
     $("indoTitulo").textContent = "Plano concluído";
@@ -844,6 +1238,7 @@ function renderRelatorio(){
   });
   $("historico").innerHTML = hist || "<li>Avaliação feita em 19/12/2026 e plano definido. A primeira sessão monta o corpinho do girassol bebê.</li>";
   $("relData").textContent = new Date().toLocaleDateString("pt-BR");
+  atualizarStatusDetalhe();
   atualizarWhats();
 }
 function atualizarWhats(){
@@ -898,7 +1293,11 @@ function opcoesHtml(el, lista, selecionados, multi){
 function selecionar(i){
   sel = i;
   var s = sessoes[i];
-  $("painelTitulo").textContent = "Sessão "+(i+1)+" · "+BLOCOS[blocoDe(i)].nome+" — o Levi foi?";
+  $("painelTitulo").textContent = "Sessão "+(i+1)+" · "+SESSOES[i].t+" — o Levi foi?";
+  $("painelDetalhe").innerHTML = ilustracaoSessao(i)
+    + "<p><b>Previsto para esta sessão</b> ("+BLOCOS[blocoDe(i)].nome+"): "
+    + SESSOES[i].f + "</p><ul>"
+    + SESSOES[i].trab.map(function(x){return "<li>"+x+"</li>";}).join("") + "</ul>";
   $("parabens").className = "parabens";
   $("msgNao").className = "parabens";
   if (s.status==="done"){
@@ -1054,6 +1453,14 @@ function textoResumo(){
     }
   });
   if (!algum) linhas.push("Avaliação feita e plano definido. Primeira sessão a caminho.");
+  var proxR = -1;
+  for (var kr=0;kr<TOTAL;kr++) if (sessoes[kr].status==="pending"){ proxR=kr; break; }
+  if (proxR>=0){
+    linhas.push("");
+    linhas.push("Próxima sessão ("+(proxR+1)+" de 20) · "+SESSOES[proxR].t);
+    linhas.push(SESSOES[proxR].f);
+    SESSOES[proxR].trab.forEach(function(x){ linhas.push("- "+x); });
+  }
   var recado = ($("recado") && $("recado").value || "").trim();
   if (recado){ linhas.push(""); linhas.push("Recado para a Dra. Andresa: "+recado); }
   linhas.push("");
@@ -1314,8 +1721,8 @@ function gerarPDF(){
   }
   secao("O que está indo fazer",40);
   if (prox>=0){
-    txt(48,y,"Sessão "+(prox+1)+" · "+BLOCOS[blocoDe(prox)].nome,12,F.serif,NAVY); y-=17;
-    quebra(BLOCOS[blocoDe(prox)].foco,98).forEach(function(l){
+    txt(48,y,"Sessão "+(prox+1)+" · "+SESSOES[prox].t,12,F.serif,NAVY); y-=17;
+    quebra(SESSOES[prox].f+" Vai ser trabalhado: "+SESSOES[prox].trab.join("; ")+".",98).forEach(function(l){
       if (y<84) y=novaPagina();
       txt(48,y,l,10.5,F.n,MUTED); y-=15;
     });
@@ -1448,6 +1855,7 @@ document.addEventListener("keydown",function(ev){
 $("recado").addEventListener("input",atualizarWhats);
 
 /* ---------- Início ---------- */
+renderListaSessoes();
 selecionar(0);
 renderRelatorio();
 </script>
