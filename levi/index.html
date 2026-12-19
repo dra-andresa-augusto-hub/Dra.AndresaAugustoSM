@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Plano de Tratamento — Levi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0b2440; --navy2:#12365e; --gold:#b98a2e; --gold-soft:#f7ead0;
+  --bg:#f3f6fa; --card:#ffffff; --ink:#17283c; --muted:#5b6b7d;
+  --line:#dde5ee; --green:#1d8a5f; --green-soft:#e3f4ec; --red:#b3402e;
+  --red-soft:#fbeae6; --amber-soft:#fdf3dc; --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1622; --card:#16222f; --ink:#eef3f8; --muted:#a7b6c6;
+    --line:#2a3b4d; --gold-soft:#2c2413; --green-soft:#123527; --red-soft:#3a1d17; --amber-soft:#2c2413; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Nunito Sans",system-ui,sans-serif;line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3,.serif{font-family:"Lora",Georgia,serif;line-height:1.2}
+button,input,select,textarea{font:inherit}
+button{min-height:44px;cursor:pointer}
+a{color:var(--navy2)}
+@media (prefers-color-scheme: dark){a{color:#9fc3ea}}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 48px}
+
+/* Cabeçalho no padrão dos planos */
+.topo{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold)}
+.topo-in{max-width:1040px;margin:0 auto;padding:20px 16px;display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;align-items:flex-end}
+.topo .nome{font-family:"Lora",serif;font-size:1.55rem;font-weight:700}
+.topo .cargo{color:#e8c97e;font-size:.85rem;font-weight:700}
+.topo .end{font-size:.85rem;color:#c9d6e6}
+.topo .slogan{font-family:"Lora",serif;font-style:italic;color:#e8c97e;text-align:right}
+.topo .contato{font-size:.85rem;color:#c9d6e6;text-align:right}
+.topo a{color:#fff;text-decoration:none;font-weight:700}
+
+.hero{padding:28px 0 6px}
+.hero h1{font-size:clamp(1.9rem,5vw,2.7rem);margin:0 0 6px;color:var(--navy)}
+@media (prefers-color-scheme: dark){.hero h1{color:#fff}}
+.hero p{max-width:46rem;color:var(--muted);margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.88rem;font-weight:700}
+.chip b{color:var(--gold)}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+.nav a{display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border-radius:999px;
+  background:var(--navy);color:#fff;text-decoration:none;font-weight:800;font-size:.9rem}
+.nav a.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+
+section{margin-top:34px}
+.sec-tit{font-size:1.55rem;margin:0 0 4px}
+.sec-sub{color:var(--muted);margin:0 0 16px;max-width:48rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:760px){.g2,.g3{grid-template-columns:1fr}}
+.achado h3{margin:0 0 6px;font-size:1.08rem}
+.achado p{margin:0;color:var(--muted);font-size:.95rem}
+.tag{display:inline-block;font-size:.72rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--gold);border-bottom:2px solid var(--gold);padding-bottom:2px;margin-bottom:10px}
+.aviso{background:var(--amber-soft);border:1px solid var(--gold);border-radius:var(--radius);padding:18px 20px}
+.aviso p{margin:6px 0}
+.medidas{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.medida{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;text-align:center;min-width:118px}
+.medida .v{font-family:"Lora",serif;font-size:1.5rem;font-weight:700;color:var(--navy)}
+@media (prefers-color-scheme: dark){.medida .v{color:#fff}}
+.medida .r{font-size:.78rem;color:var(--muted);font-weight:700}
+.correlacao{border-left:none}
+.correlacao li{margin-bottom:10px}
+ul{padding-left:1.2rem} li{margin-bottom:6px}
+
+/* Relatório sequinho */
+.relatorio{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.rel-topo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;align-items:flex-start}
+.rel-topo h2{margin:0;font-size:1.7rem}
+.rel-topo .fase{color:var(--gold);font-weight:900;font-size:.82rem;letter-spacing:.05em;text-transform:uppercase;text-align:right}
+.rel-topo .data{color:var(--muted);font-size:.85rem;text-align:right}
+.rel-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+@media(max-width:760px){.rel-grid{grid-template-columns:1fr}}
+.rel-box{border:1px solid var(--line);border-radius:16px;padding:18px}
+.flor-box{background:var(--amber-soft)}
+.progresso-flex{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.anel{position:relative;width:132px;height:132px;flex:none}
+.anel svg{transform:rotate(-90deg)}
+.anel .centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.anel .pct{font-family:"Lora",serif;font-size:1.7rem;font-weight:700}
+.anel .rot{font-size:.75rem;color:var(--muted)}
+.legenda p{margin:4px 0;font-weight:800}
+.ponto{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+.pilar{margin:12px 0}
+.pilar .linha{display:flex;justify-content:space-between;gap:12px;font-weight:800;font-size:.93rem}
+.barra{height:12px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:5px}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#e0aa3e);border-radius:999px;transition:width .5s}
+.blocos-rel{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+@media(max-width:560px){.blocos-rel{grid-template-columns:repeat(2,1fr)}}
+.bloco-rel .pilha{height:64px;background:var(--line);border-radius:10px;position:relative;overflow:hidden;margin-bottom:8px}
+.bloco-rel .pilha i{position:absolute;left:0;right:0;bottom:0;background:var(--green);transition:height .5s}
+.bloco-rel .n{font-weight:900}.bloco-rel .r{font-size:.8rem;color:var(--muted)}
+.historico{margin:8px 0 0;padding-left:1.1rem;color:var(--muted);font-size:.93rem}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{border:none;border-radius:999px;padding:12px 22px;font-weight:900;background:var(--navy);color:#fff}
+.btn.ouro{background:var(--gold);color:#fff}
+.btn.claro{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.nota{font-size:.85rem;color:var(--muted)}
+
+/* Marcar sessão */
+.sessoes{display:grid;grid-template-columns:repeat(10,1fr);gap:8px}
+@media(max-width:760px){.sessoes{grid-template-columns:repeat(5,1fr)}}
+.sessao-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;
+  padding:10px 2px;font-weight:900;font-size:.95rem;min-height:52px}
+.sessao-btn small{display:block;font-size:.66rem;font-weight:800;color:var(--muted)}
+.sessao-btn.sel{outline:3px solid var(--gold);outline-offset:1px}
+.sessao-btn.done{background:var(--green-soft);border-color:var(--green)}
+.sessao-btn.missed{background:var(--red-soft);border-color:var(--red)}
+.painel{margin-top:16px}
+.simnao{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.simnao button{flex:1;min-width:140px;border-radius:14px;border:2px solid var(--line);background:var(--card);
+  color:var(--ink);font-weight:900;font-size:1.05rem;padding:14px}
+.simnao button.on-sim{border-color:var(--green);background:var(--green-soft)}
+.simnao button.on-nao{border-color:var(--red);background:var(--red-soft)}
+.opcoes{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.opcao{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:800;min-height:42px}
+.opcao.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+label.rotulo{font-weight:900;display:block;margin-top:14px}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);color:var(--ink);min-height:64px}
+.parabens{background:var(--green-soft);border:1px solid var(--green);border-radius:14px;padding:14px 18px;font-weight:800;margin-top:14px;display:none}
+.parabens.show{display:block}
+
+/* Técnicas */
+.tecnica{display:grid;grid-template-columns:150px 1fr;gap:18px}
+@media(max-width:640px){.tecnica{grid-template-columns:1fr}}
+.diagrama{background:var(--amber-soft);border-radius:14px;display:flex;align-items:center;justify-content:center;min-height:140px;padding:10px}
+.tecnica h3{margin:0 0 6px;font-size:1.2rem}
+.tecnica p{margin:6px 0;color:var(--muted);font-size:.95rem}
+.tecnica .porque{color:var(--ink)}
+.dose{font-weight:800;color:var(--green)}
+.ref{font-size:.83rem}
+@keyframes sobe{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes gira{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes abre{0%,100%{transform:scaleX(.72)}50%{transform:scaleX(1.08)}}
+@keyframes balanca{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.anim-sobe{animation:sobe 2.4s ease-in-out infinite;transform-origin:center}
+.anim-gira{animation:gira 3s ease-in-out infinite;transform-origin:60px 78px}
+.anim-abre{animation:abre 2.6s ease-in-out infinite;transform-origin:center}
+.anim-balanca{animation:balanca 3s ease-in-out infinite;transform-origin:60px 96px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+.alerta{background:var(--red-soft);border:1px solid var(--red);border-radius:var(--radius);padding:20px}
+.refs{font-size:.9rem;color:var(--muted)}
+.refs li{margin-bottom:12px}
+.rodape{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:.88rem;
+  display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+.rodape a{font-weight:800;text-decoration:none}
+@media print{.nav,.acoes,.painel,.sessoes{display:none}}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="topo-in">
+    <div>
+      <div class="nome">Dra. Andresa Augusto<sup>®</sup></div>
+      <div class="cargo">Fisioterapeuta · CREFITO 409314-F</div>
+      <div class="end">Av. Brasil, 595, sala 302 · Iguaçu · Ipatinga/MG</div>
+    </div>
+    <div>
+      <div class="slogan">A vida acontece em movimento.</div>
+      <div class="contato"><a href="https://wa.me/5531997867911">WhatsApp (31) 99786-7911</a> · <a href="https://www.instagram.com/dra.andresa.augustosm/">@dra.andresa.augustosm</a></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="hero">
+    <h1>Plano de tratamento do Levi</h1>
+    <p>Olá, Amanda. Este é o plano que montamos a partir da avaliação do Levi, com o que foi visto, o que vamos trabalhar em cada etapa e por que cada técnica entra — baseado em ciência, sem achismo e sem promessa de resultado. A cada sessão, o girassol dele ganha uma parte.</p>
+    <div class="chips">
+      <span class="chip">Avaliação: <b>19/12/2026</b></span>
+      <span class="chip">Idade na avaliação: <b>3 meses e 15 dias</b></span>
+      <span class="chip">Plano: <b>20 sessões em média</b> (faixa de 12 a 24)</span>
+      <span class="chip">Reavaliação: <b>após a 20ª sessão</b></span>
+      <span class="chip">Amamentação exclusiva no peito: <b>sem esquema de água</b></span>
+    </div>
+    <nav class="nav">
+      <a href="#relatorio">Relatório e girassol</a>
+      <a class="alt" href="#resumo">Resumo da avaliação</a>
+      <a class="alt" href="#marcar">Marcar sessão</a>
+      <a class="alt" href="#tecnicas">Técnicas</a>
+      <a class="alt" href="#casa">Em casa</a>
+      <a class="alt" href="#referencias">Referências</a>
+    </nav>
+  </div>
+
+  <!-- RESUMO -->
+  <section id="resumo">
+    <h2 class="sec-tit">Resumo do que foi visto na avaliação</h2>
+    <p class="sec-sub">Registro do exame de 19/12/2026, do jeito que foi observado. Onde a informação ainda não fecha, está escrito que não fecha — e entra no plano como ponto para remediar e acompanhar, não como diagnóstico fechado.</p>
+
+    <div class="grid g2">
+      <div class="card achado">
+        <span class="tag">Cabeça</span>
+        <h3>Medidas sem fechar braquicefalia</h3>
+        <p>As medidas relatadas na avaliação foram 26 e 27 (lados direito/esquerdo), 29 da glabela até o final da cabeça e circunferência de 26, se não houve engano no registro. Pela calculadora de assimetria craniana, <b>não deu braquicefalia</b> — diferente do que outra fisioterapeuta havia medido antes.</p>
+        <div class="medidas">
+          <div class="medida"><div class="v">26 · 27</div><div class="r">lados relatados</div></div>
+          <div class="medida"><div class="v">29</div><div class="r">glabela até o final</div></div>
+          <div class="medida"><div class="v">26</div><div class="r">circunferência relatada*</div></div>
+        </div>
+        <p>*Valor a confirmar. Como os números relatados não fecham entre si para calcular um índice confiável, o plano não fecha diagnóstico de forma da cabeça: as medidas serão <b>refeitas com o mesmo método, mesmos pontos e mesma fita</b> nas reavaliações, para comparar Levi com ele mesmo ao longo do tempo.</p>
+      </div>
+
+      <div class="card achado">
+        <span class="tag">Pescoço</span>
+        <h3>Encurtamento cervical leve</h3>
+        <p>Foi percebido um encurtamento leve da musculatura do pescoço. Na própria avaliação já foi feita a <b>liberação suave do ECOM</b> (esternocleidomastoideo, o músculo lateral do pescoço). O plano mantém soltura suave e trabalho de simetria: olhar e virar a cabeça para os dois lados com a mesma facilidade.</p>
+      </div>
+
+      <div class="card achado">
+        <span class="tag">Tônus</span>
+        <h3>Hipotonia leve de braços e pernas</h3>
+        <p>Tônus muscular um pouco mais baixo nos membros superiores e inferiores. Ao mesmo tempo, a sustentação vem <b>positiva</b>: o controle cervical e de tronco está começando e ele já mostra mais controle do que antes. É sobre essa base que o plano constrói: ativação muscular progressiva, sem forçar.</p>
+      </div>
+
+      <div class="card achado">
+        <span class="tag">Reflexo</span>
+        <h3>Moro ainda um pouco presente</h3>
+        <p>O reflexo de Moro (abrir os bracinhos no susto e depois fechar como abraço) ainda apareceu um pouco. Nessa idade ele está em fase de diminuir — em geral some por volta de 3 a 6 meses. Sozinho, um Moro ainda presente aos 3 meses e meio não fecha nada; o que importa é acompanhar se ele vai enfraquecendo e se é parecido dos dois lados.</p>
+      </div>
+
+      <div class="card achado">
+        <span class="tag">De bruços</span>
+        <h3>Tummy time curto, braço direito sai do apoio</h3>
+        <p>Ele ainda não sustenta muito tempo de bruços porque o <b>braço direito não fica apoiado no cotovelo</b> — ele sempre retira o bracinho direito do apoio. Isso conversa com a hipotonia leve: apoiar no cotovelo exige ativar ombro, braço e tronco contra a gravidade ao mesmo tempo; com tônus mais baixo, o apoio cansa rápido e o braço “escapa”. É uma correlação plausível, não uma causa fechada — por isso o plano treina o apoio dos dois lados e observa se a diferença entre direito e esquerdo diminui.</p>
+      </div>
+
+      <div class="card achado">
+        <span class="tag">Mão</span>
+        <h3>Polegar fletido dentro da palma</h3>
+        <p>O polegar fica muito flexionado para dentro da palma da mão. O nome científico dessa postura é <b>polegar aduzido e fletido</b>; quando ela persiste, a literatura chama de <b><i>cortical thumb</i></b> (polegar cortical, ou <i>thumb-in-palm</i>).</p>
+        <p>Nos primeiros meses, mão fechada com polegar dentro é comum e esperado. Por volta dos 3–4 meses, espera-se a mão abrir cada vez mais, com o polegar saindo da palma para depois alcançar e segurar brinquedos. A correlação aqui é com o equilíbrio de tônus da mão: os músculos que fecham os dedos e puxam o polegar para dentro ainda predominam sobre os que abrem a mão e afastam o polegar — e o controle fino vindo do cérebro ainda está amadurecendo. Com hipotonia leve nos braços, essa abertura pode demorar um pouco mais. Não é diagnóstico: é um sinal para <b>acompanhar de perto</b> — frequência, se abre sozinho, se é dos dois lados e se o alcance aparece.</p>
+      </div>
+    </div>
+
+    <div class="aviso" style="margin-top:14px">
+      <strong>Como as peças se relacionam, com cautela</strong>
+      <ul class="correlacao" style="margin:8px 0 0">
+        <li><b>Hipotonia leve → tummy time curto e braço direito que sai do apoio:</b> menos ativação antigravidade de ombro e tronco, fadiga mais rápida no apoio de cotovelos.</li>
+        <li><b>Encurtamento cervical leve → preferência de cabeça:</b> se virar para um lado é mais fácil, o bebê passa mais tempo apoiado do mesmo lado, o que pode influenciar o formato da cabeça — mais um motivo para soltar o pescoço e variar posições, mesmo sem braquicefalia confirmada.</li>
+        <li><b>Tônus da mão → polegar na palma:</b> predominância dos flexores sobre os extensores/abdutores do polegar, numa fase em que a mão deveria abrir mais.</li>
+        <li><b>Moro ainda presente:</b> dentro da janela esperada de integração; vira sinal de alerta apenas se continuar forte depois dos 6 meses, for assimétrico ou vier acompanhado de outros atrasos.</li>
+      </ul>
+      <p class="nota" style="margin-bottom:0">Nenhuma dessas correlações fecha diagnóstico. O plano trata o que foi visto, mede de novo e reavalia — se algo não evoluir como esperado, a conduta muda e o pediatra entra na conversa.</p>
+    </div>
+  </section>
+
+  <!-- RELATÓRIO -->
+  <section id="relatorio">
+    <div class="relatorio">
+      <div class="rel-topo">
+        <div>
+          <h2>Relatório de Evolução</h2>
+          <div class="nota">Levi · plano de acompanhamento · início após a avaliação de 19/12/2026</div>
+        </div>
+        <div>
+          <div class="fase" id="relFase">Bloco 1 · Plantar</div>
+          <div class="data" id="relData"></div>
+        </div>
+      </div>
+
+      <div class="rel-grid">
+        <div class="rel-box">
+          <span class="tag">Progresso do plano</span>
+          <div class="progresso-flex">
+            <div class="anel">
+              <svg width="132" height="132" viewBox="0 0 132 132">
+                <circle cx="66" cy="66" r="56" fill="none" stroke="#e3eaf2" stroke-width="16"/>
+                <circle id="anelProg" cx="66" cy="66" r="56" fill="none" stroke="#e0aa3e" stroke-width="16"
+                  stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9"/>
+              </svg>
+              <div class="centro"><span class="pct" id="pctFeito">0%</span><span class="rot">feito</span></div>
+            </div>
+            <div class="legenda">
+              <p><span class="ponto" style="background:#e0aa3e"></span><span id="legFeito">0% feito</span></p>
+              <p><span class="ponto" style="background:#c3d0de"></span><span id="legFalta">100% falta</span></p>
+              <p class="nota" id="legSessoes" style="font-weight:700">0 de 20 sessões<br>Faltam 20 sessões</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="rel-box flor-box">
+          <span class="tag">Como está a flor do Levi</span>
+          <div class="progresso-flex">
+            <div id="flor" aria-label="Girassol de adesão do Levi"></div>
+            <div>
+              <h3 class="serif" id="florTitulo" style="margin:0 0 6px">O esboço do girassol</h3>
+              <p class="nota" id="florTexto" style="margin:0">Ainda é o esboço: a primeira sessão faz nascer o caule. Cada sessão feita colore uma parte — são 20 partes, uma por sessão.</p>
+              <p style="font-weight:900;margin:12px 0 0" id="florPartes">0 de 20 partes conquistadas</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rel-box" style="margin-top:14px">
+        <span class="tag">Equilíbrio e progresso por pilar</span>
+        <div id="pilares"></div>
+      </div>
+
+      <div class="rel-box" style="margin-top:14px">
+        <span class="tag">Os 4 blocos do plano</span>
+        <div class="blocos-rel" id="blocosRel"></div>
+      </div>
+
+      <div class="rel-grid">
+        <div class="rel-box">
+          <span class="tag">O que está indo fazer</span>
+          <h3 class="serif" id="indoTitulo" style="margin:0 0 6px">Sessão 1 · Plantar</h3>
+          <p class="nota" id="indoTexto" style="margin:0"></p>
+        </div>
+        <div class="rel-box">
+          <span class="tag">O que já foi feito</span>
+          <p style="margin:0"><span class="serif" style="font-size:1.8rem;font-weight:700" id="feitasN">0</span> <span class="nota">sessões concluídas</span></p>
+          <ul class="historico" id="historico"></ul>
+        </div>
+      </div>
+
+      <div class="acoes">
+        <button class="btn ouro" id="btnPdf" type="button">Gerar PDF do relatório</button>
+        <button class="btn claro" id="btnCopiar" type="button">Copiar resumo para enviar</button>
+      </div>
+      <p class="nota">As marcações ficam nesta tela enquanto ela está aberta. Gere o PDF ou copie o resumo para guardar e enviar para a Dra. Andresa.</p>
+      <p class="nota" id="copiaOk" style="display:none;color:var(--green);font-weight:800">Resumo copiado. É só colar no WhatsApp.</p>
+    </div>
+  </section>
+
+  <!-- MARCAR -->
+  <section id="marcar">
+    <h2 class="sec-tit">Marcar a sessão</h2>
+    <p class="sec-sub">Toque no número da sessão e conte como foi. Se ele foi, o girassol ganha uma parte. Se não foi e não reagendou, o girassol perde uma parte — reagendando, não perde nada.</p>
+    <div class="sessoes" id="sessoes"></div>
+
+    <div class="card painel">
+      <h3 class="serif" id="painelTitulo" style="margin:0">Sessão 1 — o Levi foi?</h3>
+      <div class="simnao">
+        <button type="button" id="btnSim">Sim, foi</button>
+        <button type="button" id="btnNao">Não foi</button>
+      </div>
+
+      <div id="formSim" style="display:none">
+        <label class="rotulo">O que foi trabalhado?</label>
+        <div class="opcoes" id="opTrabalhado"></div>
+        <label class="rotulo">Como o Levi se sentiu?</label>
+        <div class="opcoes" id="opSentiu"></div>
+        <label class="rotulo" for="notaSim">Quer contar mais alguma coisa? (opcional)</label>
+        <textarea id="notaSim" placeholder="Ex.: sustentou o tummy time por mais tempo hoje"></textarea>
+        <div class="acoes">
+          <button class="btn" id="salvarSim" type="button">Salvar sessão feita</button>
+        </div>
+        <div class="parabens" id="parabens"></div>
+      </div>
+
+      <div id="formNao" style="display:none">
+        <label class="rotulo">Qual foi o motivo?</label>
+        <div class="opcoes" id="opMotivo"></div>
+        <label class="rotulo">Reagendou?</label>
+        <div class="opcoes" id="opReagendou">
+          <button type="button" class="opcao" data-v="sim">Sim, reagendei</button>
+          <button type="button" class="opcao" data-v="nao">Ainda não</button>
+        </div>
+        <label class="rotulo" for="notaNao">Quer contar mais alguma coisa? (opcional)</label>
+        <textarea id="notaNao" placeholder="Ex.: remarcamos para a próxima semana"></textarea>
+        <div class="acoes">
+          <button class="btn" id="salvarNao" type="button">Salvar falta</button>
+        </div>
+        <div class="parabens" id="msgNao" style="background:var(--amber-soft);border-color:var(--gold)"></div>
+      </div>
+
+      <div class="acoes">
+        <button class="btn claro" id="limparSessao" type="button">Limpar marcação desta sessão</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOCOS -->
+  <section id="blocos">
+    <h2 class="sec-tit">Os 4 blocos das 20 sessões</h2>
+    <p class="sec-sub">A faixa combinada é de 12 a 24 sessões, com média de 20 para um resultado melhor — e reavaliação completa depois da 20ª. Os blocos avançam conforme a resposta do Levi, não só pelo calendário: se ele cansar, chorar muito ou regredir, volta um passo sem problema.</p>
+    <div class="grid g2">
+      <div class="card achado"><span class="tag">Bloco 1 · Sessões 1–5</span>
+        <h3>Plantar</h3>
+        <p>Soltura suave do pescoço e do ECOM, tummy time curto e frequente com apoio nos cotovelos (olho no braço direito), abertura da mão e polegar fora da palma, orientações de posicionamento para casa. Remedir a cabeça com método padronizado.</p>
+        <p><b>Para avançar:</b> tolerar o de bruços sem choro inconsolável e aceitar o apoio dos dois cotovelos por alguns instantes.</p></div>
+      <div class="card achado"><span class="tag">Bloco 2 · Sessões 6–10</span>
+        <h3>Broto</h3>
+        <p>Ativação muscular e facilitação neuromuscular proprioceptiva (FNP) suave para tônus e força, controle cervical e de tronco em transições assistidas, alcance de brinquedo na linha média com as duas mãos.</p>
+        <p><b>Para avançar:</b> sustentar a cabeça no centro por mais tempo e começar a tirar uma mão do apoio para alcançar.</p></div>
+      <div class="card achado"><span class="tag">Bloco 3 · Sessões 11–15</span>
+        <h3>Caule firme</h3>
+        <p>Sustentação maior de bruços, transferência de peso para os lados, simetria entre braço direito e esquerdo, preparo para rolar e para o sentar com apoio, conforme a idade e a reavaliação do momento.</p>
+        <p><b>Para avançar:</b> apoio de cotovelos simétrico e mão abrindo com polegar fora da palma na maior parte do tempo acordado.</p></div>
+      <div class="card achado"><span class="tag">Bloco 4 · Sessões 16–20</span>
+        <h3>Florir e reavaliar</h3>
+        <p>Consolidar ganhos, deixar a família segura nas rotinas de casa e fazer a <b>reavaliação completa na 20ª sessão</b>: remediar a cabeça, tônus, Moro, polegar, tummy time e controle de tronco — e decidir juntos se encerra, espaça ou continua dentro da faixa combinada.</p>
+        <p><b>Sem promessa:</b> o ritmo é do Levi. Se algo não evoluir, a conduta é revista antes de simplesmente somar sessões.</p></div>
+    </div>
+  </section>
+
+  <!-- TÉCNICAS -->
+  <section id="tecnicas">
+    <h2 class="sec-tit">Técnicas do plano — e por que cada uma</h2>
+    <p class="sec-sub">Cada técnica vem com o passo a passo, a dose orientativa (ajustada pela Dra. Andresa a cada sessão) e a referência científica que a sustenta. Onde a evidência é fraca ou vem de outra população, está dito com todas as letras.</p>
+    <div class="grid" id="listaTecnicas"></div>
+  </section>
+
+  <!-- CASA -->
+  <section id="casa">
+    <h2 class="sec-tit">Em casa, com a Amanda</h2>
+    <p class="sec-sub">O tratamento acontece nas sessões, mas o desenvolvimento acontece no dia a dia. Pouco e muitas vezes vale mais que muito de uma vez.</p>
+    <div class="grid g2">
+      <div class="card">
+        <span class="tag">Faça</span>
+        <ul style="margin:0">
+          <li><b>Tummy time várias vezes ao dia</b>, em períodos curtos, sempre acordado e supervisionado — no tapete, no seu peito ou no colo inclinado. Pare antes da exaustão e retome depois.</li>
+          <li><b>Brinquedo na frente e dos dois lados</b>, para ele olhar e virar a cabeça para direita e esquerda, e alcançar com as duas mãos.</li>
+          <li><b>Varie o lado do colo e da mamada</b> quando possível, e alterne o lado para onde a cabecinha fica virada no berço (ele dorme de barriga para cima; só muda a direção da cabeça).</li>
+          <li><b>Tempo de chão livre</b> acordado, fora de bebê conforto e cadeirinhas, para ele se mover, abrir as mãos e explorar.</li>
+          <li><b>Observe e anote</b>: quanto tempo sustenta de bruços, se o braço direito fica no apoio, se a mão abre e o polegar sai da palma. Traga para a sessão.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag">Evite</span>
+        <ul style="margin:0">
+          <li>Forçar alongamento do pescoço ou puxar o polegar para abrir a mão — soltura e facilitação são feitas na sessão, com a mão treinada.</li>
+          <li>Deixar dormir de bruços ou com travesseiros e posicionadores no berço. De bruços é só acordado e olhando.</li>
+          <li>Longos períodos na mesma posição em bebê conforto, carrinho ou cadeirinha durante o dia.</li>
+          <li>Comparar com outros bebês ou com tabelas da internet: a comparação certa é do Levi com ele mesmo, sessão a sessão.</li>
+          <li>Oferecer água ou qualquer outro alimento: ele mama exclusivamente no peito, e é assim que continua, salvo orientação do pediatra.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALERTA -->
+  <section id="alerta">
+    <div class="alerta">
+      <h2 class="sec-tit" style="margin-top:0">Sinais para avisar a Dra. Andresa e o pediatra</h2>
+      <ul style="margin:0">
+        <li>Perda de alguma habilidade que ele já tinha, ou moleza muito maior que o habitual.</li>
+        <li>Cabeça sempre virada para o mesmo lado, sem conseguir virar para o outro, ou carocinho no pescoço.</li>
+        <li>Mão sempre fechada, sem abrir em nenhum momento acordado, polegar rígido ou só de um lado.</li>
+        <li>Reflexo de Moro continuando forte depois dos 6 meses, ou muito diferente de um lado para o outro.</li>
+        <li>Dificuldade para mamar, choro inconsolável frequente ou febre — pediatra sem esperar a próxima sessão.</li>
+        <li>Dificuldade para respirar, convulsão ou bebê muito sonolento e difícil de acordar: procure atendimento de urgência na hora.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- REFERÊNCIAS -->
+  <section id="referencias">
+    <h2 class="sec-tit">Referências científicas</h2>
+    <p class="sec-sub">Revisões sistemáticas e ensaios que sustentam as técnicas acima. Toque para abrir o estudo.</p>
+    <ol class="refs" id="listaRefs"></ol>
+  </section>
+
+  <footer class="rodape">
+    <div>© Dra. Andresa Augusto<sup>®</sup> · CREFITO 409314-F<br>
+    Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.</div>
+    <div>
+      <a href="https://wa.me/5531997867911">WhatsApp (31) 99786-7911</a><br>
+      <a href="https://www.instagram.com/dra.andresa.augustosm/">@dra.andresa.augustosm</a><br>
+      Av. Brasil, 595, sala 302 · Iguaçu · Ipatinga/MG
+    </div>
+  </footer>
+</div>
+
+<script>
+var PILARES = [
+  "Pescoço livre e simétrico",
+  "Tônus e ativação muscular",
+  "Controle cervical, tronco e tummy time",
+  "Mão aberta e polegar"
+];
+var BLOCOS = [
+  {nome:"Plantar", foco:"Soltura suave do pescoço, tummy time curto com apoio nos cotovelos, mão abrindo e posicionamento em casa."},
+  {nome:"Broto", foco:"Ativação muscular e FNP suave, controle cervical e de tronco, alcance com as duas mãos."},
+  {nome:"Caule firme", foco:"Sustentação maior de bruços, transferência de peso, simetria dos braços e preparo para rolar."},
+  {nome:"Florir e reavaliar", foco:"Consolidar ganhos, autonomia da família e reavaliação completa na 20ª sessão."}
+];
+var TOTAL = 20;
+var sessoes = [];
+for (var i=0;i<TOTAL;i++) sessoes.push({status:"pending",worked:[],feeling:"",reason:"",rescheduled:null,note:""});
+var sel = 0;
+var modo = null; /* 'sim' | 'nao' */
+var workedSel = [0,1,2,3];
+var feelingSel = "";
+var reasonSel = "";
+var reagSel = null;
+
+function $(id){return document.getElementById(id);}
+function blocoDe(n){return Math.min(3, Math.floor(n/5));}
+
+/* ---------- Girassol: 20 partes ---------- */
+function florSVG(partes){
+  var s = '<svg width="150" height="190" viewBox="0 0 200 250" role="img" aria-label="Girassol com '+partes+' de 20 partes conquistadas">';
+  /* terra */
+  s += '<ellipse cx="100" cy="236" rx="58" ry="11" fill="#8a5a33"/>';
+  /* parte 1: caule */
+  var cauleOn = partes>=1;
+  s += '<path d="M100 236 C 96 200, 104 170, 100 128" fill="none" stroke="'+(cauleOn?"#2e8b57":"#cbb27a")+'" stroke-width="7" stroke-linecap="round" '+(cauleOn?"":'stroke-dasharray="4 6" opacity="0.6"')+'/>';
+  /* partes 2 e 3: folhas */
+  var folha = function(on,flip){
+    return '<path d="M100 196 Q '+(flip?52:148)+' 178 '+(flip?44:156)+' 150 Q '+(flip?86:114)+' 158 100 182 Z" fill="'+(on?"#3aa655":"#fff6df")+'" stroke="'+(on?"#2e8b57":"#cbb27a")+'" stroke-width="2" '+(on?"":'stroke-dasharray="4 4" opacity="0.75"')+'/>';
+  };
+  s += folha(partes>=2,true) + folha(partes>=3,false);
+  /* partes 5..20: 16 pétalas (desenhadas antes do centro) */
+  for (var p=0;p<16;p++){
+    var on = partes >= 5+p;
+    var ang = p*22.5;
+    s += '<path transform="rotate('+ang+' 100 82)" d="M100 82 Q 86 44 100 14 Q 114 44 100 82 Z" fill="'+(on?"#f6b81e":"#fff6df")+'" stroke="'+(on?"#d99a06":"#cbb27a")+'" stroke-width="2" '+(on?"":'stroke-dasharray="4 4" opacity="0.8"')+'/>';
+  }
+  /* parte 4: centro */
+  var centroOn = partes>=4;
+  s += '<circle cx="100" cy="82" r="27" fill="'+(centroOn?"#7a4a1f":"#fdf1d7")+'" stroke="'+(centroOn?"#5d3714":"#cbb27a")+'" stroke-width="2" '+(centroOn?"":'stroke-dasharray="4 4"')+'/>';
+  if (centroOn){
+    s += '<circle cx="91" cy="78" r="3" fill="#3d2410"/><circle cx="109" cy="78" r="3" fill="#3d2410"/>'
+       + '<path d="M90 90 Q 100 99 110 90" fill="none" stroke="#3d2410" stroke-width="3" stroke-linecap="round"/>';
+  }
+  s += '</svg>';
+  return s;
+}
+
+/* ---------- Relatório ---------- */
+function contagens(){
+  var done=0, missedSem=0;
+  sessoes.forEach(function(s){
+    if(s.status==="done") done++;
+    if(s.status==="missed" && s.rescheduled!==true) missedSem++;
+  });
+  return {done:done, partes:Math.max(0,Math.min(TOTAL,done-missedSem))};
+}
+function renderRelatorio(){
+  var c = contagens();
+  var pct = Math.round(c.done/TOTAL*100);
+  $("pctFeito").textContent = pct+"%";
+  $("legFeito").textContent = pct+"% feito";
+  $("legFalta").textContent = (100-pct)+"% falta";
+  $("legSessoes").innerHTML = c.done+" de "+TOTAL+" sessões<br>Faltam "+(TOTAL-c.done)+" sessões";
+  $("anelProg").style.strokeDashoffset = (351.9*(1-c.done/TOTAL)).toFixed(1);
+  $("flor").innerHTML = florSVG(c.partes);
+  $("florPartes").textContent = c.partes+" de 20 partes conquistadas";
+  var titulos = ["O esboço do girassol","O caule nasceu","As folhas apareceram","O centro da flor chegou"];
+  if (c.partes===0){ $("florTitulo").textContent=titulos[0];
+    $("florTexto").textContent="Ainda é o esboço: a primeira sessão faz nascer o caule. Cada sessão feita colore uma parte — são 20 partes, uma por sessão.";
+  } else if (c.partes<4){ $("florTitulo").textContent=titulos[c.partes];
+    $("florTexto").textContent="A flor do Levi está nascendo, parte a parte, a cada sessão feita.";
+  } else if (c.partes<20){ $("florTitulo").textContent="As pétalas estão abrindo";
+    $("florTexto").textContent="Faltam "+(20-c.partes)+" pétalas para o girassol do Levi ficar completo.";
+  } else { $("florTitulo").textContent="O girassol floresceu";
+    $("florTexto").textContent="Vinte sessões, vinte partes: o girassol do Levi está completo. Hora da reavaliação.";
+  }
+  /* pilares */
+  var ph = "";
+  PILARES.forEach(function(nome,idx){
+    var n = sessoes.filter(function(s){return s.status==="done" && s.worked.indexOf(idx)>=0;}).length;
+    var p = Math.round(n/TOTAL*100);
+    ph += '<div class="pilar"><div class="linha"><span>'+nome+'</span><span>'+p+'%</span></div>'
+        + '<div class="barra"><i style="width:'+p+'%"></i></div></div>';
+  });
+  $("pilares").innerHTML = ph;
+  /* blocos */
+  var bh = "";
+  BLOCOS.forEach(function(b,bi){
+    var n = 0;
+    for (var k=bi*5;k<bi*5+5;k++) if (sessoes[k].status==="done") n++;
+    bh += '<div class="bloco-rel"><div class="pilha"><i style="height:'+(n*20)+'%"></i></div>'
+        + '<div class="n">'+n+'/5</div><div class="r">'+b.nome+'</div></div>';
+  });
+  $("blocosRel").innerHTML = bh;
+  /* indo fazer / já foi feito */
+  var prox = -1;
+  for (var k=0;k<TOTAL;k++) if (sessoes[k].status==="pending"){ prox=k; break; }
+  if (prox>=0){
+    var b = BLOCOS[blocoDe(prox)];
+    $("indoTitulo").textContent = "Sessão "+(prox+1)+" · "+b.nome;
+    $("indoTexto").textContent = b.foco;
+    $("relFase").textContent = "Bloco "+(blocoDe(prox)+1)+" · "+b.nome;
+  } else {
+    $("indoTitulo").textContent = "Plano concluído";
+    $("indoTexto").textContent = "Todas as sessões foram marcadas. Hora da reavaliação completa com a Dra. Andresa.";
+    $("relFase").textContent = "Reavaliação";
+  }
+  $("feitasN").textContent = c.done;
+  var hist = "";
+  sessoes.forEach(function(s,idx){
+    if (s.status==="done"){
+      var trab = s.worked.map(function(w){return PILARES[w];}).join(", ");
+      hist += "<li><b>Sessão "+(idx+1)+"</b>"+(trab?" — "+trab:"")+(s.feeling?" · Levi "+s.feeling:"")+(s.note?" · "+escapeHtml(s.note):"")+"</li>";
+    } else if (s.status==="missed"){
+      hist += "<li><b>Sessão "+(idx+1)+"</b> — não foi"+(s.reason?" ("+s.reason+")":"")+(s.rescheduled?" · reagendado":" · sem reagendar ainda")+"</li>";
+    }
+  });
+  $("historico").innerHTML = hist || "<li>Avaliação feita em 19/12/2026 e plano definido. A primeira sessão faz nascer o caule.</li>";
+  $("relData").textContent = new Date().toLocaleDateString("pt-BR");
+}
+function escapeHtml(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+/* ---------- Sessões ---------- */
+function renderSessoes(){
+  var h = "";
+  sessoes.forEach(function(s,idx){
+    var rot = s.status==="done" ? "feita" : (s.status==="missed" ? (s.rescheduled?"reagendada":"não foi") : "sessão");
+    h += '<button type="button" class="sessao-btn '+(s.status==="pending"?"":s.status)+(idx===sel?" sel":"")+'" data-i="'+idx+'">'
+       + (idx+1) + "<small>"+rot+"</small></button>";
+  });
+  $("sessoes").innerHTML = h;
+  Array.prototype.forEach.call($("sessoes").children,function(btn){
+    btn.addEventListener("click",function(){ selecionar(parseInt(btn.getAttribute("data-i"),10)); });
+  });
+}
+function opcoesHtml(el, lista, selecionados, multi){
+  el.innerHTML = "";
+  lista.forEach(function(item){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "opcao";
+    b.textContent = typeof item==="string" ? item : item.rotulo;
+    var valor = typeof item==="string" ? item : item.valor;
+    if (multi ? selecionados.indexOf(valor)>=0 : selecionados===valor) b.classList.add("on");
+    b.addEventListener("click",function(){
+      if (multi){
+        var i = selecionados.indexOf(valor);
+        if (i>=0) selecionados.splice(i,1); else selecionados.push(valor);
+        b.classList.toggle("on");
+      } else {
+        Array.prototype.forEach.call(el.children,function(x){x.classList.remove("on");});
+        b.classList.add("on");
+        if (el.id==="opSentiu") feelingSel = valor;
+        if (el.id==="opMotivo") reasonSel = valor;
+      }
+    });
+    el.appendChild(b);
+  });
+}
+function selecionar(i){
+  sel = i;
+  var s = sessoes[i];
+  $("painelTitulo").textContent = "Sessão "+(i+1)+" · "+BLOCOS[blocoDe(i)].nome+" — o Levi foi?";
+  $("parabens").className = "parabens";
+  $("msgNao").className = "parabens";
+  if (s.status==="done"){
+    modo = "sim";
+    workedSel = s.worked.slice(); feelingSel = s.feeling; $("notaSim").value = s.note;
+  } else if (s.status==="missed"){
+    modo = "nao";
+    reasonSel = s.reason; reagSel = s.rescheduled; $("notaNao").value = s.note;
+  } else {
+    modo = null;
+    workedSel = [0,1,2,3]; feelingSel=""; reasonSel=""; reagSel=null;
+    $("notaSim").value=""; $("notaNao").value="";
+  }
+  atualizarPainel();
+  renderSessoes();
+}
+function atualizarPainel(){
+  $("btnSim").className = modo==="sim" ? "on-sim" : "";
+  $("btnNao").className = modo==="nao" ? "on-nao" : "";
+  $("formSim").style.display = modo==="sim" ? "block" : "none";
+  $("formNao").style.display = modo==="nao" ? "block" : "none";
+  opcoesHtml($("opTrabalhado"), PILARES.map(function(p,idx){return {rotulo:p,valor:idx};}), workedSel, true);
+  opcoesHtml($("opSentiu"), ["ficou tranquilo","cansou um pouco","chorou","dormiu depois","ficou bem ativo"], feelingSel, false);
+  opcoesHtml($("opMotivo"), ["doença","imprevisto","transporte","compromisso da família","outro motivo"], reasonSel, false);
+  Array.prototype.forEach.call($("opReagendou").children,function(b){
+    var v = b.getAttribute("data-v")==="sim";
+    b.classList.toggle("on", reagSel===v);
+    b.onclick = function(){ reagSel = v; atualizarPainel(); };
+  });
+}
+$("btnSim").addEventListener("click",function(){ modo="sim"; atualizarPainel(); });
+$("btnNao").addEventListener("click",function(){ modo="nao"; atualizarPainel(); });
+$("salvarSim").addEventListener("click",function(){
+  sessoes[sel] = {status:"done",worked:workedSel.slice(),feeling:feelingSel,reason:"",rescheduled:null,note:$("notaSim").value.trim()};
+  var c = contagens();
+  var p = $("parabens");
+  p.textContent = "Parabéns, Amanda! Sessão "+(sel+1)+" registrada — o girassol do Levi ganhou uma parte e está com "+c.partes+" de 20. A vida acontece em movimento.";
+  p.className = "parabens show";
+  renderSessoes(); renderRelatorio();
+});
+$("salvarNao").addEventListener("click",function(){
+  sessoes[sel] = {status:"missed",worked:[],feeling:"",reason:reasonSel,rescheduled:reagSel===true,note:$("notaNao").value.trim()};
+  var m = $("msgNao");
+  m.textContent = reagSel===true
+    ? "Falta registrada com reagendamento — o girassol não perde nenhuma parte. Até a próxima sessão!"
+    : "Falta registrada. Sem reagendar, o girassol perde uma parte por enquanto — é só remarcar com a Dra. Andresa pelo WhatsApp para recuperar o ritmo.";
+  m.className = "parabens show";
+  renderSessoes(); renderRelatorio();
+});
+$("limparSessao").addEventListener("click",function(){
+  sessoes[sel] = {status:"pending",worked:[],feeling:"",reason:"",rescheduled:null,note:""};
+  selecionar(sel); renderRelatorio();
+});
+
+/* ---------- Técnicas ---------- */
+var DIAGRAMAS = {
+  tummy:'<svg width="120" height="110" viewBox="0 0 120 110"><line x1="8" y1="96" x2="112" y2="96" stroke="#b98a2e" stroke-width="4" stroke-linecap="round"/><g class="anim-sobe"><circle cx="86" cy="52" r="15" fill="#f2c894"/><ellipse cx="52" cy="78" rx="30" ry="14" fill="#12365e"/><path d="M74 82 L78 96 M62 84 L64 96" stroke="#12365e" stroke-width="7" stroke-linecap="round"/></g><path d="M86 30 q4 -8 12 -8" fill="none" stroke="#1d8a5f" stroke-width="3" stroke-linecap="round"/></svg>',
+  pescoco:'<svg width="120" height="110" viewBox="0 0 120 110"><ellipse cx="60" cy="98" rx="34" ry="10" fill="#12365e"/><g class="anim-gira"><rect x="54" y="62" width="12" height="26" rx="6" fill="#f2c894"/><circle cx="60" cy="42" r="22" fill="#f2c894"/><circle cx="52" cy="40" r="3" fill="#17283c"/><circle cx="68" cy="40" r="3" fill="#17283c"/><path d="M52 52 Q60 58 68 52" fill="none" stroke="#17283c" stroke-width="3" stroke-linecap="round"/></g><path d="M18 34 q10 -12 24 -12 M102 34 q-10 -12 -24 -12" fill="none" stroke="#1d8a5f" stroke-width="3" stroke-linecap="round"/></svg>',
+  tronco:'<svg width="120" height="110" viewBox="0 0 120 110"><line x1="8" y1="100" x2="112" y2="100" stroke="#b98a2e" stroke-width="4" stroke-linecap="round"/><g class="anim-balanca"><circle cx="60" cy="26" r="14" fill="#f2c894"/><path d="M60 40 L60 72 M60 50 L34 64 M60 50 L86 64 M60 72 L44 98 M60 72 L76 98" stroke="#12365e" stroke-width="8" stroke-linecap="round" fill="none"/></g></svg>',
+  fnp:'<svg width="120" height="110" viewBox="0 0 120 110"><path id="diag" d="M22 92 Q60 20 98 30" fill="none" stroke="#cbb27a" stroke-width="3" stroke-dasharray="5 6"/><circle cx="60" cy="62" r="17" fill="#f2c894"/><path d="M46 76 Q60 88 74 76 L78 100 L42 100 Z" fill="#12365e"/><circle r="8" fill="#e0aa3e"><animateMotion dur="3s" repeatCount="indefinite" path="M22 92 Q60 20 98 30 Q60 20 22 92"/></circle></svg>',
+  mao:'<svg width="120" height="110" viewBox="0 0 120 110"><g class="anim-abre"><ellipse cx="60" cy="70" rx="24" ry="26" fill="#f2c894"/><path d="M44 50 L38 24 M56 46 L54 18 M68 46 L72 18 M79 52 L88 28" stroke="#f2c894" stroke-width="11" stroke-linecap="round"/><path d="M40 74 Q20 70 16 54" fill="none" stroke="#f2c894" stroke-width="11" stroke-linecap="round"/></g><circle cx="16" cy="46" r="6" fill="#1d8a5f"/></svg>',
+  posicao:'<svg width="120" height="110" viewBox="0 0 120 110"><ellipse cx="60" cy="88" rx="42" ry="14" fill="#dde5ee"/><g class="anim-sobe"><circle cx="60" cy="52" r="20" fill="#f2c894"/><ellipse cx="60" cy="80" rx="26" ry="12" fill="#12365e"/></g><path d="M14 40 a52 52 0 0 1 30 -22 M106 40 a52 52 0 0 0 -30 -22" fill="none" stroke="#1d8a5f" stroke-width="3" stroke-linecap="round"/></svg>'
+};
+var TECNICAS = [
+ {d:"tummy",t:"1 · Tummy time progressivo, com apoio nos cotovelos",
+  como:"De bruços em superfície firme, cotovelos embaixo dos ombros e um brinquedo ou o rosto da Amanda na frente, na altura dos olhos dele. Se o braço direito sair do apoio, reposicione com calma e encurte o tempo — o objetivo é ele conseguir, não aguentar chorando.",
+  dose:"Dose: períodos curtos (começando com 1–3 minutos), várias vezes ao dia, aumentando conforme ele sustenta. A referência geral para bebês é acumular cerca de 30 minutos de bruços ao longo do dia, sempre acordado e supervisionado.",
+  porque:"Por que: de bruços, ele ativa pescoço, ombros, braços e tronco contra a gravidade — exatamente o que a hipotonia leve deixa mais difícil e o que sustenta rolar, sentar e engatinhar depois. A revisão sistemática de Hewitt e colaboradores (2020), com 16 estudos e 4.237 bebês, encontrou associação positiva do tummy time com desenvolvimento motor grosso e com prevenção de braquicefalia.",
+  refs:[0]},
+ {d:"pescoco",t:"2 · Soltura suave do pescoço e do ECOM",
+  como:"Na sessão, a Dra. Andresa faz a liberação suave da musculatura cervical e do ECOM, como já fez na avaliação, seguida de estímulo para ele virar a cabeça para os dois lados seguindo brinquedo e voz. Em casa, nada de forçar alongamento: só brincar dos dois lados.",
+  dose:"Dose: em toda sessão, no ritmo dele; em casa, brincadeira dos dois lados várias vezes ao dia.",
+  porque:"Por que: pescoço livre e simétrico permite olhar para os dois lados, apoiar os dois braços por igual e não passar o dia apoiado no mesmo lado da cabeça. A revisão sistemática de 2024 sobre fisioterapia no torcicolo muscular congênito reuniu ensaios randomizados e encontrou benefícios da mobilização de tecidos moles, do alongamento passivo e da terapia manual na amplitude de movimento cervical. No caso do Levi, o encurtamento é leve e sem diagnóstico fechado de torcicolo — a técnica entra de forma suave e proporcional.",
+  refs:[1]},
+ {d:"tronco",t:"3 · Ativação muscular e controle cervical e de tronco",
+  como:"Transições assistidas (deitado para o colo, colo inclinado, sustentação com apoio no tronco), sempre pedindo a participação ativa dele: esperar ele tentar levantar a cabeça e firmar o tronco antes de ajudar. Ajuda na medida — nem fazer por ele, nem deixar sem suporte.",
+  dose:"Dose: repetições curtas dentro da sessão e nas brincadeiras de casa, parando nos sinais de cansaço.",
+  porque:"Por que: tônus não se ganha passivamente; o músculo precisa ser chamado a trabalhar em tarefas reais. A revisão sistemática de intervenções motoras precoces em bebês com risco de atraso (2022) mostrou que as intervenções mais eficazes tinham um traço em comum: exigiam movimento ativo do bebê. O controle cervical e de tronco que já está começando é a base que essa ativação fortalece.",
+  refs:[2]},
+ {d:"fnp",t:"4 · Facilitação neuromuscular proprioceptiva (FNP/PNF)",
+  como:"Na sessão, a Dra. Andresa guia braços e pernas em padrões diagonais suaves, com toques e resistências leves dosados para convidar o músculo a ativar — buscando ganho de tônus e força para a hipotonia leve. É técnica de consultório; em casa, a família faz as brincadeiras ativas dos itens 1, 3 e 5.",
+  dose:"Dose: séries curtas por padrão, dentro da sessão, observando a resposta dele a cada vez.",
+  porque:"Por que, com honestidade: a FNP é usada para facilitar ativação muscular e controle de tronco, mas a evidência direta em bebês com hipotonia leve ainda é limitada. A revisão sistemática de 2023 sobre FNP reuniu ensaios em crianças com paralisia cerebral espástica — outra população, mais velha — e achou resultados promissores para equilíbrio e controle de tronco, pedindo estudos de maior qualidade. E a visão geral de revisões sobre hipotonia central (2025) classifica a evidência das terapias motoras como baixa a muito baixa, com recomendações condicionais. Por isso a FNP entra como uma ferramenta dentro do plano, nunca como promessa: o que manda é a resposta medida do Levi.",
+  refs:[3,4]},
+ {d:"mao",t:"5 · Mão aberta, polegar fora da palma e alcance",
+  como:"Brinquedo leve e fácil de pegar na linha média, um pouco acima do peito, para ele olhar, abrir a mão e tentar alcançar com as duas mãos. Toque suave no dorso da mão e brinquedos com textura convidam a abrir os dedos. Sem puxar o polegar nem forçar a abertura.",
+  dose:"Dose: brincadeiras de 3–5 minutos, várias vezes ao dia, nos momentos em que ele está acordado e tranquilo.",
+  porque:"Por que: alcançar é o que ensina a mão a abrir e o polegar a sair da palma — o movimento nasce da intenção de pegar. A revisão sistemática de intervenções baseadas em contingência no primeiro ano de vida (Inamdar e colaboradores, 2022), com 17 estudos, encontrou melhora de alcance e exploração manual em 7 de 12 ensaios com bebês a termo e prematuros. Aqui não é preciso luva: brinquedo certo, na distância certa, muitas vezes ao dia, faz o mesmo convite. E o polegar na palma é acompanhado sessão a sessão: se persistir fechado ou rígido, a conduta é revista e o pediatra é avisado.",
+  refs:[6]},
+ {d:"posicao",t:"6 · Posicionamento e simetria da cabeça",
+  como:"Variar colo, lado da mamada e direção da cabeça no berço (sempre de barriga para cima para dormir), tempo de chão livre acordado e pouco tempo contínuo em bebê conforto. Junto, remediar a cabeça com método padronizado para acompanhar a forma com números comparáveis.",
+  dose:"Dose: o dia todo, nas rotinas que a família já tem.",
+  porque:"Por que: mesmo sem braquicefalia confirmada, variar posições distribui o apoio da cabeça e dá ao pescoço motivos para virar para os dois lados. A diretriz baseada em revisão sistemática do Congresso de Neurocirurgiões (2016) concluiu que a orientação de reposicionamento ajuda na correção de deformidades posicionais e que a fisioterapia é mais eficaz que só a orientação — sem travesseiros ou posicionadores no berço, por segurança do sono.",
+  refs:[5]}
+];
+var REFS = [
+ {t:"Hewitt L, Kerr E, Stanley RM, Okely AD. Tummy Time and Infant Health Outcomes: A Systematic Review. Pediatrics. 2020;145(6):e20192168.",u:"https://pubmed.ncbi.nlm.nih.gov/32371428/"},
+ {t:"Effectiveness of the Treatment of Physiotherapy in the Congenital Muscular Torticollis: A Systematic Review. Children. 2024;11(1):8.",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC10814226/"},
+ {t:"Effects of Early Motor Interventions on Gross Motor and Locomotor Development for Infants at-Risk of Motor Delay: A Systematic Review. Frontiers in Pediatrics. 2022;10:877345.",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC9096078/"},
+ {t:"Proprioceptive Neuromuscular Facilitation in the Treatment of Patients with Spastic Cerebral Palsy: A Systematic Review. RECIMA21. 2023. (População diferente e mais velha — evidência extrapolada com cautela.)",u:"https://recima21.com.br/recima21/en/article/view/4383"},
+ {t:"Occupational and Physical Therapy Interventions for Young Children with Developmental Central Hypotonia: An Overview of Systematic Reviews. 2025. (Evidência baixa a muito baixa; recomendações condicionais.)",u:"https://www.mdpi.com/2673-7272/5/1/14"},
+ {t:"Congress of Neurological Surgeons Systematic Review and Evidence-Based Guideline on the Management of Patients With Positional Plagiocephaly: The Role of Repositioning. Neurosurgery. 2016;79(5):E627–E629.",u:"https://pubmed.ncbi.nlm.nih.gov/27776087/"},
+ {t:"Inamdar K, Khurana S, Dusing SC. Effect of Contingency Paradigm-Based Interventions on Developmental Outcomes in Young Infants: A Systematic Review. Pediatric Physical Therapy. 2022;34(2):146–161.",u:"https://www.ovid.com/jnls/pedpt/fulltext/10.1097/pep.0000000000000873~effect-of-contingency-paradigmbased-interventions-on"},
+ {t:"Faridi MMA, Rath S, Aggarwal A. Profile of fisting in term newborns. European Journal of Paediatric Neurology. 2005;9(2):67–70. (Mão fechada e polegar cortical no recém-nascido; persistência como sinal a acompanhar.)",u:"https://pubmed.ncbi.nlm.nih.gov/15843071/"},
+ {t:"Hamer EG, Hadders-Algra M. Prognostic significance of neurological signs in high-risk infants — a systematic review. Developmental Medicine & Child Neurology. 2016;58(Suppl 4):53–60. (Persistência do Moro após a primeira infância como sinal clinicamente significativo.)",u:"https://pure.rug.nl/ws/files/36513033/Chapter_2.pdf"}
+];
+$("listaTecnicas").innerHTML = TECNICAS.map(function(tc){
+  var r = REFS[tc.refs[0]];
+  var extra = tc.refs.slice(1).map(function(i){return '<br>Também: <a href="'+REFS[i].u+'" target="_blank" rel="noopener">'+REFS[i].t+'</a>';}).join("");
+  return '<article class="card tecnica"><div class="diagrama">'+DIAGRAMAS[tc.d]+'</div><div>'
+    + '<h3>'+tc.t+'</h3><p>'+tc.como+'</p><p class="dose">'+tc.dose+'</p>'
+    + '<p class="porque">'+tc.porque+'</p>'
+    + '<p class="ref">Referência: <a href="'+r.u+'" target="_blank" rel="noopener">'+r.t+'</a>'+extra+'</p>'
+    + '</div></article>';
+}).join("");
+$("listaRefs").innerHTML = REFS.map(function(r){
+  return '<li>'+r.t+' <a href="'+r.u+'" target="_blank" rel="noopener">Abrir estudo</a></li>';
+}).join("");
+
+/* ---------- Resumo / PDF ---------- */
+function textoResumo(){
+  var c = contagens();
+  var linhas = [];
+  linhas.push("Plano de tratamento do Levi — Relatório de Evolução");
+  linhas.push("Dra. Andresa Augusto (CREFITO 409314-F) · Avaliação em 19/12/2026");
+  linhas.push("Progresso: "+c.done+" de 20 sessões ("+Math.round(c.done/20*100)+"%) · Girassol: "+c.partes+" de 20 partes");
+  PILARES.forEach(function(nome,idx){
+    var n = sessoes.filter(function(s){return s.status==="done" && s.worked.indexOf(idx)>=0;}).length;
+    linhas.push("- "+nome+": "+Math.round(n/20*100)+"%");
+  });
+  linhas.push("");
+  linhas.push("O que já foi feito:");
+  var algum = false;
+  sessoes.forEach(function(s,idx){
+    if (s.status==="done"){ algum=true;
+      linhas.push("Sessão "+(idx+1)+": feita"+(s.feeling?" · Levi "+s.feeling:"")+(s.note?" · "+s.note:""));
+    } else if (s.status==="missed"){ algum=true;
+      linhas.push("Sessão "+(idx+1)+": não foi"+(s.reason?" ("+s.reason+")":"")+(s.rescheduled?" · reagendado":" · sem reagendar"));
+    }
+  });
+  if (!algum) linhas.push("Avaliação feita e plano definido. Primeira sessão a caminho.");
+  linhas.push("");
+  linhas.push("© Dra. Andresa Augusto® — Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.");
+  linhas.push("WhatsApp (31) 99786-7911 · @dra.andresa.augustosm");
+  return linhas.join("\n");
+}
+$("btnCopiar").addEventListener("click",function(){
+  var t = textoResumo();
+  function ok(){ $("copiaOk").style.display="block"; }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(ok,function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta);
+    ta.select(); try{document.execCommand("copy"); ok();}catch(e){}
+    document.body.removeChild(ta);
+  }
+});
+function gerarPDF(){
+  var texto = textoResumo()
+    .replace(/—/g,"-").replace(/–/g,"-").replace(/·/g,"-").replace(/🌻/g,"");
+  var linhas = [];
+  texto.split("\n").forEach(function(l){
+    while (l.length>92){ var corte=l.lastIndexOf(" ",92); if(corte<40)corte=92;
+      linhas.push(l.slice(0,corte)); l=l.slice(corte+1); }
+    linhas.push(l);
+  });
+  function esc(s){return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+  var paginas=[]; var porPagina=44;
+  for (var i=0;i<linhas.length;i+=porPagina) paginas.push(linhas.slice(i,i+porPagina));
+  var objetos=[]; /* strings latin1 */
+  function obj(n,conteudo){ objetos[n]=conteudo; }
+  var nPaginas = paginas.length;
+  var kids = paginas.map(function(_,i){return (4+i*2)+" 0 R";}).join(" ");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids ["+kids+"] /Count "+nPaginas+" >>");
+  obj(3,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  paginas.forEach(function(pag,i){
+    var stream = "BT /F1 12 Tf 48 800 Td 16 TL\n";
+    pag.forEach(function(l,li){
+      stream += (li===0?"":"T* ")+"("+esc(l)+") Tj\n";
+    });
+    stream += "ET";
+    obj(4+i*2,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents "+(5+i*2)+" 0 R >>");
+    obj(5+i*2,"<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream");
+  });
+  var pdf = "%PDF-1.4\n";
+  var offsets=[0];
+  for (var n=1;n<objetos.length;n++){
+    offsets[n]=pdf.length;
+    pdf += n+" 0 obj\n"+objetos[n]+"\nendobj\n";
+  }
+  var xref = pdf.length;
+  pdf += "xref\n0 "+objetos.length+"\n0000000000 65535 f \n";
+  for (var m=1;m<objetos.length;m++){
+    var o = String(offsets[m]);
+    while(o.length<10) o="0"+o;
+    pdf += o+" 00000 n \n";
+  }
+  pdf += "trailer\n<< /Size "+objetos.length+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  var bytes = new Uint8Array(pdf.length);
+  for (var b=0;b<pdf.length;b++) bytes[b]=pdf.charCodeAt(b)&0xff;
+  var blob = new Blob([bytes],{type:"application/pdf"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "relatorio-levi.pdf";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},800);
+}
+$("btnPdf").addEventListener("click",gerarPDF);
+
+/* ---------- Início ---------- */
+selecionar(0);
+renderRelatorio();
+</script>
+</body>
+</html>
