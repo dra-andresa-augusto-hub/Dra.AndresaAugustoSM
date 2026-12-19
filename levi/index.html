@@ -164,6 +164,32 @@ body.rel-open{overflow:hidden}
 .rel-modal-topo .btn{min-height:46px}
 @media print{.rel-overlay{display:none!important}}
 
+/* Janela do PDF gerado (mesmo padrão da calculadora): as páginas aparecem
+   como imagens roláveis na tela — no iPhone, baixar em silêncio não abre nada. */
+.pdf-modal{position:fixed;inset:0;z-index:1100;display:none;background:rgba(8,22,38,.78)}
+.pdf-modal.show{display:block}
+.pdf-sheet{position:absolute;inset:0;margin:0 auto;max-width:880px;background:var(--card);color:var(--ink);
+  display:flex;flex-direction:column;
+  padding:16px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:700px){.pdf-sheet{inset:22px;border-radius:20px;box-shadow:0 18px 60px rgba(0,0,0,.45)}}
+.pdf-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+.pdf-head h2{margin:0;font-size:1.45rem;color:var(--navy);line-height:1.2}
+@media (prefers-color-scheme: dark){.pdf-head h2{color:#fff}}
+.pdf-head p{margin:4px 0 0;color:var(--muted);font-size:.97rem}
+.pdf-close{margin-left:auto;flex:none;border:2px solid var(--line);background:var(--card);color:var(--ink);
+  font-weight:800;font-size:17px;width:48px;height:48px;border-radius:50%;cursor:pointer}
+.pdf-pages{flex:1;min-height:0;margin:10px 0 14px;border:2px solid var(--line);border-radius:14px;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;background:#d7e0ec;padding:14px}
+.pdf-pages img{width:100%;height:auto;display:block;background:#fff;border-radius:4px;
+  box-shadow:0 4px 18px rgba(8,22,38,.25);margin:0 auto 14px}
+.pdf-pages img:last-child{margin-bottom:0}
+.pdf-actions{display:flex;flex-wrap:wrap;gap:10px}
+.pdf-actions .btn{flex:1;min-width:190px;min-height:56px;font-size:1.02rem}
+.pdf-actions .disabled{opacity:.45;pointer-events:none}
+.pdf-note{margin:10px 0 0;color:var(--muted);font-size:.92rem;text-align:center}
+.pdf-note strong{color:var(--ink)}
+@media print{.pdf-modal{display:none!important}}
+
 /* Marcar sessão */
 .sessoes{display:grid;grid-template-columns:repeat(10,1fr);gap:8px}
 @media(max-width:760px){.sessoes{grid-template-columns:repeat(5,1fr)}}
@@ -518,14 +544,34 @@ body.locked>.topo,body.locked>.wrap{display:none}
       </div>
 
       <div class="acoes">
-        <button class="btn ouro" id="btnPdf" type="button">Baixar PDF do relatório</button>
+        <button class="btn ouro" id="btnPdf" type="button">Abrir PDF para salvar e compartilhar</button>
         <a class="btn whats" id="btnWhatsRel" href="https://wa.me/5531997867911" target="_blank" rel="noopener">Falar com a Dra. Andresa no WhatsApp</a>
         <button class="btn claro" id="btnCopiarRel" type="button">Copiar resumo para enviar</button>
         <button class="btn claro js-fechar-relatorio" type="button">Voltar ao plano</button>
       </div>
-      <p class="nota">O PDF baixado sai igual a este relatório, com o bonequinho girassol bebê no lugar da flor.</p>
+      <p class="nota">Ao tocar no botão dourado, o PDF abre aqui na tela, página por página, para conferir, salvar e compartilhar — igual a este relatório, com o bonequinho girassol bebê no lugar da flor.</p>
       <p class="nota" id="copiaOkRel" style="display:none;color:var(--green);font-weight:800">Resumo copiado. É só colar no WhatsApp.</p>
     </div>
+    </div>
+  </div>
+
+  <!-- JANELA DO PDF GERADO: páginas como imagens roláveis + salvar/compartilhar -->
+  <div class="pdf-modal" id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
+    <div class="pdf-sheet">
+      <div class="pdf-head">
+        <div>
+          <h2 id="pdfModalTitle">PDF pronto 🌻</h2>
+          <p>Confira as páginas do relatório aqui embaixo, rolando para ver tudo. Depois toque em compartilhar para mandar pelo WhatsApp, em abrir para ver o PDF, ou em baixar para guardar no celular.</p>
+        </div>
+        <button type="button" class="pdf-close" id="pdfClose" aria-label="Fechar a janela do PDF">✕</button>
+      </div>
+      <div class="pdf-pages" id="pdfPages" tabindex="0" aria-label="Páginas do relatório gerado. Role para ver todas as páginas."></div>
+      <div class="pdf-actions">
+        <a class="btn" id="pdfOpen" href="#" target="_blank" rel="noopener">Abrir PDF</a>
+        <a class="btn ouro" id="pdfDownload" href="#" download="relatorio-levi.pdf">Baixar PDF</a>
+        <button type="button" class="btn whats" id="pdfShare">Compartilhar pelo WhatsApp</button>
+      </div>
+      <p class="pdf-note" id="pdfNote">Confira todas as páginas rolando aqui dentro. Para mandar para a família, toque em <strong>Compartilhar pelo WhatsApp</strong> e escolha o WhatsApp.</p>
     </div>
   </div>
 
@@ -1253,9 +1299,14 @@ function gerarPDF(){
   function cor(c,fill){ return c.map(function(v){return v.toFixed(3);}).join(" ")+(fill?" rg":" RG"); }
   function larguraTxt(s,size,bold){ return limpa(s).length*size*(bold?0.56:0.50); }
 
-  var paginas=[[]];
-  function op(s){ paginas[paginas.length-1].push(s); }
-  function novaPagina(){ paginas.push([]); return 782; }
+  /* Cada desenho é guardado duas vezes: como comando do PDF e como forma
+     estruturada, para a mesma página aparecer como imagem na tela. */
+  var paginas=[[]], desenhos=[[]];
+  function op(s,d){
+    paginas[paginas.length-1].push(s);
+    if (d) desenhos[desenhos.length-1].push(d);
+  }
+  function novaPagina(){ paginas.push([]); desenhos.push([]); return 782; }
 
   function ret(x,y,w,h,fill,stroke,r){
     var s="";
@@ -1277,11 +1328,12 @@ function gerarPDF(){
       s+=x+" "+y+" "+w+" "+h+" re ";
     }
     s+= fill&&stroke ? "B" : (fill ? "f" : "S");
-    op(s);
+    op(s,{t:"ret",x:x,y:y,w:w,h:h,fill:fill,stroke:stroke,r:r||0});
   }
   function linha(x1,y1,x2,y2,c,w,dashed){
     op(cor(c,false)+" "+(w||1)+" w "+(dashed?"[4 4] 0 d ":"[] 0 d ")
-      +x1.toFixed(1)+" "+y1.toFixed(1)+" m "+x2.toFixed(1)+" "+y2.toFixed(1)+" l S [] 0 d");
+      +x1.toFixed(1)+" "+y1.toFixed(1)+" m "+x2.toFixed(1)+" "+y2.toFixed(1)+" l S [] 0 d",
+      {t:"linha",x1:x1,y1:y1,x2:x2,y2:y2,c:c,w:w||1,dashed:!!dashed});
   }
   function elipse(cx,cy,rx,ry,fill,stroke,dashed,w){
     var k=0.5523, s="";
@@ -1294,15 +1346,16 @@ function gerarPDF(){
       +(cx-rx).toFixed(1)+" "+(cy-ry*k).toFixed(1)+" "+(cx-rx*k).toFixed(1)+" "+(cy-ry).toFixed(1)+" "+cx.toFixed(1)+" "+(cy-ry).toFixed(1)+" c "
       +(cx+rx*k).toFixed(1)+" "+(cy-ry).toFixed(1)+" "+(cx+rx).toFixed(1)+" "+(cy-ry*k).toFixed(1)+" "+(cx+rx).toFixed(1)+" "+cy.toFixed(1)+" c h ";
     s+= fill&&stroke ? "B" : (fill ? "f" : "S");
-    op(s+" [] 0 d");
+    op(s+" [] 0 d",{t:"elipse",cx:cx,cy:cy,rx:rx,ry:ry,fill:fill,stroke:stroke,dashed:!!dashed,w:w||1.4});
   }
   /* elipse girada, em coordenadas do desenho do mascotinho (200x250, y p/ baixo) */
   function elipseGirada(ox,oy,esc2,cx,cy,rx,ry,graus,fill,stroke,dashed){
-    var rad=graus*Math.PI/180, cos=Math.cos(rad), sin=Math.sin(rad), pts=[];
+    var rad=graus*Math.PI/180, cos=Math.cos(rad), sin=Math.sin(rad), pts=[], ptsNum=[];
     for (var i=0;i<28;i++){
       var t=i/28*2*Math.PI, px=rx*Math.cos(t), py=ry*Math.sin(t);
       var gx=cx+px*cos-py*sin, gy=cy+px*sin+py*cos;
       pts.push((ox+gx*esc2).toFixed(1)+" "+(oy+(250-gy)*esc2).toFixed(1));
+      ptsNum.push([ox+gx*esc2, oy+(250-gy)*esc2]);
     }
     var s="";
     if (fill) s+=cor(fill,true)+" ";
@@ -1310,13 +1363,14 @@ function gerarPDF(){
     s+=(dashed?"[4 4] 0 d ":"[] 0 d ")+pts[0]+" m ";
     for (var j=1;j<pts.length;j++) s+=pts[j]+" l ";
     s+="h "+(fill&&stroke?"B":(fill?"f":"S"))+" [] 0 d";
-    op(s);
+    op(s,{t:"poligono",pts:ptsNum,fill:fill,stroke:stroke,dashed:!!dashed,w:1.4});
   }
   function txt(x,y,s,size,font,c,align){
     s=limpa(s);
     if (align==="c") x-=larguraTxt(s,size,font===F.b||font===F.serif)/2;
     if (align==="r") x-=larguraTxt(s,size,font===F.b||font===F.serif);
-    op("BT /"+font+" "+size+" Tf "+cor(c,true)+" "+x.toFixed(1)+" "+y.toFixed(1)+" Td ("+esc(s)+") Tj ET");
+    op("BT /"+font+" "+size+" Tf "+cor(c,true)+" "+x.toFixed(1)+" "+y.toFixed(1)+" Td ("+esc(s)+") Tj ET",
+       {t:"txt",x:x,y:y,s:s,size:size,font:font,c:c});
   }
   function quebra(s,max){
     var palavras=limpa(s).split(/\s+/), linhas=[], atual="";
@@ -1371,14 +1425,16 @@ function gerarPDF(){
       elipse(X(125),Y(98),7.5*esc2,4.5*esc2,[0.949,0.631,0.549],null);
     }
     if (on(6)){
-      var pts=[];
+      var pts=[], ptsNum=[];
       for (var i=0;i<=12;i++){
         var t=i/12, mx=91+18*t, my=95+9*Math.sin(t*Math.PI)*0.9;
         pts.push(X(mx).toFixed(1)+" "+Y(my).toFixed(1));
+        ptsNum.push([X(mx),Y(my)]);
       }
       op(cor(on(8)?[0.200,0.125,0.059]:[0.490,0.310,0.149],false)+" "+(on(8)?2.2:1.4)+" w "
         +(on(8)?"[] 0 d ":"[3 3] 0 d ")+pts[0]+" m "
-        +pts.slice(1).map(function(q){return q+" l";}).join(" ")+" S [] 0 d");
+        +pts.slice(1).map(function(q){return q+" l";}).join(" ")+" S [] 0 d",
+        {t:"caminho",pts:ptsNum,c:on(8)?[0.200,0.125,0.059]:[0.490,0.310,0.149],w:on(8)?2.2:1.4,dashed:!on(8)});
     }
   }
 
@@ -1401,13 +1457,15 @@ function gerarPDF(){
   (function anel(cx,cy,r,frac){
     function arco(inicio,fim,c){
       if (fim<=inicio) return;
-      var pts=[], passos=Math.max(2,Math.round((fim-inicio)*48));
+      var pts=[], ptsNum=[], passos=Math.max(2,Math.round((fim-inicio)*48));
       for (var i=0;i<=passos;i++){
         var t=inicio+(fim-inicio)*i/passos, ang=Math.PI/2-t*2*Math.PI;
         pts.push((cx+r*Math.cos(ang)).toFixed(1)+" "+(cy+r*Math.sin(ang)).toFixed(1));
+        ptsNum.push([cx+r*Math.cos(ang), cy+r*Math.sin(ang)]);
       }
       op(cor(c,false)+" 13 w 1 J [] 0 d "+pts[0]+" m "
-        +pts.slice(1).map(function(q){return q+" l";}).join(" ")+" S");
+        +pts.slice(1).map(function(q){return q+" l";}).join(" ")+" S",
+        {t:"caminho",pts:ptsNum,c:c,w:13,dashed:false,round:true});
     }
     arco(0,1,[0.890,0.918,0.949]);
     arco(0,frac,GOLDL);
@@ -1528,6 +1586,11 @@ function gerarPDF(){
     pag.push("BT /F1 8.5 Tf "+cor(MUTED,true)+" 48 35 Td ("+esc("WhatsApp (31) 99786-7911 · @dra.andresa.augustosm")+") Tj ET");
     pag.push("BT /F1 8.5 Tf "+cor(MUTED,true)+" 48 23 Td ("+esc("Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.")+") Tj ET");
     pag.push("BT /F1 8.5 Tf "+cor(MUTED,true)+" 520 23 Td ("+(i+1)+"/"+paginas.length+") Tj ET");
+    desenhos[i].push({t:"linha",x1:48,y1:60,x2:547,y2:60,c:LINE,w:1,dashed:false});
+    desenhos[i].push({t:"txt",x:48,y:47,s:limpa("© Dra. Andresa Augusto® · CREFITO 409314-F · Av. Brasil, 595, sala 302 · Iguaçu · Ipatinga/MG"),size:8.5,font:F.n,c:MUTED});
+    desenhos[i].push({t:"txt",x:48,y:35,s:limpa("WhatsApp (31) 99786-7911 · @dra.andresa.augustosm"),size:8.5,font:F.n,c:MUTED});
+    desenhos[i].push({t:"txt",x:48,y:23,s:limpa("Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes."),size:8.5,font:F.n,c:MUTED});
+    desenhos[i].push({t:"txt",x:520,y:23,s:(i+1)+"/"+paginas.length,size:8.5,font:F.n,c:MUTED});
   });
 
   /* ---------- Monta o arquivo ---------- */
@@ -1564,13 +1627,111 @@ function gerarPDF(){
   var bytes=new Uint8Array(pdf.length);
   for (var b=0;b<pdf.length;b++) bytes[b]=pdf.charCodeAt(b)&0xff;
   var blob=new Blob([bytes],{type:"application/pdf"});
-  var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download="relatorio-levi.pdf";
-  document.body.appendChild(a); a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},800);
+  return {blob:blob, fname:"relatorio-levi.pdf", desenhos:desenhos};
 }
-$("btnPdf").addEventListener("click",gerarPDF);
+
+/* Desenha uma página do PDF como imagem, para conferir na tela do celular
+   (PDF embutido fica em branco no iPhone; baixar em silêncio também não abre). */
+function desenharPagina(desenho){
+  var escala=2, canvas=document.createElement("canvas");
+  canvas.width=595*escala; canvas.height=842*escala;
+  var ctx=canvas.getContext("2d");
+  ctx.scale(escala,escala);
+  ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,595,842);
+  function rgb(c){ return "rgb("+Math.round(c[0]*255)+","+Math.round(c[1]*255)+","+Math.round(c[2]*255)+")"; }
+  function Y(y){ return 842-y; }
+  function caminho(pts){
+    ctx.beginPath();
+    pts.forEach(function(pt,i){ if(i===0) ctx.moveTo(pt[0],Y(pt[1])); else ctx.lineTo(pt[0],Y(pt[1])); });
+  }
+  desenho.forEach(function(d){
+    ctx.setLineDash(d.dashed?[4,4]:[]);
+    if (d.t==="ret"){
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(d.x,Y(d.y+d.h),d.w,d.h,d.r||0);
+      else ctx.rect(d.x,Y(d.y+d.h),d.w,d.h);
+      if (d.fill){ ctx.fillStyle=rgb(d.fill); ctx.fill(); }
+      if (d.stroke){ ctx.strokeStyle=rgb(d.stroke); ctx.lineWidth=1; ctx.stroke(); }
+    } else if (d.t==="linha"){
+      ctx.beginPath(); ctx.moveTo(d.x1,Y(d.y1)); ctx.lineTo(d.x2,Y(d.y2));
+      ctx.strokeStyle=rgb(d.c); ctx.lineWidth=d.w; ctx.stroke();
+    } else if (d.t==="elipse"){
+      ctx.beginPath(); ctx.ellipse(d.cx,Y(d.cy),d.rx,d.ry,0,0,2*Math.PI);
+      if (d.fill){ ctx.fillStyle=rgb(d.fill); ctx.fill(); }
+      if (d.stroke){ ctx.strokeStyle=rgb(d.stroke); ctx.lineWidth=d.w; ctx.stroke(); }
+    } else if (d.t==="poligono"){
+      caminho(d.pts); ctx.closePath();
+      if (d.fill){ ctx.fillStyle=rgb(d.fill); ctx.fill(); }
+      if (d.stroke){ ctx.strokeStyle=rgb(d.stroke); ctx.lineWidth=d.w; ctx.stroke(); }
+    } else if (d.t==="caminho"){
+      caminho(d.pts);
+      ctx.strokeStyle=rgb(d.c); ctx.lineWidth=d.w;
+      ctx.lineCap=d.round?"round":"butt"; ctx.lineJoin="round"; ctx.stroke();
+      ctx.lineCap="butt";
+    } else if (d.t==="txt"){
+      var fonte = d.font==="F2" ? "700 "+d.size+"px Arial, sans-serif"
+        : d.font==="F3" ? "italic "+d.size+"px Arial, sans-serif"
+        : d.font==="F4" ? "700 "+d.size+"px Georgia, serif"
+        : d.font==="F5" ? "italic "+d.size+"px Georgia, serif"
+        : d.size+"px Arial, sans-serif";
+      ctx.font=fonte; ctx.fillStyle=rgb(d.c); ctx.textBaseline="alphabetic";
+      ctx.fillText(d.s,d.x,Y(d.y));
+    }
+  });
+  ctx.setLineDash([]);
+  return canvas.toDataURL("image/jpeg",0.92);
+}
+
+var pdfAtual=null;
+function mostrarPreviaPdf(resultado){
+  if (pdfAtual && pdfAtual.url) URL.revokeObjectURL(pdfAtual.url);
+  var url=URL.createObjectURL(resultado.blob);
+  pdfAtual={blob:resultado.blob,url:url,fname:resultado.fname};
+  var box=$("pdfPages");
+  box.innerHTML="";
+  resultado.desenhos.forEach(function(desenho,i){
+    var img=document.createElement("img");
+    img.src=desenharPagina(desenho);
+    img.alt="Página "+(i+1)+" do relatório de evolução do Levi";
+    box.appendChild(img);
+  });
+  box.scrollTop=0;
+  var dl=$("pdfDownload"); dl.href=url; dl.setAttribute("download",resultado.fname);
+  $("pdfOpen").href=url;
+  $("pdfNote").innerHTML="São <strong>"+resultado.desenhos.length
+    +(resultado.desenhos.length===1?" página":" páginas")
+    +"</strong>. Para mandar para a família, toque em <strong>Compartilhar pelo WhatsApp</strong> e escolha o WhatsApp. Para guardar no celular, toque em <strong>Baixar PDF</strong> ou <strong>Abrir PDF</strong> e salve por lá.";
+  $("pdfModal").classList.add("show");
+  $("pdfClose").focus();
+}
+function fecharPreviaPdf(){ $("pdfModal").classList.remove("show"); }
+$("pdfClose").addEventListener("click",fecharPreviaPdf);
+$("pdfModal").addEventListener("click",function(ev){ if(ev.target===this) fecharPreviaPdf(); });
+$("pdfShare").addEventListener("click",function(){
+  if (!pdfAtual) return;
+  var arquivo=null;
+  try { arquivo=new File([pdfAtual.blob],pdfAtual.fname,{type:"application/pdf"}); } catch(e){}
+  if (arquivo && navigator.share && navigator.canShare && navigator.canShare({files:[arquivo]})){
+    navigator.share({
+      files:[arquivo],
+      title:"Relatório de Evolução do Levi",
+      text:"Olá! Segue o relatório de evolução do Levi 🌻 Dra. Andresa Augusto — A vida acontece em movimento."
+    }).catch(function(err){
+      if (err && err.name==="AbortError") return;
+      $("pdfNote").innerHTML="Não consegui abrir o compartilhamento aqui. Toque em <strong>Baixar PDF</strong> e depois anexe o arquivo na conversa do WhatsApp.";
+    });
+  } else {
+    $("pdfNote").innerHTML="Neste aparelho o compartilhamento direto não abriu. Toque em <strong>Baixar PDF</strong>, abra o WhatsApp e anexe o arquivo baixado — ou toque em <strong>Abrir PDF</strong> e use o botão de compartilhar do próprio PDF.";
+  }
+});
+$("btnPdf").addEventListener("click",function(){
+  try { mostrarPreviaPdf(gerarPDF()); }
+  catch(e){
+    $("pdfPages").innerHTML="";
+    $("pdfNote").textContent="Não consegui montar o PDF agora. Feche esta janela e tente de novo; se continuar, avise a Dra. Andresa pelo WhatsApp.";
+    $("pdfModal").classList.add("show");
+  }
+});
 /* O relatório sequinho só abre aqui, ao apertar "Gerar PDF do relatório". */
 function abrirRelatorio(){
   renderRelatorio();
@@ -1595,7 +1756,8 @@ $("relOverlay").addEventListener("click",function(ev){
   if(ev.target===this) fecharRelatorio();
 });
 document.addEventListener("keydown",function(ev){
-  if(ev.key==="Escape" && !$("relOverlay").hidden) fecharRelatorio();
+  if(ev.key==="Escape" && $("pdfModal").classList.contains("show")) fecharPreviaPdf();
+  else if(ev.key==="Escape" && !$("relOverlay").hidden) fecharRelatorio();
 });
 $("recado").addEventListener("input",atualizarWhats);
 
