@@ -198,10 +198,20 @@ footer a{color:var(--navy2);font-weight:600;display:inline-block;padding:6px 4px
 #rptLinkWrap{display:none;text-align:center}
 .report-foot{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 20px;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:.92rem}
 .report-foot a{font-weight:600;color:var(--navy2);padding:6px 0}
+.copy-badge{display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.25em;border:1.6px solid currentColor;border-radius:50%;font-size:.82em;font-weight:800;line-height:1;vertical-align:-.18em;margin-right:.35em}
+.copyright{color:var(--muted);font-size:.85rem;line-height:1.6}
+.copyright strong{color:var(--navy)}
+footer .copyright{max-width:760px;margin:14px auto 0;padding-top:14px;border-top:1px solid var(--line)}
+.report-copyright{flex:1 1 100%;text-align:center;border-top:1px solid var(--line);padding-top:12px;margin-top:2px}
+.rpt-legenda-girassol{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+.rpt-partes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.rpt-parte{font-size:.78rem;border-radius:999px;padding:4px 10px;border:1px dashed #c3cedb;color:var(--muted);background:#fbfcfe}
+.rpt-parte.on{border:1px solid #bcd8c2;background:var(--greenbg);color:var(--green);font-weight:700}
 @media print{
   .hero::before,.hero::after,.ex .play,details.config,.simnao,.report-overlay,.pdf-card{display:none!important}
   body{background:#fff}
   .card{box-shadow:none;break-inside:avoid}
+  footer .copyright{position:fixed;left:0;right:0;bottom:0;background:#fff;text-align:center;padding:8px 12px}
 }
 </style>
 </head>
@@ -438,7 +448,7 @@ footer a{color:var(--navy2);font-weight:600;display:inline-block;padding:6px 4px
   <section class="card pdf-card" aria-labelledby="pdf-t">
     <div class="sun" aria-hidden="true">🌻</div>
     <h2 id="pdf-t">Seu plano em PDF</h2>
-    <p>Um relatório do que está sendo feito: seu girassol nascendo parte a parte, quantas das 12 sessões já foram feitas e quantas faltam, sua água do dia, os exercícios com as doses atuais e o histórico de cada sessão. Toque para abrir aqui mesmo — e, se quiser guardar, gere o PDF e salve pelo botão de compartilhar do seu celular.</p>
+    <p>Um relatório do que está sendo feito: seu girassol nascendo parte a parte, quantas das 12 sessões já foram feitas e quantas faltam, as três fases, sua água do dia, os exercícios com as doses atuais e o histórico de cada sessão. Toque para abrir aqui mesmo — e, se quiser guardar, gere o PDF e salve pelo botão de compartilhar do seu celular.</p>
     <div class="pdf-acoes">
       <button class="btn gold" id="btnRelatorio" type="button">Abrir meu relatório</button>
       <button class="btn branco" id="btnPdfRelatorio" type="button">Gerar PDF</button>
@@ -473,14 +483,16 @@ footer a{color:var(--navy2);font-weight:600;display:inline-block;padding:6px 4px
     </div>
   </section>
 
+  </div><!-- /plano -->
   <footer>
     <p class="slogan">A vida acontece em movimento 🌻</p>
     <p>Dra. Andresa Augusto · Fisioterapeuta · Registro 409314-F<br>
     Av. Brasil, 595, sala 302, Iguaçu, Ipatinga/MG ·
     <a href="https://wa.me/5531997867911" target="_blank" rel="noopener">WhatsApp 31 99786-7911</a> ·
     <a href="https://www.instagram.com/dra.andresa.augustosm" target="_blank" rel="noopener">@dra.andresa.augustosm</a></p>
+    <p class="copyright"><span class="copy-badge" role="img" aria-label="Copyright">C</span><strong>Dra. Andresa Augusto · Registro 409314-F</strong><br>
+    Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela.</p>
   </footer>
-  </div><!-- /plano -->
 </main>
 
 <div class="report-overlay" id="reportOverlay" role="dialog" aria-modal="true" aria-label="Relatório do que está sendo feito">
@@ -495,6 +507,13 @@ footer a{color:var(--navy2);font-weight:600;display:inline-block;padding:6px 4px
       Treino em casa, em Londres, com acompanhamento à distância · 12 sessões</p>
     </div>
     <div class="report-grid">
+      <div class="report-card"><h4>Como está o seu girassol</h4>
+        <div class="rpt-girassol"><div id="rptGirassol"></div>
+          <div class="rpt-stage" id="rptStage"></div>
+          <p class="nota" id="rptStageTxt" style="margin:4px 0 0"></p>
+          <p class="rpt-legenda-girassol">As partes coloridas já foram conquistadas; as clarinhas, em esboço, ainda vão nascer.</p>
+          <div class="rpt-partes" id="rptPartes" aria-label="Partes do girassol conquistadas"></div></div>
+      </div>
       <div class="report-card"><h4>Progresso das sessões</h4>
         <div class="donut-wrap">
           <div class="donut">
@@ -507,15 +526,18 @@ footer a{color:var(--navy2);font-weight:600;display:inline-block;padding:6px 4px
           <div class="legend" id="rptLegenda"></div>
         </div>
         <p class="nota" id="rptProxima" style="margin:12px 0 0"></p>
-      </div>
-      <div class="report-card"><h4>Como está o seu girassol</h4>
-        <div class="rpt-girassol"><div id="rptGirassol"></div>
-          <div class="rpt-stage" id="rptStage"></div>
-          <p class="nota" id="rptStageTxt" style="margin:4px 0 0"></p></div>
         <h4 style="margin-top:18px">Água de hoje 💧</h4>
         <div class="barra"><i id="rptAguaBarra" style="background:linear-gradient(90deg,#4a90c4,#7db8dd)"></i></div>
         <p class="nota" id="rptAguaTxt" style="margin:0"></p>
       </div>
+    </div>
+    <div class="report-card"><h4>As três fases do plano</h4>
+      <div class="fases">
+        <div class="fase"><p class="quando">Fase 1 · Semanas 1–2</p><h3>Proteger e acordar</h3><p class="nota" style="color:var(--ink)">Ativação do quadríceps sem dobrar fundo o joelho, mobilidade suave e transferência de peso sem inclinar.</p></div>
+        <div class="fase"><p class="quando">Fase 2 · Semanas 3–6</p><h3>Fortalecer sem impacto</h3><p class="nota" style="color:var(--ink)">Quadríceps, isquiotibiais, glúteos, lateral do quadril e panturrilha com carga progressiva e amplitude protegida.</p></div>
+        <div class="fase"><p class="quando">Fase 3 · Semanas 7–12</p><h3>Controlar e prevenir</h3><p class="nota" style="color:var(--ink)">Equilíbrio em uma perna, passos simétricos, marcha filmada e caminhada no plano progredindo aos poucos.</p></div>
+      </div>
+      <p class="nota" style="margin:12px 0 0">O avanço de fase é ajustado pela dra. conforme dor, inchaço, vídeos da marcha e evolução — as semanas são uma referência inicial.</p>
     </div>
     <div class="report-card"><h4>O que está sendo feito — exercícios e doses atuais</h4>
       <div id="rptExercicios"></div></div>
@@ -531,6 +553,8 @@ footer a{color:var(--navy2);font-weight:600;display:inline-block;padding:6px 4px
       <a href="https://wa.me/5531997867911" target="_blank" rel="noopener">WhatsApp 31 99786-7911</a>
       <a href="https://www.instagram.com/dra.andresa.augustosm" target="_blank" rel="noopener">@dra.andresa.augustosm</a>
       <span>Av. Brasil, 595, sala 302, Iguaçu, Ipatinga/MG</span>
+      <p class="copyright report-copyright"><span class="copy-badge" role="img" aria-label="Copyright">C</span><strong>Dra. Andresa Augusto · Registro 409314-F</strong><br>
+      Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela.</p>
     </div>
   </div></div>
 </div>
@@ -953,6 +977,19 @@ $("btnEntrar").addEventListener("click", function(){
   abrirPlano('<span class="ok">Acesso confirmado. Bem-vindo, Eurico! 🌻</span>');
 });
 
+/* rodapé © padronizado de todos os PDFs: C dentro de um círculo */
+function rodapeCopyrightPdf(doc, M, LARG, yLinha){
+  doc.setDrawColor(221,228,236); doc.setLineWidth(0.4); doc.line(M,yLinha,M+LARG,yLinha);
+  var txt="Dra. Andresa Augusto \u00b7 Registro 409314-F \u00b7 Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela.";
+  doc.setFont("helvetica","normal"); doc.setFontSize(7.6); doc.setTextColor(92,109,128);
+  var largTxt=doc.getTextWidth(txt), total=5+largTxt, x=105-total/2, y=yLinha+5.2;
+  doc.setDrawColor(92,109,128); doc.setLineWidth(0.35); doc.circle(x+1.9,y-1.25,1.9,"S");
+  doc.setFont("helvetica","bold"); doc.setFontSize(7);
+  doc.text("C",x+1.9,y+0.15,{align:"center"});
+  doc.setFont("helvetica","normal"); doc.setFontSize(7.6);
+  doc.text(txt,x+5,y);
+}
+
 /* ---------------- PDF de envio (1 página) ---------------- */
 function imagemDataURL(src){
   return new Promise(function(resolve){
@@ -1021,7 +1058,8 @@ $("btnPdf").addEventListener("click", function(){
     doc.text("Dra. Andresa Augusto · Fisioterapeuta · Registro 409314-F",105,262,{align:"center"});
     doc.text("Av. Brasil, 595, sala 302, Iguaçu, Ipatinga/MG · @dra.andresa.augustosm",105,268,{align:"center"});
     doc.setFont("times","italic"); doc.setFontSize(12); doc.setTextColor(11,35,64);
-    doc.text("A vida acontece em movimento",105,278,{align:"center"});
+    doc.text("A vida acontece em movimento",105,276,{align:"center"});
+    rodapeCopyrightPdf(doc,16,178,280.5);
     doc.save("plano-eurico-envio.pdf");
     msg.innerHTML = link
       ? '<span class="ok">PDF de 1 página gerado, com botão clicável para o link encurtado.</span>'
@@ -1076,6 +1114,11 @@ function preencherRelatorio(){
   $("rptStageTxt").textContent = r.feitas>=TOTAL_SESSOES
     ? "Seu girassol floresceu por completo. 🌻"
     : "A próxima sessão faz nascer "+PARTES[r.feitas]+". Reagendar não faz perder nenhuma parte.";
+  $("rptPartes").innerHTML=PARTES.map(function(parte,i){
+    var nome=parte.replace(/^a |^o /,"");
+    nome=nome.charAt(0).toUpperCase()+nome.slice(1);
+    return '<span class="rpt-parte'+(i<r.feitas?" on":"")+'">'+(i<r.feitas?"✓ ":"")+escHtml(nome)+'</span>';
+  }).join("");
   $("rptAguaBarra").style.width=Math.min(100,r.aguaHoje/r.metaCopos*100)+"%";
   $("rptAguaTxt").textContent=r.aguaHoje>=r.metaCopos
     ? "Meta de água de hoje completa: "+r.aguaHoje+" de "+r.metaCopos+" copos. 💧🌻"
@@ -1123,7 +1166,7 @@ function gerarPdfRelatorio(){
       var r=dadosRelatorio();
       var doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
       var M=16, LARG=210-2*M, y=0;
-      function espaco(h){ if(y+h>274){ doc.addPage(); y=18; } }
+      function espaco(h){ if(y+h>268){ doc.addPage(); y=18; } }
       function titulo(t){
         espaco(14); y+=4;
         doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.setTextColor(11,35,64);
@@ -1135,6 +1178,44 @@ function gerarPdfRelatorio(){
         doc.setTextColor(cor[0],cor[1],cor[2]);
         var linhas=doc.splitTextToSize(limpaPdf(t),LARG);
         linhas.forEach(function(l){ espaco(6); doc.text(l,M,y); y+=5.4; });
+      }
+      /* esboço do girassol: colorido = conquistado; clarinho tracejado = ainda vai nascer */
+      function girassolPdf(cx, cy, feitas){
+        function estilo(on, fill, draw){
+          doc.setFillColor(fill[0],fill[1],fill[2]);
+          doc.setDrawColor(draw[0],draw[1],draw[2]);
+          doc.setLineWidth(on?0.5:0.35);
+          if(doc.setLineDashPattern) doc.setLineDashPattern(on?[]:[1.4,1.4],0);
+        }
+        /* caule (parte 1) */
+        estilo(feitas>0,[77,138,87],[77,138,87]);
+        doc.setLineWidth(feitas>0?2.2:0.7);
+        doc.line(cx,cy+9,cx,cy+42);
+        /* folhas (partes 2 e 3) */
+        estilo(feitas>1,[111,174,114],[92,154,99]);
+        doc.ellipse(cx-10,cy+32,10,4.2,"FD");
+        estilo(feitas>2,[92,154,99],[77,138,87]);
+        doc.ellipse(cx+10,cy+25,10,4.2,"FD");
+        /* pétalas (partes 5 a 12) */
+        for(var i=0;i<8;i++){
+          var ang=i*Math.PI/4, px=cx+Math.sin(ang)*15.5, py=cy-Math.cos(ang)*15.5;
+          var on=feitas>4+i;
+          estilo(on, on?(i%2?[242,169,30]:[247,188,46]):[255,255,255], on?[201,138,20]:[180,192,206]);
+          var horiz=(i===2||i===6), vert=(i===0||i===4);
+          doc.ellipse(px,py,horiz?10:vert?5:7.5,vert?10:horiz?5:7.5,"FD");
+        }
+        /* centro (parte 4) */
+        var centroOn=feitas>3;
+        estilo(centroOn, centroOn?[138,90,51]:[255,255,255], centroOn?[110,68,35]:[180,192,206]);
+        doc.circle(cx,cy,10.5,"FD");
+        if(doc.setLineDashPattern) doc.setLineDashPattern([],0);
+        doc.setFillColor(61,39,22); doc.setDrawColor(61,39,22);
+        if(centroOn){
+          doc.circle(cx-3.6,cy-1.6,1.15,"F"); doc.circle(cx+3.6,cy-1.6,1.15,"F");
+          doc.setLineWidth(0.7); doc.lines([[2.2,1.8],[2.2,0],[2.2,-1.8]],cx-3.3,cy+2.6,[1,1],"S");
+          doc.setFillColor(232,160,160);
+          doc.circle(cx-6.8,cy+1.6,1.8,"F"); doc.circle(cx+6.8,cy+1.6,1.8,"F");
+        }
       }
       /* cabeçalho */
       doc.setFillColor(11,35,64); doc.rect(0,0,210,46,"F");
@@ -1148,21 +1229,49 @@ function gerarPdfRelatorio(){
       doc.text("Eurico · foco: prevenir e recuperar a dor do menisco · "+r.dataHoje,54,36);
       doc.text("Dra. Andresa Augusto · Fisioterapeuta · Registro 409314-F",54,42);
       y=60;
-      /* resumo */
-      titulo("Resumo");
-      texto(r.feitas+" de "+TOTAL_SESSOES+" sessões feitas ("+r.pct+"%) · "+r.faltam+" ainda faltam"+
+      /* abertura padronizada: esboço do girassol + progresso */
+      titulo("Seu girassol e seu progresso");
+      espaco(94);
+      var boxY=y;
+      doc.setDrawColor(221,228,236); doc.setLineWidth(0.4);
+      doc.roundedRect(M,boxY,58,88,4,4,"S");
+      girassolPdf(M+29,boxY+32,r.feitas);
+      doc.setFont("helvetica","bold"); doc.setFontSize(10.5); doc.setTextColor(11,35,64);
+      doc.text(r.feitas+" de "+TOTAL_SESSOES+" partes",M+29,boxY+83,{align:"center"});
+      var rx=M+64, rw=LARG-64, ry=boxY+5;
+      function textoCol(t,tam,cor,negrito){
+        doc.setFont("helvetica",negrito?"bold":"normal"); doc.setFontSize(tam);
+        doc.setTextColor(cor[0],cor[1],cor[2]);
+        doc.splitTextToSize(limpaPdf(t),rw).forEach(function(l){ doc.text(l,rx,ry); ry+=5.2; });
+        ry+=1.5;
+      }
+      textoCol(r.feitas+" de "+TOTAL_SESSOES+" sessões feitas ("+r.pct+"%) · "+r.faltam+" ainda faltam"+
         (r.nao?" · "+r.nao+" marcada(s) como não feita(s)":""),12,[11,35,64],true);
-      espaco(10);
-      doc.setFillColor(232,237,243); doc.roundedRect(M,y,LARG,5,2.5,2.5,"F");
-      if(r.pct>0){ doc.setFillColor(196,154,63); doc.roundedRect(M,y,Math.max(5,LARG*r.pct/100),5,2.5,2.5,"F"); }
-      y+=11;
-      texto(r.feitas>=TOTAL_SESSOES
+      doc.setFillColor(232,237,243); doc.roundedRect(rx,ry,rw,5,2.5,2.5,"F");
+      if(r.pct>0){ doc.setFillColor(196,154,63); doc.roundedRect(rx,ry,Math.max(5,rw*r.pct/100),5,2.5,2.5,"F"); }
+      ry+=10;
+      textoCol(r.feitas>=TOTAL_SESSOES
         ? "Girassol completo: as 12 partes nasceram. Agora é manter e colher o movimento."
-        : "Girassol com "+r.feitas+" de "+TOTAL_SESSOES+" partes. A próxima sessão"+
+        : "As partes coloridas do esboço já foram conquistadas; as clarinhas ainda vão nascer. A próxima sessão"+
           (r.proxima?" (nº "+r.proxima+(r.sessoes[r.proxima-1].data?", "+fmtData(r.sessoes[r.proxima-1].data):"")+")":"")+
-          " faz nascer "+PARTES[r.feitas]+". Reagendar não faz perder nenhuma parte.",11,[22,40,61]);
-      texto("Água de hoje: "+r.aguaHoje+" de "+r.metaCopos+" copos (cada copo com cerca de "+r.copoMl+" ml).",11,[22,40,61]);
+          " faz nascer "+PARTES[r.feitas]+". Reagendar não faz perder nenhuma parte.",10.5,[22,40,61]);
+      var conquistadas=PARTES.slice(0,r.feitas).map(function(x){ return x.replace(/^a |^o /,""); });
+      textoCol(r.feitas?("Já conquistado: "+conquistadas.join(", ")+"."):"Nenhuma parte conquistada ainda: a primeira sessão planta o caule.",10.5,[62,125,78],!!r.feitas);
+      textoCol("Água de hoje: "+r.aguaHoje+" de "+r.metaCopos+" copos (cada copo com cerca de "+r.copoMl+" ml).",10.5,[22,40,61]);
+      y=boxY+92;
       texto("O foco do plano é proteger e recuperar o menisco: fortalecer coxa, quadril e panturrilha para tirar impacto do joelho e corrigir as compensações da marcha, sem torção, sem flexão profunda sob carga e sem impacto.",11,[92,109,128]);
+      /* fases */
+      titulo("As três fases do plano");
+      [
+        ["Fase 1 · Semanas 1-2 - Proteger e acordar","Ativação do quadríceps sem dobrar fundo o joelho, mobilidade suave e transferência de peso sem inclinar."],
+        ["Fase 2 · Semanas 3-6 - Fortalecer sem impacto","Quadríceps, isquiotibiais, glúteos, lateral do quadril e panturrilha com carga progressiva e amplitude protegida."],
+        ["Fase 3 · Semanas 7-12 - Controlar e prevenir","Equilíbrio em uma perna, passos simétricos, marcha filmada e caminhada no plano progredindo aos poucos."]
+      ].forEach(function(f){
+        texto(f[0],11,[11,35,64],true);
+        texto(f[1],10.5,[92,109,128]);
+        y+=1.5;
+      });
+      texto("O avanço de fase é ajustado pela dra. conforme dor, inchaço, vídeos da marcha e evolução - as semanas são uma referência inicial.",10,[92,109,128]);
       /* exercícios */
       titulo("O que está sendo feito - exercícios e doses atuais");
       EXERCICIOS.forEach(function(ex){
@@ -1193,17 +1302,17 @@ function gerarPdfRelatorio(){
         });
       }
       if(imgs[1]){ espaco(34); doc.addImage(imgs[1],"PNG",88,y,34,34); y+=38; }
-      /* rodapé em todas as páginas */
+      /* rodapé em todas as páginas, com o © padronizado */
       var total=doc.getNumberOfPages();
       for(var p=1;p<=total;p++){
         doc.setPage(p);
-        doc.setDrawColor(221,228,236); doc.setLineWidth(0.4); doc.line(M,282,M+LARG,282);
+        rodapeCopyrightPdf(doc,M,LARG,276);
         doc.setFont("times","italic"); doc.setFontSize(10.5); doc.setTextColor(11,35,64);
-        doc.text("A vida acontece em movimento",M,288);
+        doc.text("A vida acontece em movimento",M,288.5);
         doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(92,109,128);
-        doc.text("WhatsApp 31 99786-7911 · @dra.andresa.augustosm",105,288,{align:"center"});
-        doc.link(62,283,86,7,{url:"https://wa.me/5531997867911"});
-        doc.text(p+" de "+total,M+LARG,288,{align:"right"});
+        doc.text("WhatsApp 31 99786-7911 · @dra.andresa.augustosm",118,288.5,{align:"center"});
+        doc.link(75,283.5,86,7,{url:"https://wa.me/5531997867911"});
+        doc.text(p+" de "+total,M+LARG,288.5,{align:"right"});
       }
       var blob=doc.output("blob");
       if(ultimoPdfUrl) URL.revokeObjectURL(ultimoPdfUrl);
