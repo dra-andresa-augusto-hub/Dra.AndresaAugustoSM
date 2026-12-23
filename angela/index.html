@@ -369,7 +369,7 @@ footer b{color:#fff}footer .slogan{font-family:Lora,serif;font-style:italic;colo
 <p style="margin:0 0 6px"><b>Dra. Andresa Augusto</b> · Fisioterapeuta · CREFITO 409314-F</p>
 <p style="margin:0 0 6px">Av. Brasil, 595, sala 302, Iguaçu — Ipatinga/MG · WhatsApp 31 99786-7911</p>
 <p class="slogan" style="margin:0 0 10px">A vida acontece em movimento 🌻</p>
-<p style="margin:0;font-size:.85rem">© Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.</p>
+<p style="margin:0;font-size:.85rem">©® Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.</p>
 </div></footer>
 
 <div class="rel-overlay" id="relOverlay" hidden>
@@ -554,7 +554,7 @@ function relHTML(){
   +'<div class="rel-box" style="margin-top:14px"><h3>Sessões</h3><ul style="margin:0;padding-left:1.2rem">'+linhas+'</ul>'
   +'<h3 style="margin-top:14px">Evolução registrada — 22/12/2026</h3>'
   +'<p>Liberação de panturrilha, drenagem linfática nos dois membros inferiores, mobilidade de tornozelo, laserterapia e liberação da fáscia plantar, mobilidade ativa joelho até a parede.</p></div>'
-  +'<p style="color:#5b6b7d;font-size:.85rem;margin:14px 0 0">Av. Brasil, 595, sala 302, Iguaçu — Ipatinga/MG · WhatsApp 31 99786-7911<br>A vida acontece em movimento 🌻<br>© Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.</p>';
+  +'<p style="color:#5b6b7d;font-size:.85rem;margin:14px 0 0">Av. Brasil, 595, sala 302, Iguaçu — Ipatinga/MG · WhatsApp 31 99786-7911<br>A vida acontece em movimento 🌻<br>©® Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.</p>';
 }
 $("abrirRel").onclick=function(){
   $("relCorpo").innerHTML=relHTML();
@@ -665,7 +665,7 @@ function montaPDF(){
   y-=10;
   paragrafo("Av. Brasil, 595, sala 302, Iguaçu — Ipatinga/MG · WhatsApp 31 99786-7911",10.5,"F1",MUT,14);
   paragrafo("A vida acontece em movimento",11,"F3",OURO,15);
-  paragrafo("© Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.",9.5,"F1",MUT,13);
+  paragrafo("©® Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.",9.5,"F1",MUT,13);
   if(ops.length)paginas.push(ops.join("\n"));
   /* monta o arquivo PDF */
   var objs=[],kids=[],p;
@@ -749,6 +749,517 @@ if(window.__aguaSalva){
     $("aguaNota").textContent=coposCheios>=metaCopos?"Parabéns, Ângela! Meta de água batida! 💧🌻":coposCheios+" de "+metaCopos+" copos hoje. Cada copo = 250 ml.";}
 }
 desenhaSessoes();atualizaPainel();atualizaFlor();
+</script>
+<style>
+/* Relatório padrão sequinho (correção 23/12/2026) */
+.relpad{font-family:inherit;color:#17283c}
+.relpad-cab{background:#0b2440;color:#fff;border-radius:16px;padding:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;border-bottom:4px solid #b98a2e}
+.relpad-cab img{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:14px;padding:4px}
+.relpad-nome{font-weight:800;font-size:1.05rem}
+.relpad-reg{color:#d7e3f0;font-size:.9rem}
+.relpad-cab h2{margin:6px 0 2px;color:#fff;font-size:1.45rem}
+.relpad-cab p{margin:0;color:#d7e3f0;font-size:.92rem}
+.relpad-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.relpad-grid{grid-template-columns:1fr}}
+.relpad-card{border:1px solid #dde5ee;border-radius:16px;padding:18px;margin-top:14px;background:#fff}
+.relpad-grid .relpad-card{margin-top:0}
+.relpad-card h3{margin:0 0 12px;color:#b98a2e;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.relpad-card h4{margin:14px 0 6px;color:#0b2440}
+.relpad-card p{margin:0 0 8px}
+.relpad-donut{position:relative;width:118px;margin:0 auto 12px}
+.relpad-donut-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.relpad-donut-c b{font-size:1.5rem;color:#0b2440;line-height:1}
+.relpad-donut-c span{font-size:.8rem;color:#5b6b7d}
+.relpad-barra{height:12px;background:#e9edf3;border-radius:999px;overflow:hidden;margin:8px 0}
+.relpad-barra i{display:block;height:100%;background:linear-gradient(90deg,#e8890c,#f7b500);border-radius:999px;transition:width .5s}
+.relpad-flor{text-align:center;background:#fdf3dc}
+.relpad-flor svg{max-width:100%;height:auto}
+.relpad-fase{margin-bottom:12px}
+.relpad-fase-topo{display:flex;justify-content:space-between;gap:10px}
+.relpad-atual{color:#b98a2e}
+.relpad-pilares{margin:0 0 8px;padding-left:1.2rem}
+.relpad-pilares li{margin-bottom:6px}
+.relpad-lista{margin:0;padding-left:1.2rem}
+.relpad-lista li{margin-bottom:6px}
+.relpad-mut{color:#5b6b7d}
+.relpad-proxima{font-size:1.5rem;font-weight:800;color:#0b2440;margin:0 0 4px}
+.relpad-rodape{margin-top:16px;padding-top:14px;border-top:1px solid #dde5ee;color:#5b6b7d;font-size:.88rem;text-align:center}
+.relpad-slogan{color:#b98a2e;font-style:italic}
+.relpad-overlay{position:fixed;inset:0;z-index:900;overflow-y:auto;background:rgba(8,24,43,.94);padding:18px 14px}
+.relpad-modal{max-width:820px;margin:0 auto}
+.relpad-modal-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;color:#fff;font-weight:800;margin:2px 2px 12px}
+.relpad-modal #relCorpo{background:#fff;border-radius:20px;padding:20px}
+.relpad-btn{border:0;border-radius:999px;padding:12px 18px;font-weight:800;cursor:pointer;background:#123a63;color:#fff}
+.relpad-ouro{background:linear-gradient(90deg,#e8890c,#f7b500);color:#17283c}
+.relpad-claro{background:#e9edf3;color:#0b2440}
+</style>
+<script>
+/* ===== Relatório de evolução — padrão sequinho (igual para todos os planos) =====
+   Correção 23/12/2026: barra de progresso + donut, girassol formado, fases com
+   barra, pilares, o feito conforme as marcações, cabeçalho azul-marinho com a
+   logo só símbolo, contatos só no rodapé, mesmo botão gerar PDF + WhatsApp.
+   Não muda conteúdo clínico nem marcações: lê as marcações já salvas neste
+   aparelho, na mesma chave de sempre. */
+(function(){
+"use strict";
+var CFG = {"nome": "Ângela", "arquivo": "relatorio-angela.pdf", "total": 20, "ciclo": "Ciclo de 20 sessões · terças, 10h · início 22/12/2026 · reavaliação 04/05/2027", "chave": "plano-angela-marcacoes-v1", "campo": "estado", "extra": "agua-angela", "sessoes": [{"n": 1, "d": "22/12/2026"}, {"n": 2, "d": "29/12/2026"}, {"n": 3, "d": "05/01/2027"}, {"n": 4, "d": "12/01/2027"}, {"n": 5, "d": "19/01/2027"}, {"n": 6, "d": "26/01/2027"}, {"n": 7, "d": "02/02/2027"}, {"n": 8, "d": "09/02/2027"}, {"n": 9, "d": "16/02/2027"}, {"n": 10, "d": "23/02/2027"}, {"n": 11, "d": "02/03/2027"}, {"n": 12, "d": "09/03/2027"}, {"n": 13, "d": "16/03/2027"}, {"n": 14, "d": "23/03/2027"}, {"n": 15, "d": "30/03/2027"}, {"n": 16, "d": "06/04/2027"}, {"n": 17, "d": "13/04/2027"}, {"n": 18, "d": "20/04/2027"}, {"n": 19, "d": "27/04/2027"}, {"n": 20, "d": "04/05/2027"}], "fases": [{"nome": "1 · Aliviar e mobilizar", "ini": 1, "fim": 5, "limite": 4}, {"nome": "2 · Ganhar amplitude e força", "ini": 6, "fim": 10, "limite": 9}, {"nome": "3 · Propriocepção e equilíbrio", "ini": 11, "fim": 15, "limite": 14}, {"nome": "4 · Consolidar, ciático e prevenir", "ini": 16, "fim": 20, "limite": 20}], "pilares": ["Tornozelo, panturrilha e fáscia plantar", "Propriocepção e equilíbrio progressivos", "Força progressiva", "Componente ciático — neurodinâmica suave, a confirmar na reavaliação"], "foco": "Foco: tornozelo, panturrilha e fáscia plantar, com propriocepção, equilíbrio e força progressivos.", "evolucao": {"titulo": "Evolução registrada — 22/12/2026 (Sessão 1)", "texto": "Liberação da musculatura da panturrilha; drenagem linfática nos dois membros inferiores; mobilidade de tornozelo; fascite plantar tratada com laserterapia e liberação da fáscia do pé; mobilidade ativa de tornozelo, joelho até a parede."}, "botoes": {"baixar": ["baixarRel", "baixarRel2"], "whats": ["enviarRel", "enviarRel2"], "ver": ["abrirRel"]}};
+var LOGO_B64 = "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";
+var WA = "5531997867911";
+
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function hojeISO(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+
+function lerDados(){
+  var salvo={};
+  try{salvo=JSON.parse(localStorage.getItem(CFG.chave)||"{}")||{};}catch(e){salvo={};}
+  var marks=(salvo[CFG.campo]&&typeof salvo[CFG.campo]==="object")?salvo[CFG.campo]:(CFG.marcasPadrao||{});
+  var recados=(salvo.recados&&typeof salvo.recados==="object")?salvo.recados:{};
+  var recadoUnico="";
+  var elRec=document.getElementById("recado");
+  if(CFG.recadoUnico)recadoUnico=(elRec&&elRec.value)?elRec.value.trim():(salvo.recado||"");
+  var extra={titulo:"",texto:"",feito:0,total:0};
+  if(CFG.extra==="caldo"){
+    var caldo=(salvo.caldo&&typeof salvo.caldo==="object")?salvo.caldo:{};
+    var hoje=new Date(),idx=(hoje.getDay()+6)%7,feitos=0,hojeTomou=false;
+    for(var i=0;i<7;i++){
+      var d=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()-idx+i);
+      var iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+      if(caldo[iso])feitos++;
+      if(i===idx)hojeTomou=!!caldo[iso];
+    }
+    extra={titulo:"Caldo de ossos",texto:"50 ml por dia · "+feitos+" de 7 dias marcados nesta semana"+(hojeTomou?" · hoje já tomado":""),feito:feitos,total:7};
+  }else if(CFG.extra==="agua-angela"){
+    var ag=(salvo.agua&&typeof salvo.agua==="object")?salvo.agua:{};
+    var meta=ag.metaCopos||0,copos=(ag.data===hojeISO())?(ag.coposCheios||0):0;
+    extra={titulo:"Água hoje",texto:meta?(copos+" de "+meta+" copos de 250 ml"):"Meta de água ainda não calculada no plano",feito:copos,total:meta};
+  }else if(CFG.extra==="agua-pollyana"){
+    var meta2=salvo.metaCups||8,drunk=(salvo.waterDate===new Date().toDateString())?Math.min(salvo.drunk||0,meta2):0;
+    extra={titulo:"Água hoje",texto:drunk+" de "+meta2+" copos ("+(drunk*250)+" ml)",feito:drunk,total:meta2};
+  }
+  var feitas=0,lista=[];
+  CFG.sessoes.forEach(function(s){
+    var st=marks[s.n];
+    if(st==="sim")feitas++;
+    if(st==="sim"||st==="nao"||st==="reag"||st==="remarc"||st==="rea"){
+      lista.push({n:s.n,d:s.d,st:st,recado:recados[s.n]||""});
+    }
+  });
+  var proxima=null;
+  for(var j=0;j<CFG.sessoes.length;j++){if(!marks[CFG.sessoes[j].n]){proxima=CFG.sessoes[j];break;}}
+  var faseIdx=CFG.fases.length-1;
+  for(var k=0;k<CFG.fases.length;k++){if(feitas<=CFG.fases[k].limite){faseIdx=k;break;}}
+  return {marks:marks,feitas:feitas,pct:Math.round(feitas/CFG.total*100),lista:lista,
+          proxima:proxima,faseIdx:faseIdx,extra:extra,recadoUnico:recadoUnico};
+}
+function rotuloEstado(st){return st==="sim"?"foi":st==="nao"?"não foi":"reagendada";}
+function feitasNaFase(dados,f){
+  var c=0;
+  CFG.sessoes.forEach(function(s){if(s.n>=f.ini&&s.n<=f.fim&&dados.marks[s.n]==="sim")c++;});
+  return c;
+}
+
+/* ---------- girassol (SVG do relatório na tela) ---------- */
+function florSVG(feitas,total,prefix){
+  var cx=110,cy=104,i,html="",passo=360/total;
+  html+='<defs>'
+    +'<linearGradient id="'+prefix+'-ouro" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8890c"/><stop offset=".55" stop-color="#f7b500"/><stop offset="1" stop-color="#ffd94d"/></linearGradient>'
+    +'<linearGradient id="'+prefix+'-laranja" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c75b06"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>'
+    +'<linearGradient id="'+prefix+'-palida" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e0d2ac"/><stop offset="1" stop-color="#f7f1de"/></linearGradient>'
+    +'<radialGradient id="'+prefix+'-centro" cx=".42" cy=".38" r=".85"><stop offset="0" stop-color="#96662f"/><stop offset=".6" stop-color="#6b4423"/><stop offset="1" stop-color="#4a2f14"/></radialGradient>'
+    +'<linearGradient id="'+prefix+'-folha" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#35a86b"/><stop offset="1" stop-color="#176b45"/></linearGradient></defs>';
+  html+='<circle cx="'+cx+'" cy="'+cy+'" r="99" fill="#f7ead0" opacity=".5"/>';
+  html+='<path d="M110 140 C104 182 116 222 110 266" stroke="#1d7a4f" stroke-width="8" fill="none" stroke-linecap="round"/>';
+  html+='<path d="M108 218 C74 216 52 198 45 168 C78 172 102 192 108 218 Z" fill="url(#'+prefix+'-folha)"/>';
+  html+='<path d="M112 238 C146 236 168 218 175 188 C142 192 118 212 112 238 Z" fill="url(#'+prefix+'-folha)"/>';
+  var larg=total>=26?10.5:13;
+  for(i=0;i<total;i++){
+    var ab=i<feitas;
+    html+='<path d="M0 -32 C -'+larg+' -50 -'+(larg-0.5)+' -82 0 -99 C '+(larg-0.5)+' -82 '+larg+' -50 0 -32 Z" transform="translate('+cx+' '+cy+') rotate('+(i*passo).toFixed(2)+')" fill="url(#'+prefix+(ab?"-ouro":"-palida")+')" stroke="'+(ab?"#b97e10":"#cbbf9e")+'" stroke-width="1.3"/>';
+  }
+  for(i=0;i<total;i++){
+    var ab2=i<feitas,l2=larg-2;
+    html+='<path d="M0 -28 C -'+l2+' -42 -'+(l2-0.5)+' -65 0 -79 C '+(l2-0.5)+' -65 '+l2+' -42 0 -28 Z" transform="translate('+cx+' '+cy+') rotate('+(i*passo+passo/2).toFixed(2)+')" fill="url(#'+prefix+(ab2?"-laranja":"-palida")+')" stroke="'+(ab2?"#a85a08":"#cbbf9e")+'" stroke-width="1.1" opacity=".96"/>';
+  }
+  html+='<circle cx="'+cx+'" cy="'+cy+'" r="41" fill="url(#'+prefix+'-centro)" stroke="#4a2f14" stroke-width="2"/>';
+  var cores=["#4a2f14","#6b4423","#8a5a2e","#3d2812"];
+  for(i=0;i<120;i++){
+    var rr=37*Math.sqrt((i+.5)/120),th=i*2.39996;
+    var x=cx+Math.cos(th)*rr,y=cy+Math.sin(th)*rr;
+    html+='<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="2.7" ry="1.7" transform="rotate('+(th*180/Math.PI).toFixed(0)+' '+x.toFixed(1)+' '+y.toFixed(1)+')" fill="'+cores[i%4]+'"/>';
+  }
+  html+='<ellipse cx="92" cy="85" rx="17" ry="9" transform="rotate(-25 92 85)" fill="#ffffff" opacity=".14"/>';
+  return '<svg width="200" height="248" viewBox="0 0 220 272" role="img" aria-label="Girassol de adesão: '+feitas+' de '+total+' pétalas">'+html+'</svg>';
+}
+function donutSVG(pct){
+  var c=2*Math.PI*52,feito=c*pct/100;
+  return '<svg viewBox="0 0 120 120" width="118" height="118" role="img" aria-label="'+pct+'% feito">'
+    +'<circle cx="60" cy="60" r="52" fill="none" stroke="#e9edf3" stroke-width="13"/>'
+    +'<circle cx="60" cy="60" r="52" fill="none" stroke="#f59e0b" stroke-width="13" stroke-linecap="round" stroke-dasharray="'+feito.toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 60 60)"/></svg>';
+}
+function barraHTML(pct,cor){
+  return '<div class="relpad-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%'+(cor?";background:"+cor:"")+'"></i></div>';
+}
+
+/* ---------- relatório na tela (atrás do botão) ---------- */
+function relHTML(){
+  var d=lerDados(),faltam=CFG.total-d.feitas;
+  var fasesHTML=CFG.fases.map(function(f,i){
+    var tot=f.fim-f.ini+1,fe=feitasNaFase(d,f),p=Math.round(fe/tot*100);
+    return '<div class="relpad-fase"><div class="relpad-fase-topo"><span>'+esc(f.nome)+(i===d.faseIdx?' <b class="relpad-atual">fase atual</b>':"")+'</span><b>'+fe+'/'+tot+'</b></div>'+barraHTML(p)+'</div>';
+  }).join("");
+  var pilaresHTML=CFG.pilares.map(function(p){return '<li>'+esc(p)+'</li>';}).join("");
+  var feitasHTML=d.lista.length?('<ul class="relpad-lista">'+d.lista.map(function(s){
+      return '<li><b>Sessão '+s.n+' · '+esc(s.d)+'</b> — '+rotuloEstado(s.st)+(s.recado?'<br><span class="relpad-mut">Recado: “'+esc(s.recado)+'”</span>':"")+'</li>';
+    }).join("")+'</ul>')
+    :'<p class="relpad-mut">Nenhuma sessão marcada ainda — a primeira abre o caminho. 🌻</p>';
+  var extraPct=d.extra.total?Math.round(d.extra.feito/d.extra.total*100):0;
+  return '<div class="relpad">'
+    +'<div class="relpad-cab"><img src="data:image/jpeg;base64,'+LOGO_B64+'" alt="Símbolo da Dra. Andresa Augusto">'
+    +'<div><div class="relpad-nome">Dra. Andresa Augusto</div>'
+    +'<div class="relpad-reg">Fisioterapeuta · CREFITO 409314-F</div>'
+    +'<h2>Relatório de Evolução — '+esc(CFG.nome)+'</h2>'
+    +'<p>'+esc(CFG.ciclo)+'</p></div></div>'
+    +'<div class="relpad-grid">'
+    +'<div class="relpad-card"><h3>Progresso do ciclo</h3><div class="relpad-donut">'+donutSVG(d.pct)
+    +'<div class="relpad-donut-c"><b>'+d.pct+'%</b><span>feito</span></div></div>'
+    +barraHTML(d.pct)
+    +'<p><b>'+d.feitas+' de '+CFG.total+' sessões</b> · faltam '+faltam+'</p>'
+    +'<p class="relpad-mut">Fase atual: '+esc(CFG.fases[d.faseIdx].nome)+'</p></div>'
+    +'<div class="relpad-card relpad-flor"><h3>Como está a sua flor</h3>'+florSVG(d.feitas,CFG.total,"relpadflor")
+    +'<p><b>'+d.feitas+' de '+CFG.total+' pétalas</b>'+(d.feitas>=CFG.total?" — girassol completo! 🌻":"")+'</p></div>'
+    +'</div>'
+    +'<div class="relpad-card"><h3>Fases do ciclo</h3>'+fasesHTML+'</div>'
+    +'<div class="relpad-card"><h3>Pilares do tratamento</h3><ul class="relpad-pilares">'+pilaresHTML+'</ul>'
+    +(CFG.foco?'<p class="relpad-mut">'+esc(CFG.foco)+'</p>':"")+'</div>'
+    +'<div class="relpad-card"><h3>'+esc(d.extra.titulo)+'</h3><p>'+esc(d.extra.texto)+'</p>'
+    +(d.extra.total?barraHTML(extraPct,"linear-gradient(90deg,#1d7a4f,#35a86b)"):"")+'</div>'
+    +'<div class="relpad-grid">'
+    +'<div class="relpad-card"><h3>O que já foi feito</h3>'+feitasHTML
+    +(d.recadoUnico?'<p class="relpad-mut">Recado para a Dra. Andresa: “'+esc(d.recadoUnico)+'”</p>':"")
+    +(CFG.evolucao?'<h4>'+esc(CFG.evolucao.titulo)+'</h4><p>'+esc(CFG.evolucao.texto)+'</p>':"")
+    +'</div>'
+    +'<div class="relpad-card"><h3>O que vem a seguir</h3>'
+    +(d.proxima?'<p class="relpad-proxima">Sessão '+d.proxima.n+'</p><p><b>'+esc(d.proxima.d)+'</b>'+(d.proxima.h?" · "+esc(d.proxima.h):"")+'</p>'
+      :'<p class="relpad-proxima">Ciclo completo 🌻</p><p>Reavaliação com a Dra. Andresa para os próximos passos.</p>')
+    +'</div></div>'
+    +'<div class="relpad-rodape">Av. Brasil, 595, sala 302, Iguaçu — Ipatinga/MG · WhatsApp 31 99786-7911<br>'
+    +'<span class="relpad-slogan">A vida acontece em movimento 🌻</span><br>'
+    +'©® Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.</div>'
+    +'</div>';
+}
+
+/* ---------- PDF (gerado no aparelho, mesmo padrão visual) ---------- */
+function pdfLimpa(s){
+  return String(s).replace(/[\uD800-\uDFFF]/g,"").replace(/—/g,"-").replace(/–/g,"-")
+    .replace(/[“”]/g,'"').replace(/’/g,"'").replace(/…/g,"...").replace(/✓/g,"")
+    .replace(/[^\x00-\xFF]/g,"");
+}
+function pdfEsc(s){return pdfLimpa(s).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+function montaPDF(){
+  var d=lerDados(),faltam=CFG.total-d.feitas;
+  var W=595,H=842,M=44,paginas=[],ops=[],y=0;
+  var NAVY="0.043 0.141 0.251",OURO="0.725 0.541 0.180",INK="0.090 0.157 0.235",
+      MUT="0.357 0.420 0.490",CLARO="0.843 0.890 0.941",BRANCO="1 1 1",
+      PET="0.949 0.718 0.020",PET2="0.910 0.478 0.055",PAL="0.910 0.859 0.706",
+      MARROM="0.420 0.267 0.137",VERDE="0.114 0.478 0.310",LINHA="0.867 0.898 0.933",
+      FUNDO="0.973 0.965 0.929",TRILHA="0.914 0.929 0.953";
+  function novaPagina(){if(ops.length)paginas.push(ops.join("\n"));ops=[];y=H-M-6;}
+  function ret(x,yy,w,h,fill){ops.push(fill+" rg "+x.toFixed(1)+" "+yy.toFixed(1)+" "+w.toFixed(1)+" "+h.toFixed(1)+" re f");}
+  function retBorda(x,yy,w,h){ops.push(LINHA+" RG 1 w "+x.toFixed(1)+" "+yy.toFixed(1)+" "+w.toFixed(1)+" "+h.toFixed(1)+" re S");}
+  function linha(x1,y1,x2,y2,stroke,wdt){ops.push(stroke+" RG "+wdt+" w "+x1.toFixed(1)+" "+y1.toFixed(1)+" m "+x2.toFixed(1)+" "+y2.toFixed(1)+" l S");}
+  function texto(x,yy,str,size,font,fill){ops.push("BT /"+font+" "+size+" Tf "+fill+" rg "+x.toFixed(1)+" "+yy.toFixed(1)+" Td ("+pdfEsc(str)+") Tj ET");}
+  function textoDir(xDir,yy,str,size,font,fill){
+    var larg=pdfLimpa(str).length*size*0.52;
+    texto(xDir-larg,yy,str,size,font,fill);
+  }
+  function quebra(str,max){
+    var palavras=pdfLimpa(str).split(/\s+/),linhas=[],atual="";
+    palavras.forEach(function(pal){
+      if((atual+" "+pal).trim().length>max){if(atual)linhas.push(atual);atual=pal;}
+      else atual=(atual+" "+pal).trim();
+    });
+    if(atual)linhas.push(atual);
+    return linhas;
+  }
+  function paragrafo(str,size,font,fill,lh,x,max){
+    quebra(str,max||92).forEach(function(l){
+      if(y<92)novaPagina();
+      texto(x||M,y,l,size,font,fill);y-=lh;
+    });
+  }
+  function tituloCard(x,yy,str){
+    texto(x,yy,str.toUpperCase(),9,"F2",OURO);
+    ret(x,yy-5,26,2,OURO);
+  }
+  function barra(x,yy,w,pct,cor){
+    ret(x,yy,w,9,TRILHA);
+    if(pct>0)ret(x,yy,Math.max(w*pct/100,9),9,cor||PET);
+  }
+  function elipse(cx,cy,rx,ry,angDeg,fill,stroke){
+    var a=angDeg*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a),k=0.5523;
+    function nn(v){return v.toFixed(2);}
+    ops.push("q "+nn(cos)+" "+nn(sin)+" "+nn(-sin)+" "+nn(cos)+" "+nn(cx)+" "+nn(cy)+" cm");
+    ops.push(fill+" rg "+(stroke||fill)+" RG 0.8 w");
+    ops.push(nn(rx)+" 0 m "+nn(rx)+" "+nn(k*ry)+" "+nn(k*rx)+" "+nn(ry)+" 0 "+nn(ry)+" c "
+      +nn(-k*rx)+" "+nn(ry)+" "+nn(-rx)+" "+nn(k*ry)+" "+nn(-rx)+" 0 c "
+      +nn(-rx)+" "+nn(-k*ry)+" "+nn(-k*rx)+" "+nn(-ry)+" 0 "+nn(-ry)+" c "
+      +nn(k*rx)+" "+nn(-ry)+" "+nn(rx)+" "+nn(-k*ry)+" "+nn(rx)+" 0 c "+(stroke?"B":"f"));
+    ops.push("Q");
+  }
+  function arco(cx,cy,r,frac,cor,largura){
+    ops.push("1 J");
+    var passos=72,i;
+    for(i=0;i<passos;i++){
+      var a1=(90-i*360/passos)*Math.PI/180,a2=(90-(i+1)*360/passos)*Math.PI/180;
+      linha(cx+Math.cos(a1)*r,cy+Math.sin(a1)*r,cx+Math.cos(a2)*r,cy+Math.sin(a2)*r,TRILHA,largura);
+    }
+    var n=Math.round(passos*frac);
+    for(i=0;i<n;i++){
+      var b1=(90-i*360/passos)*Math.PI/180,b2=(90-(i+1)*360/passos)*Math.PI/180;
+      linha(cx+Math.cos(b1)*r,cy+Math.sin(b1)*r,cx+Math.cos(b2)*r,cy+Math.sin(b2)*r,cor,largura);
+    }
+    ops.push("0 J");
+  }
+
+  /* cabeçalho azul-marinho com a logo só símbolo */
+  ret(0,H-98,W,98,NAVY);ret(0,H-102,W,4,OURO);
+  ops.push("q 66 0 0 66 "+M+" "+(H-84)+" cm /Im1 Do Q");
+  texto(M+80,H-42,"Dra. Andresa Augusto",15,"F2",BRANCO);
+  texto(M+80,H-59,"Fisioterapeuta · CREFITO 409314-F",10,"F1",CLARO);
+  texto(M+80,H-79,"Relatório de Evolução — "+CFG.nome,17,"F2",BRANCO);
+  textoDir(W-M,H-42,"A vida acontece",11,"F3","0.910 0.784 0.467");
+  textoDir(W-M,H-57,"em movimento",11,"F3","0.910 0.784 0.467");
+  y=H-126;
+  paragrafo(CFG.ciclo+".",11,"F1",MUT,15);
+  y-=6;
+
+  /* progresso: donut + barra */
+  var cardTopo=y,cardAlt=118;
+  ret(M,y-cardAlt,W-2*M,cardAlt,BRANCO);retBorda(M,y-cardAlt,W-2*M,cardAlt);
+  tituloCard(M+16,y-22,"Progresso do ciclo");
+  arco(M+62,y-72,34,d.pct/100,PET,11);
+  texto(M+62-(d.pct>=100?20:d.pct>=10?14:8),y-68,d.pct+"%",17,"F2",NAVY);
+  texto(M+50,y-82,"feito",8.5,"F1",MUT);
+  var bx=M+122,bw=W-M-16-bx;
+  texto(bx,y-48,d.feitas+" de "+CFG.total+" sessões realizadas",13,"F2",INK);
+  texto(bx,y-66,"Faltam "+faltam+" sessões · Fase atual: "+CFG.fases[d.faseIdx].nome,10.5,"F1",MUT);
+  barra(bx,y-88,bw,d.pct);
+  texto(bx,y-104,d.pct+"% do ciclo",10,"F2",OURO);
+  y-=cardAlt+14;
+
+  /* girassol + fases lado a lado */
+  var alt2=CFG.fases.length>=4?240:236,metade=(W-2*M-12)/2;
+  ret(M,y-alt2,metade,alt2,FUNDO);retBorda(M,y-alt2,metade,alt2);
+  tituloCard(M+16,y-22,"Como está a sua flor");
+  var cx=M+metade/2,cy=y-104,i,passo=360/CFG.total;
+  linha(cx,cy-24,cx,cy-90,VERDE,5);
+  elipse(cx-25,cy-64,21,8,32,VERDE);
+  elipse(cx+25,cy-76,21,8,-32,VERDE);
+  for(i=0;i<CFG.total;i++){
+    var a=i*passo*Math.PI/180;
+    elipse(cx+Math.sin(a)*50,cy+Math.cos(a)*50,CFG.total>=26?7.5:10,24,-i*passo,i<d.feitas?PET:PAL,OURO);
+  }
+  for(i=0;i<CFG.total;i++){
+    var a2=(i*passo+passo/2)*Math.PI/180;
+    elipse(cx+Math.sin(a2)*38,cy+Math.cos(a2)*38,CFG.total>=26?6:8,17,-(i*passo+passo/2),i<d.feitas?PET2:PAL,OURO);
+  }
+  elipse(cx,cy,30,30,0,MARROM);
+  for(i=0;i<70;i++){
+    var rr=25*Math.sqrt((i+.5)/70),th=i*2.39996;
+    elipse(cx+Math.cos(th)*rr,cy+Math.sin(th)*rr,1.9,1.3,th*180/Math.PI,i%2?"0.290 0.184 0.078":"0.541 0.353 0.180");
+  }
+  texto(cx-52,y-alt2+16,d.feitas+" de "+CFG.total+" pétalas"+(d.feitas>=CFG.total?" - completa!":""),11,"F2",NAVY);
+
+  var fx=M+metade+12;
+  ret(fx,y-alt2,metade,alt2,BRANCO);retBorda(fx,y-alt2,metade,alt2);
+  tituloCard(fx+16,y-22,"Fases do ciclo");
+  var fy=y-52;
+  CFG.fases.forEach(function(f,idx){
+    var tot=f.fim-f.ini+1,fe=feitasNaFase(d,f),p=Math.round(fe/tot*100);
+    quebra(f.nome+(idx===d.faseIdx?" (atual)":""),34).forEach(function(l){
+      texto(fx+16,fy,l,10.5,idx===d.faseIdx?"F2":"F1",INK);fy-=14;
+    });
+    barra(fx+16,fy-2,metade-70,p);
+    texto(fx+metade-46,fy+5,fe+"/"+tot,10,"F2",NAVY);
+    fy-=30;
+  });
+  y-=alt2+14;
+
+  /* pilares */
+  var altP=52+CFG.pilares.reduce(function(a,p){return a+quebra(p,86).length*15+2;},0)+(CFG.foco?quebra(CFG.foco,92).length*14+8:0);
+  if(y-altP<92)novaPagina();
+  ret(M,y-altP,W-2*M,altP,BRANCO);retBorda(M,y-altP,W-2*M,altP);
+  tituloCard(M+16,y-22,"Pilares do tratamento");
+  var py=y-46;
+  CFG.pilares.forEach(function(p){
+    elipse(M+22,py+3.5,4,4,0,OURO);
+    quebra(p,86).forEach(function(l){texto(M+34,py,l,11,"F1",INK);py-=15;});
+    py-=2;
+  });
+  if(CFG.foco){py-=2;quebra(CFG.foco,92).forEach(function(l){texto(M+16,py,l,10,"F3",MUT);py-=14;});}
+  y-=altP+14;
+
+  /* extra: caldo / água */
+  var altE=76;
+  if(y-altE<68)novaPagina();
+  ret(M,y-altE,W-2*M,altE,BRANCO);retBorda(M,y-altE,W-2*M,altE);
+  tituloCard(M+16,y-22,d.extra.titulo);
+  texto(M+16,y-44,d.extra.texto,11.5,"F1",INK);
+  if(d.extra.total)barra(M+16,y-64,W-2*M-32,Math.round(d.extra.feito/d.extra.total*100),VERDE);
+  y-=altE+14;
+
+  /* o que já foi feito + o que vem a seguir */
+  if(y<150)novaPagina();
+  tituloCard(M,y-6,"O que já foi feito");y-=30;
+  if(d.lista.length){
+    d.lista.forEach(function(s){
+      paragrafo("Sessão "+s.n+" · "+s.d+" · "+rotuloEstado(s.st),11.5,s.st==="sim"?"F2":"F1",INK,16);
+      if(s.recado)paragrafo("Recado: "+s.recado,10.5,"F3",MUT,14,M+16,86);
+    });
+  }else{
+    paragrafo("Nenhuma sessão marcada ainda - a primeira abre o caminho.",11.5,"F1",MUT,16);
+  }
+  if(d.recadoUnico){y-=4;paragrafo("Recado para a Dra. Andresa: "+d.recadoUnico,10.5,"F3",MUT,14);}
+  if(CFG.evolucao){
+    y-=8;tituloCard(M,y-6,CFG.evolucao.titulo);y-=30;
+    paragrafo(CFG.evolucao.texto,11.5,"F1",INK,16);
+  }
+  y-=8;
+  if(y<170)novaPagina();
+  tituloCard(M,y-6,"O que vem a seguir");y-=30;
+  if(d.proxima){
+    paragrafo("Sessão "+d.proxima.n+" · "+d.proxima.d+(d.proxima.h?" · "+d.proxima.h:""),12.5,"F2",NAVY,17);
+  }else{
+    paragrafo("Ciclo completo. Reavaliação com a Dra. Andresa para os próximos passos.",12,"F2",NAVY,17);
+  }
+
+  /* rodapé: contatos só aqui */
+  y-=16;
+  if(y<120)novaPagina();
+  linha(M,y,W-M,y,LINHA,1);y-=20;
+  paragrafo("Av. Brasil, 595, sala 302, Iguaçu — Ipatinga/MG · WhatsApp 31 99786-7911",10.5,"F1",MUT,14);
+  paragrafo("A vida acontece em movimento",11,"F3",OURO,15);
+  paragrafo("©® Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.",9.5,"F1",MUT,13);
+  if(ops.length)paginas.push(ops.join("\n"));
+
+  /* monta o arquivo PDF (logo embutida como JPEG) */
+  var logoBin=atob(LOGO_B64);
+  var objs=[],kids=[],pg;
+  for(pg=0;pg<paginas.length;pg++){
+    var rodape=LINHA+" RG 1 w "+M+" 52 m "+(W-M)+" 52 l S\n"
+      +"BT /F1 9 Tf "+MUT+" rg "+M+" 40 Td ("+pdfEsc("Relatório de Evolução — "+CFG.nome+" · Dra. Andresa Augusto")+") Tj ET\n"
+      +"BT /F1 9 Tf "+MUT+" rg "+(W-M-70)+" 40 Td ("+pdfEsc("Página "+(pg+1)+" de "+paginas.length)+") Tj ET";
+    var conteudo=paginas[pg]+"\n"+rodape;
+    var numPagina=7+pg*2,numConteudo=8+pg*2;
+    kids.push(numPagina+" 0 R");
+    objs[numPagina]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> /XObject << /Im1 6 0 R >> >> /Contents "+numConteudo+" 0 R >>";
+    objs[numConteudo]="<< /Length "+conteudo.length+" >>\nstream\n"+conteudo+"\nendstream";
+  }
+  objs[1]="<< /Type /Catalog /Pages 2 0 R >>";
+  objs[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+paginas.length+" >>";
+  objs[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objs[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  objs[5]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>";
+  objs[6]="<< /Type /XObject /Subtype /Image /Width 260 /Height 260 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+logoBin.length+" >>\nstream\n"+logoBin+"\nendstream";
+  var total=6+paginas.length*2,saida="%PDF-1.4\n",offsets=[],nn;
+  for(nn=1;nn<=total;nn++){offsets[nn]=saida.length;saida+=nn+" 0 obj\n"+objs[nn]+"\nendobj\n";}
+  var xref=saida.length;
+  saida+="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
+  for(nn=1;nn<=total;nn++){
+    var off=String(offsets[nn]);
+    while(off.length<10)off="0"+off;
+    saida+=off+" 00000 n \n";
+  }
+  saida+="trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  var bytes=new Uint8Array(saida.length);
+  for(nn=0;nn<saida.length;nn++)bytes[nn]=saida.charCodeAt(nn)&255;
+  return bytes;
+}
+
+/* ---------- botões: mesmo padrão em todos os planos ---------- */
+function gerarArquivo(){
+  var blob=new Blob([montaPDF()],{type:"application/pdf"});
+  var url=URL.createObjectURL(blob),arquivo=null;
+  try{arquivo=new File([blob],CFG.arquivo,{type:"application/pdf"});}catch(e){}
+  var links=document.querySelectorAll(".pdf-fallback");
+  for(var i=0;i<links.length;i++){links[i].href=url;links[i].hidden=false;}
+  return {blob:blob,url:url,arquivo:arquivo};
+}
+function podeCompartilhar(a){return !!(a&&navigator.share&&navigator.canShare&&navigator.canShare({files:[a]}));}
+function baixarPDF(){
+  var pdf=gerarArquivo();
+  if(podeCompartilhar(pdf.arquivo)){
+    navigator.share({files:[pdf.arquivo],title:"Relatório de Evolução — "+CFG.nome,
+      text:"Relatório de evolução — "+CFG.nome+" 🌻"}).catch(function(){});
+    return;
+  }
+  var a=document.createElement("a");
+  a.href=pdf.url;a.download=CFG.arquivo;
+  document.body.appendChild(a);a.click();a.remove();
+}
+function enviarWhatsApp(){
+  var pdf=gerarArquivo();
+  if(podeCompartilhar(pdf.arquivo)){
+    navigator.share({files:[pdf.arquivo],title:"Relatório de Evolução — "+CFG.nome,
+      text:"Olá, Dra. Andresa! Segue meu relatório de evolução. 🌻"}).catch(function(){});
+    return;
+  }
+  var a=document.createElement("a");
+  a.href=pdf.url;a.download=CFG.arquivo;
+  document.body.appendChild(a);a.click();a.remove();
+  window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("Olá, Dra. Andresa! Baixei meu relatório de evolução em PDF e vou anexar aqui. 🌻"),"_blank","noopener");
+}
+function abrirRelatorio(){
+  var overlay=document.getElementById("relOverlay");
+  if(!overlay){
+    overlay=document.createElement("div");
+    overlay.id="relOverlay";overlay.className="relpad-overlay";
+    overlay.innerHTML='<div class="relpad-modal"><div class="relpad-modal-topo"><span>Relatório de Evolução — '+esc(CFG.nome)+' 🌻</span>'
+      +'<span style="display:flex;gap:8px;flex-wrap:wrap">'
+      +'<button type="button" class="relpad-btn relpad-ouro" id="relpadBaixar">Gerar relatório em PDF 🌻</button>'
+      +'<button type="button" class="relpad-btn" id="relpadWhats">Enviar pelo WhatsApp</button>'
+      +'<button type="button" class="relpad-btn relpad-claro" id="relpadFechar">Fechar</button></span></div>'
+      +'<div id="relCorpo"></div>'
+      +'<p style="color:#d7e3f0;text-align:center">O botão dourado gera o PDF com as marcações de agora. Depois é só salvar e mandar no WhatsApp. 🌻</p></div>';
+    document.body.appendChild(overlay);
+    overlay.addEventListener("click",function(e){if(e.target===overlay)fecharRelatorio();});
+  }
+  var corpo=document.getElementById("relCorpo");
+  if(corpo)corpo.innerHTML=relHTML();
+  overlay.hidden=false;overlay.style.display="block";
+  document.body.classList.add("rel-open");
+  overlay.scrollTop=0;
+}
+function fecharRelatorio(){
+  var overlay=document.getElementById("relOverlay");
+  if(overlay){overlay.hidden=true;overlay.style.display="none";}
+  document.body.classList.remove("rel-open");
+}
+var ACOES={};
+CFG.botoes.baixar.forEach(function(id){ACOES[id]=baixarPDF;});
+CFG.botoes.whats.forEach(function(id){ACOES[id]=enviarWhatsApp;});
+CFG.botoes.ver.forEach(function(id){ACOES[id]=abrirRelatorio;});
+ACOES.relpadBaixar=baixarPDF;ACOES.relpadWhats=enviarWhatsApp;ACOES.relpadFechar=fecharRelatorio;
+document.addEventListener("click",function(e){
+  var el=e.target;
+  while(el&&el!==document&&!(el.id&&ACOES[el.id]))el=el.parentNode;
+  if(el&&el.id&&ACOES[el.id]){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    ACOES[el.id]();
+  }
+},true);
+/* rótulos iguais em todos os planos */
+function rotular(){
+  CFG.botoes.baixar.forEach(function(id){var b=document.getElementById(id);if(b)b.textContent="Gerar relatório em PDF 🌻";});
+  CFG.botoes.whats.forEach(function(id){var b=document.getElementById(id);if(b)b.textContent="Enviar pelo WhatsApp";});
+  CFG.botoes.ver.forEach(function(id){var b=document.getElementById(id);if(b)b.textContent="Ver o relatório";});
+  var vazio=document.getElementById("report");
+  if(vazio)vazio.style.display="none";
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",rotular);else rotular();
+window.__relPadrao={montaPDF:montaPDF,relHTML:relHTML,lerDados:lerDados,CFG:CFG};
+})();
+
 </script>
 </body>
 </html>
