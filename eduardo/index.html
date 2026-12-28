@@ -388,6 +388,7 @@ body.locked{overflow:hidden}
 .pw-wrap{position:relative}
 .pw-wrap input{padding-right:96px}
 .pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:#eef1f7;border:none;border-radius:999px;padding:9px 14px;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--navy);cursor:pointer;min-height:40px}
+.gate-code-wrap{position:relative}.gate-code-wrap input{padding-right:104px}.gate-show{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:#eef2f9;color:var(--navy);font-family:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:9px 16px;cursor:pointer;min-height:38px}
 .gate-error{display:none;background:#fdf0ef;border:1px solid #f3c6c2;color:#8c2b24;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.5}
 .gate-error.show{display:block}
 .gate-btn{width:100%}
@@ -416,12 +417,10 @@ main.wrap{max-width:860px;margin:0 auto;padding:16px 14px 40px}
     <div class="gate-title" id="gateTitle" tabindex="-1">Seu plano de acompanhamento</div>
     <p class="gate-text">Para abrir seu plano, digite seu login e o código de acesso que a dra. te passou. 🌻</p>
     <div class="gate-form">
-      <div><label for="login">Login<span class="gate-hint">Seu primeiro nome, do jeitinho que a dra. te passou.</span></label>
-      <input id="login" autocomplete="off" autocapitalize="words" placeholder="Seu nome"></div>
-      <div><label for="nasc">Seu aniversário<span class="gate-hint">Dia e mês do seu aniversário. Ex.: 01/06</span></label>
-      <input id="nasc" inputmode="numeric" autocomplete="off" placeholder="Ex.: 01/06"></div>
-      <div><label for="code">Código de acesso<span class="gate-hint">Começa com ASM, seguido de números.</span></label>
-      <input id="code" autocomplete="off" autocapitalize="characters" placeholder="ASM + números"></div>
+      <div><label for="login">Login<span class="gate-hint">Seu nome + dia e mês do seu aniversário, tudo junto e sem espaços. Ex.: Maria1503</span></label>
+      <input id="login" autocomplete="off" autocapitalize="words" placeholder="Nome + aniversário"></div>
+      <div><label for="code">Código de acesso<span class="gate-hint">Começa com ASM, seguido de números. Ex.: ASM0000</span></label>
+      <div class="gate-code-wrap"><input id="code" type="password" autocomplete="off" autocapitalize="characters" placeholder="ASM + NÚMEROS"><button class="gate-show" type="button" onclick="toggleCode(this)" aria-label="Mostrar código de acesso">Mostrar</button></div></div>
       <p class="gate-error err" id="err" role="alert" aria-live="polite"></p>
       <button class="btn btn-gold gate-btn" type="button" onclick="entrar()">Acessar meu plano</button>
     </div>
@@ -515,14 +514,14 @@ let st=JSON.parse(localStorage.getItem(KEY)||'{"marks":{},"recados":{},"agua":{}
 function save(){localStorage.setItem(KEY,JSON.stringify(st))}
 async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}}
 async function entrar(){
- const nome=document.getElementById('login').value.trim().toLowerCase();
- const nasc=document.getElementById('nasc').value.trim().replace(/\D/g,'');
+ const login=document.getElementById('login').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
  const code=document.getElementById('code').value.trim().toUpperCase();
- const okNome=nome.startsWith('eduardo'), okNasc=(nasc==='0106'||nasc==='16'||nasc==='106');
+ const okNome=login.startsWith('eduardo'), nasc=login.replace('eduardo',''), okNasc=(nasc==='0106'||nasc==='106'||nasc==='16');
  const okCode=(await sha(code))===HASH;
  if(okNome&&okNasc&&okCode){sessionStorage.setItem('eduardo-ok','1');mostrar()}
- else document.getElementById('err').textContent='Confira nome, aniversário e código e tente de novo.';
+ else document.getElementById('err').textContent='Confira login e código e tente de novo.';
 }
+function toggleCode(btn){const c=document.getElementById('code');const show=c.type==='password';c.type=show?'text':'password';btn.textContent=show?'Ocultar':'Mostrar';btn.setAttribute('aria-label',show?'Ocultar código de acesso':'Mostrar código de acesso');c.focus()}
 function mostrar(){document.getElementById('gate').style.display='none';document.getElementById('app').style.display='block';render()}
 if(sessionStorage.getItem('eduardo-ok')==='1')mostrar();
 function sunflower(done){
