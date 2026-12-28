@@ -485,6 +485,14 @@ main.wrap{max-width:860px;margin:0 auto;padding:16px 14px 40px}
 <div class="alert"><b>Minha orientação agora:</b> sem cargas axiais e sem carga excessiva acima da linha do ombro por enquanto. Dor até 3 de 10 pode continuar; acima de 5, pare e me avise no WhatsApp.</div>
 </section>
 
+<section class="card progress-card"><div class="pc-label">Seu progresso no plano</div><h2>O esboço do seu girassol</h2><p>Esse é o seu girassol. Conforme os atendimentos que você me disser que foi, vai aparecer uma pétala, até você completar todo o seu girassol. Isso significa que o plano de tratamento foi concluído. Daí será reavaliado: caso seja necessário mais algum atendimento, você será previamente avisado por mim no final da reavaliação; ou, se foi concluído com êxito, todo o tratamento até o final do plano inicial.</p>
+<div id="sun"></div>
+<p style="text-align:center" id="sunTx"></p>
+<div class="bar"><i id="mainBar"></i></div>
+<p style="text-align:center"><b id="pctDone">0% feito</b> · <span id="pctLeft">100% que falta</span></p>
+<p><b>Seu próximo atendimento:</b> <span id="nextTx"></span></p><p>É aqui que a recuperação acontece: presença, constância e um passo de cada vez. Eu atualizo seu progresso a cada atendimento.</p>
+</section>
+
 <section class="card"><h2>Sua água de hoje 💧</h2>
 <p>Coloque seu peso, sua altura e sua idade. Eu calculo sua meta e você toca nos copinhos conforme for bebendo.</p>
 <label>Seu peso (kg)</label><input id="peso" type="number" inputmode="decimal" placeholder="Ex.: 80">
@@ -507,13 +515,7 @@ main.wrap{max-width:860px;margin:0 auto;padding:16px 14px 40px}
 <div id="exs"></div>
 </section>
 
-<section class="card progress-card"><div class="pc-label">Seu progresso no plano</div><h2>O esboço do seu girassol</h2><p>Ele ainda é só um desenho apagado, do tamanho que vai ficar. A cada atendimento que você for, uma pétala dele nasce — uma a uma, até florescer por completo.</p>
-<div id="sun"></div>
-<p style="text-align:center" id="sunTx"></p>
-<div class="bar"><i id="mainBar"></i></div>
-<p style="text-align:center"><b id="pctDone">0% feito</b> · <span id="pctLeft">100% que falta</span></p>
-<p><b>Seu próximo atendimento:</b> <span id="nextTx"></span></p><p>É aqui que a recuperação acontece: presença, constância e um passo de cada vez. Eu atualizo seu progresso a cada atendimento.</p>
-<h3>Seu relatório em PDF</h3><p>Um relatório visual, com pouco texto: seu girassol florescendo pétala a pétala, quanto do plano já foi feito e quanto ainda falta. Toque para gerar e guardar pelo botão de compartilhar do seu celular.</p><button class="btn" onclick="gerarRelatorio()">Gerar relatório em PDF</button>
+<section class="card"><h3>Seu relatório em PDF</h3><p>Um relatório visual, com pouco texto: seu girassol florescendo pétala a pétala, quanto do plano já foi feito e quanto ainda falta. Toque para gerar e guardar pelo botão de compartilhar do seu celular.</p><button class="btn" onclick="gerarRelatorio()">Gerar relatório em PDF</button>
 </section>
 
 
