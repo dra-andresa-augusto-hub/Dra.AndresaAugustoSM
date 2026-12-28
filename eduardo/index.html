@@ -419,8 +419,8 @@ main.wrap{max-width:860px;margin:0 auto;padding:16px 14px 40px}
     <div class="gate-form">
       <div><label for="login">Login<span class="gate-hint">Seu nome + dia e mês do seu aniversário, tudo junto e sem espaços. Ex.: Maria1503</span></label>
       <input id="login" autocomplete="off" autocapitalize="words" placeholder="Nome + aniversário"></div>
-      <div><label for="code">Código de acesso<span class="gate-hint">Começa com ASM, seguido de números. Ex.: ASM0000</span></label>
-      <div class="gate-code-wrap"><input id="code" type="password" autocomplete="off" autocapitalize="characters" placeholder="ASM + NÚMEROS"><button class="gate-show" type="button" onclick="toggleCode(this)" aria-label="Mostrar código de acesso">Mostrar</button></div></div>
+      <div><label for="code">Código de acesso<span class="gate-hint">Começa com ASM, seguido do número. Ex.: ASM0000</span></label>
+      <div class="gate-code-wrap"><input id="code" type="password" autocomplete="off" autocapitalize="characters" placeholder="ASM + número"><button class="gate-show" type="button" onclick="toggleCode(this)" aria-label="Mostrar código de acesso">Mostrar</button></div></div>
       <p class="gate-error err" id="err" role="alert" aria-live="polite"></p>
       <button class="btn btn-gold gate-btn" type="button" onclick="entrar()">Acessar meu plano</button>
     </div>
