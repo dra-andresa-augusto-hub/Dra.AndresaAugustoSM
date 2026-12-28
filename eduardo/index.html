@@ -419,7 +419,7 @@ main.wrap{max-width:860px;margin:0 auto;padding:16px 14px 40px}
     <div class="gate-form">
       <div><label for="login">Login<span class="gate-hint">Seu nome + dia e mês do seu aniversário, tudo junto e sem espaços. Ex.: Maria1503</span></label>
       <input id="login" autocomplete="off" autocapitalize="words" placeholder="Nome + aniversário"></div>
-      <div><label for="code">Código de acesso<span class="gate-hint">Começa com ASM, seguido do número. Ex.: ASM0000</span></label>
+      <div><label for="code">Código de acesso<span class="gate-hint">É o código que a dra. te passou no PDF de envio.</span></label>
       <div class="gate-code-wrap"><input id="code" type="password" autocomplete="off" autocapitalize="characters" placeholder="ASM + número"><button class="gate-show" type="button" onclick="toggleCode(this)" aria-label="Mostrar código de acesso">Mostrar</button></div></div>
       <p class="gate-error err" id="err" role="alert" aria-live="polite"></p>
       <button class="btn btn-gold gate-btn" type="button" onclick="entrar()">Acessar meu plano</button>
@@ -470,7 +470,7 @@ main.wrap{max-width:860px;margin:0 auto;padding:16px 14px 40px}
 <ul>
 <li>Dor de <b>0 a 3 de 10</b> durante o exercício: pode continuar.</li>
 <li>Dor de <b>4 a 5 de 10</b>: só continue se voltar ao normal em até 24 horas.</li>
-<li>Dor <b>acima de 5</b>, dor que piora no dia seguinte ou dor noturna nova: reduza a carga e avise a Dra. Andresa na caixinha de recado.</li>
+<li>Dor <b>acima de 5</b>, dor que piora no dia seguinte ou dor noturna nova: reduza a carga e avise a Dra. Andresa pelo WhatsApp.</li>
 </ul>
 </section>
 
@@ -482,14 +482,14 @@ main.wrap{max-width:860px;margin:0 auto;padding:16px 14px 40px}
 </section>
 
 <section class="card"><h2>Seus atendimentos, um a um</h2>
-<p>É aqui que a recuperação acontece: presença, constância e um passo de cada vez. Em cada atendimento, marque <b>sim</b>, <b>não</b> ou <b>reagendamos</b> e, se quiser, deixe um recado para a dra. Andresa. As marcações ficam salvas neste aparelho, mesmo fechando e abrindo o plano de novo.</p>
+<p>É aqui que a recuperação acontece: presença, constância e um passo de cada vez. Em cada atendimento, marque <b>sim</b>, <b>não</b> ou <b>reagendamos</b> e, se quiser, deixe uma anotação para mostrar à dra. Andresa no atendimento. Atenção: marcações e anotações ficam salvas só neste aparelho — elas não são enviadas para a dra. Para falar com ela, use o WhatsApp. As marcações ficam salvas neste aparelho, mesmo fechando e abrindo o plano de novo.</p>
 <div class="grid" id="sessions"></div>
 </section>
 
-<section class="card"><h2>Sua meta de água</h2><p>Eduardo, beber água ao longo do dia também faz parte do seu cuidado. <b>Marque aqui cada copo que você beber hoje</b> — toque no copinho. Logo abaixo, coloque seu peso, sua idade e sua altura para descobrir <b>quantos copos são a sua meta do dia</b>. Um copo de cada vez, sem pressa. 🌻</p>
+<section class="card"><h2>Sua meta de água</h2><p>Eduardo, beber água ao longo do dia também faz parte do seu cuidado. <b>Marque aqui cada copo que você beber hoje</b> — toque no copinho. Logo abaixo, coloque seu peso e sua idade para descobrir <b>quantos copos são a sua meta do dia</b>. Um copo de cada vez, sem pressa. 🌻</p>
 <label>Seu peso (kg)</label><input id="peso" type="number" inputmode="decimal" placeholder="Ex.: 80">
 <label>Sua idade (anos)</label><input id="idade" type="number" inputmode="numeric" placeholder="Ex.: 40">
-<label>Sua altura (cm)</label><input id="altura" type="number" inputmode="numeric" placeholder="Ex.: 175">
+<label>Sua altura (cm, opcional — fica registrada, não muda a conta)</label><input id="altura" type="number" inputmode="numeric" placeholder="Ex.: 175">
 <button class="btn2" onclick="calcAgua()">Calcular minha meta</button>
 <p id="aguaTx">Preencha uma vez e a página guarda neste aparelho. A conta é uma estimativa geral, cerca de 35 ml de água por kg de peso por dia, ajustada pela idade. Se a dra. Andresa ou sua equipe médica te passou outra quantidade, vale a deles — fale com a dra. antes de mudar.</p>
 <div class="cups" id="cups"></div>
@@ -517,7 +517,7 @@ async function entrar(){
  const login=document.getElementById('login').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
  const code=document.getElementById('code').value.trim().toUpperCase();
  const okNome=login.startsWith('eduardo'), nasc=login.replace('eduardo',''), okNasc=(nasc==='0106'||nasc==='106'||nasc==='16');
- const okCode=(await sha(code))===HASH;
+ const codeNorm=code.replace(/\s+/g,''); const codeAlt=codeNorm.startsWith('ASM')?('ASM-'+codeNorm.slice(3).replace(/^-/,'')):codeNorm; const okCode=((await sha(codeNorm))===HASH)||((await sha(codeAlt))===HASH);
  if(okNome&&okNasc&&okCode){sessionStorage.setItem('eduardo-ok','1');mostrar()}
  else document.getElementById('err').textContent='Confira login e código e tente de novo.';
 }
@@ -546,7 +546,7 @@ function render(){
   const div=document.createElement('div');div.className='sess '+(m==='sim'?'done':m==='nao'?'no':m==='re'?'re':'');
   div.innerHTML='<b>Atendimento '+s.n+'</b><small>'+s.dia+', '+s.data+' às 9h</small><p>'+s.foco+'</p>'+
    '<div class="mark">'+[['sim','Sim, fui'],['nao','Não fui'],['re','Reagendamos']].map(o=>'<button class="'+(m===o[0]?'sel':'')+'" onclick="marcar('+s.n+',\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
-   '<textarea rows="2" placeholder="Recado para a Dra. Andresa (opcional)" onchange="recado('+s.n+',this.value)">'+(st.recados[s.n]||'')+'</textarea>';
+   '<textarea rows="2" placeholder="Anotação para mostrar à dra. no atendimento (opcional, fica só neste aparelho)" oninput="recado('+s.n+',this.value)">'+(st.recados[s.n]||'')+'</textarea>';
   box.appendChild(div);
  });
  renderAgua();
