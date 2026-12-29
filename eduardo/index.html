@@ -686,4 +686,330 @@ function gerarRelatorio(){
  const blob=new Blob([bytes],{type:'application/pdf'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='relatorio-evolucao-eduardo.pdf';document.body.appendChild(a);a.click();a.remove();
 }
-</script></body></html>
+</script>
+<script type="module">
+// ============================================================================
+// Sync Firebase do plano do Eduardo (projeto asm-pacientes, Spark).
+// Bloco injetado no fim do eduardo/index.html publicado — não muda link,
+// login, código, ordem das telas nem o padrão aprovado (girassol acima da
+// água, quadradinhos, WhatsApp, PDF). O plano continua salvando primeiro no
+// aparelho (localStorage, como antes); este bloco só sincroniza por cima.
+//
+// Como funciona: ao entrar com login+código, traduz para a conta de
+// e-mail/senha disfarçada pré-criada (senha = código) e sincroniza
+//   pacientes/eduardo0106/estado/atual  { marks, agua, versao, ... }
+//   pacientes/eduardo0106/recados/*     (subcoleção, painel lê)
+// conforme firestore.rules.spark: marks {n:{status:'sim'|'nao'|'reagendamos',
+// em, recado, recadoEm}} e agua {'AAAA-MM-DD':copos, _dia,_meta,_litros,
+// _peso,_altura,_idade} para a calculadora voltar igual em outro aparelho.
+//
+// Se os documentos codes/pacientes ainda não existirem (admin sem e-mail
+// verificado) ou a rede falhar, o plano segue local, sem travar a entrada —
+// e sincroniza sozinho no próximo login depois que os documentos existirem.
+// Se este aparelho já sincronizou um dia e o Firestore passar a negar
+// (bloqueio no painel), a tela de acesso bloqueado aparece.
+// ============================================================================
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import {
+  getAuth, signInWithEmailAndPassword, signOut,
+  setPersistence, browserLocalPersistence, onAuthStateChanged,
+} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import {
+  getFirestore, doc, getDocFromServer, onSnapshot, setDoc,
+  collection, addDoc, serverTimestamp,
+} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyAbOssvmq6BFnE4jqxIBRDFi-IU1Jz2KEo',
+  authDomain: 'asm-pacientes.firebaseapp.com',
+  projectId: 'asm-pacientes',
+  storageBucket: 'asm-pacientes.firebasestorage.app',
+  messagingSenderId: '1010733487433',
+  appId: '1:1010733487433:web:2bf541a81b6406ebd73698',
+};
+const LOGIN = 'eduardo0106';
+const EMAIL = LOGIN + '@pacientes.asm-pacientes.firebaseapp.com';
+const META_KEY = 'eduardo-sync-v1';
+
+const app = getApps().find((a) => a.name === 'paciente-eduardo')
+  || initializeApp(FIREBASE_CONFIG, 'paciente-eduardo');
+const auth = getAuth(app);
+const db = getFirestore(app);
+const refEstado = doc(db, 'pacientes', LOGIN, 'estado', 'atual');
+setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+// ---- metadados locais de sync (carimbos por marcação/recado/água) ----
+function lerMeta() {
+  try { return JSON.parse(localStorage.getItem(META_KEY) || '{}'); }
+  catch { return {}; }
+}
+let meta = Object.assign(
+  { marksEm: {}, recadosEm: {}, aguaEm: null, sincronizado: false, recadosEnviados: {} },
+  lerMeta());
+function salvarMeta() {
+  try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch {}
+}
+
+let syncPronto = false;       // Auth ok + estado legível/gravável
+let tentando = false;
+let ultimaTentativa = 0;
+let aplicandoRemoto = false;
+let pararSnapshot = null;
+let timerPush = null;
+let timerRecados = null;
+let anterior = JSON.parse(JSON.stringify(st));
+
+const agoraISO = () => new Date().toISOString();
+const statusRemoto = (v) => (v === 're' ? 'reagendamos' : v);
+const statusLocal = (v) => (v === 'reagendamos' ? 're' : v);
+
+// ---- payload estado/atual a partir do st do plano ----
+function payload() {
+  const marks = {};
+  const ns = new Set([...Object.keys(st.marks || {}), ...Object.keys(st.recados || {})]);
+  ns.forEach((n) => {
+    const status = statusRemoto(st.marks?.[n] || '');
+    const recado = st.recados?.[n] || '';
+    if (!status && !recado) return;
+    if (!meta.marksEm[n]) meta.marksEm[n] = agoraISO();
+    marks[n] = {
+      status: status || '',
+      em: meta.marksEm[n],
+      recado,
+      recadoEm: meta.recadosEm[n] || null,
+    };
+  });
+  const a = st.agua || {};
+  const agua = {};
+  if (a.dia) agua[a.dia] = Number(a.feitos) || 0;
+  agua._dia = a.dia || null;
+  agua._meta = a.meta ?? null;
+  agua._litros = a.litros ?? null;
+  agua._peso = a.peso ?? null;
+  agua._altura = a.altura ?? null;
+  agua._idade = a.idade ?? null;
+  salvarMeta();
+  return { marks, agua, versao: 1 };
+}
+
+// ---- funde o remoto no st local; devolve true se algo local precisa subir ----
+function fundirRemoto(remoto) {
+  let precisaSubir = false;
+  const rMarks = remoto.marks || {};
+  const ns = new Set([
+    ...Object.keys(st.marks || {}), ...Object.keys(st.recados || {}),
+    ...Object.keys(rMarks),
+  ]);
+  ns.forEach((n) => {
+    const r = rMarks[n];
+    if (!r) { if (st.marks?.[n] || st.recados?.[n]) precisaSubir = true; return; }
+    // status: vence o carimbo mais novo; sem carimbo local, o remoto vence
+    const lEm = meta.marksEm[n];
+    if (!st.marks?.[n] || (r.em && (!lEm || r.em >= lEm))) {
+      st.marks[n] = statusLocal(r.status || '');
+      if (r.em) meta.marksEm[n] = r.em;
+    } else if (statusRemoto(st.marks[n]) !== (r.status || '')) precisaSubir = true;
+    // recado: idem, pelo carimbo do recado
+    const lrEm = meta.recadosEm[n];
+    if (!st.recados?.[n] || (r.recadoEm && (!lrEm || r.recadoEm >= lrEm))) {
+      st.recados[n] = r.recado || '';
+      if (r.recadoEm) meta.recadosEm[n] = r.recadoEm;
+    } else if ((st.recados[n] || '') !== (r.recado || '')) precisaSubir = true;
+  });
+
+  // água: meta/calculadora de quem tiver; copos do dia corrente
+  const rAgua = remoto.agua || {};
+  const hoje = new Date().toISOString().slice(0, 10);
+  const rDia = rAgua._dia || Object.keys(rAgua).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().pop() || null;
+  const rFeitos = rDia ? Number(rAgua[rDia]) || 0 : 0;
+  const l = st.agua || {};
+  const remotoAtualizado = remoto.atualizadoEm?.toMillis?.() || 0;
+  const localAguaEm = meta.aguaEm ? Date.parse(meta.aguaEm) : 0;
+  const localVazia = !l.meta && !(Number(l.feitos) > 0);
+  if (rAgua._meta != null && (localVazia || !l.meta || remotoAtualizado >= localAguaEm)) {
+    l.meta = rAgua._meta; l.litros = rAgua._litros;
+    l.peso = rAgua._peso; l.altura = rAgua._altura; l.idade = rAgua._idade;
+  } else if (l.meta && rAgua._meta !== l.meta) precisaSubir = true;
+  if (rDia === hoje && l.dia === hoje) {
+    if (localVazia || remotoAtualizado >= localAguaEm) l.feitos = rFeitos;
+    else if ((Number(l.feitos) || 0) !== rFeitos) precisaSubir = true;
+  } else if (rDia === hoje && l.dia !== hoje) {
+    l.dia = hoje; l.feitos = rFeitos;
+  } else if (l.dia === hoje && rDia !== hoje && (Number(l.feitos) || 0) > 0) {
+    precisaSubir = true;
+  }
+  st.agua = l;
+  return precisaSubir;
+}
+
+function redesenhar() {
+  const digitando = document.activeElement?.tagName === 'TEXTAREA';
+  if (!digitando) { render(); }
+  renderAgua();
+}
+
+function aplicarRemoto(remoto) {
+  const antes = JSON.stringify(st);
+  const precisaSubir = fundirRemoto(remoto);
+  salvarMeta();
+  if (JSON.stringify(st) !== antes) {
+    aplicandoRemoto = true;
+    try { saveOriginal(); } finally { aplicandoRemoto = false; }
+    anterior = JSON.parse(JSON.stringify(st));
+    redesenhar();
+  }
+  if (precisaSubir) agendarPush(300);
+}
+
+// ---- gravação no Firestore ----
+async function pushAgora() {
+  if (!syncPronto) return;
+  try {
+    await setDoc(refEstado, {
+      ...payload(),
+      atualizadoEm: serverTimestamp(),
+      ultimoAcessoEm: serverTimestamp(),
+    }, { merge: true });
+    meta.sincronizado = true;
+    salvarMeta();
+    agendarRecados();
+  } catch (e) {
+    if (e?.code === 'permission-denied') aoNegar();
+  }
+}
+function agendarPush(ms = 800) {
+  if (!syncPronto) return;
+  clearTimeout(timerPush);
+  timerPush = setTimeout(pushAgora, ms);
+}
+
+// Recados para a subcoleção que o painel lê (uma vez por texto, sem repetir
+// a cada tecla: espera parar de digitar e só manda o que mudou).
+function agendarRecados() {
+  clearTimeout(timerRecados);
+  timerRecados = setTimeout(async () => {
+    if (!syncPronto) return;
+    for (const [n, texto] of Object.entries(st.recados || {})) {
+      const limpo = String(texto || '').trim().slice(0, 1000);
+      if (!limpo || meta.recadosEnviados[n] === limpo) continue;
+      try {
+        await addDoc(collection(db, 'pacientes', LOGIN, 'recados'), {
+          texto: limpo, sessao: Number(n),
+          criadoEm: serverTimestamp(), lido: false,
+        });
+        meta.recadosEnviados[n] = limpo;
+        salvarMeta();
+      } catch (e) {
+        if (e?.code === 'permission-denied') { aoNegar(); return; }
+      }
+    }
+  }, 2500);
+}
+
+// Firestore negou: se este aparelho já sincronizou, é bloqueio — mostra a
+// tela de bloqueado. Se nunca sincronizou, os documentos ainda não existem
+// (admin pendente): o plano segue local e tenta de novo no próximo login.
+function aoNegar() {
+  syncPronto = false;
+  if (!meta.sincronizado) return;
+  if (pararSnapshot) { pararSnapshot(); pararSnapshot = null; }
+  sessionStorage.removeItem('eduardo-ok');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('gate').style.display = 'block';
+  document.getElementById('err').textContent =
+    'Seu acesso está bloqueado no momento. Fale comigo no WhatsApp, por favor.';
+  signOut(auth).catch(() => {});
+}
+
+async function conectarEstado() {
+  if (tentando || syncPronto) return;
+  tentando = true;
+  ultimaTentativa = Date.now();
+  try {
+    const snap = await getDocFromServer(refEstado);
+    syncPronto = true;
+    if (snap.exists()) aplicarRemoto(snap.data());
+    if (!pararSnapshot) {
+      pararSnapshot = onSnapshot(refEstado, (s) => {
+        if (s.exists()) aplicarRemoto(s.data());
+      }, (e) => { if (e?.code === 'permission-denied') aoNegar(); });
+    }
+    // sobe o que houver local (primeiro acesso cria o estado; também
+    // registra o último acesso para o painel)
+    agendarPush(300);
+  } catch (e) {
+    syncPronto = false;
+    if (e?.code === 'permission-denied') aoNegar();
+    // rede/indisponível: segue local; próxima gravação tenta de novo
+  } finally { tentando = false; }
+}
+
+function usuarioAtual() {
+  return new Promise((resolve) => {
+    const parar = onAuthStateChanged(auth, (u) => { parar(); resolve(u); });
+  });
+}
+
+async function iniciarSync(codigoDigitado) {
+  try {
+    if (codigoDigitado) {
+      await signInWithEmailAndPassword(auth, EMAIL, codigoDigitado);
+    } else {
+      const u = await usuarioAtual();
+      if (!u || u.email !== EMAIL) return; // sem sessão: só local até logar
+    }
+  } catch {
+    return; // código/rede: plano local segue como antes, sem travar
+  }
+  conectarEstado();
+}
+
+// ---- envolve save(): carimba o que mudou e agenda a sincronização ----
+const saveOriginal = save;
+save = function () {
+  saveOriginal();
+  if (aplicandoRemoto) { anterior = JSON.parse(JSON.stringify(st)); return; }
+  const t = agoraISO();
+  const ns = new Set([
+    ...Object.keys(anterior.marks || {}), ...Object.keys(st.marks || {}),
+    ...Object.keys(anterior.recados || {}), ...Object.keys(st.recados || {}),
+  ]);
+  ns.forEach((n) => {
+    if ((anterior.marks?.[n] || '') !== (st.marks?.[n] || '')) meta.marksEm[n] = t;
+    if ((anterior.recados?.[n] || '') !== (st.recados?.[n] || '')) meta.recadosEm[n] = t;
+  });
+  const aA = anterior.agua || {}, aN = st.agua || {};
+  if (aA.feitos !== aN.feitos || aA.meta !== aN.meta || aA.peso !== aN.peso) {
+    meta.aguaEm = t;
+  }
+  salvarMeta();
+  anterior = JSON.parse(JSON.stringify(st));
+  if (syncPronto) agendarPush();
+  else if (auth.currentUser?.email === EMAIL && Date.now() - ultimaTentativa > 10000) {
+    conectarEstado();
+  }
+};
+
+// ---- envolve mostrar(): captura o código digitado e inicia o sync ----
+const mostrarOriginal = mostrar;
+mostrar = function () {
+  mostrarOriginal();
+  const campoCodigo = document.getElementById('code');
+  const codigo = (campoCodigo?.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (campoCodigo) campoCodigo.value = '';
+  iniciarSync(codigo || null);
+};
+
+// Sessão já aberta nesta aba (mostrar() rodou antes deste bloco carregar):
+// usa o código ainda no campo, se houver, ou retoma a sessão do Firebase
+// salva no aparelho.
+if (sessionStorage.getItem('eduardo-ok') === '1'
+    && document.getElementById('app').style.display === 'block') {
+  const campoCodigo = document.getElementById('code');
+  const codigo = (campoCodigo?.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (campoCodigo) campoCodigo.value = '';
+  iniciarSync(codigo || null);
+}
+
+</script>
+</body></html>
