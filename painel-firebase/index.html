@@ -69,10 +69,10 @@
     <div class="aviso" id="aviso-login"></div>
   </section>
 
-  <!-- ===== Verificação de e-mail (só aparece se ainda não verificado) ===== -->
+  <!-- ===== Verificação de e-mail (opcional, não bloqueia) ===== -->
   <section class="card oculto" id="tela-verificar">
-    <h2>Falta verificar seu e-mail</h2>
-    <p>Por segurança, o painel só mostra os pacientes depois que o e-mail da ASM é verificado. É uma vez só:</p>
+    <h2>Verificação de e-mail (opcional)</h2>
+    <p>O painel já abre com o seu login. Verificar o e-mail é só um reforço opcional e não bloqueia nada:</p>
     <ol class="passos">
       <li>Toque no botão abaixo — chega um e-mail de verificação no Gmail da ASM.</li>
       <li>Abra o Gmail e toque no link desse e-mail.</li>
@@ -84,7 +84,7 @@
     <div class="aviso" id="aviso-verificar"></div>
   </section>
 
-  <!-- ===== Painel (só depois de verificado) ===== -->
+  <!-- ===== Painel (admin logada) ===== -->
   <div id="tela-painel" class="oculto">
     <section class="card">
       <div class="topo">
@@ -130,7 +130,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
 // Config pública do projeto asm-pacientes (a mesma de paciente-sync-spark.js;
-// não é segredo — quem protege são as regras + e-mail verificado da admin).
+// não é segredo — quem protege são as regras + login da admin).
 const FIREBASE_CONFIG = {
   apiKey: 'AIzaSyAbOssvmq6BFnE4jqxIBRDFi-IU1Jz2KEo',
   authDomain: 'asm-pacientes.firebaseapp.com',
@@ -236,9 +236,9 @@ $('btn-atualizar').addEventListener('click', carregarPacientes);
 function mostrarTela(user) {
   const admin = !!user && user.email === EMAIL_ADMIN;
   mostrar('tela-login', !admin);
-  mostrar('tela-verificar', admin && !user.emailVerified);
-  mostrar('tela-painel', admin && user.emailVerified);
-  if (admin && user.emailVerified) carregarPacientes();
+  mostrar('tela-verificar', false);
+  mostrar('tela-painel', admin);
+  if (admin) carregarPacientes();
   if (user && !admin) {
     aviso('aviso-login', 'erro', 'Esta conta não é a da ASM. Saindo…');
     sair();
@@ -358,7 +358,7 @@ async function carregarPacientes() {
     lista.innerHTML = '';
     aviso('aviso-painel', 'erro',
       e?.code === 'permission-denied'
-        ? 'Acesso negado pelo Firebase. Se acabou de verificar o e-mail, saia e entre de novo.'
+        ? 'Acesso negado pelo Firebase. Saia, entre de novo e tente Atualizar.'
         : 'Não consegui carregar. Confira a internet e toque em Atualizar.');
   }
 }
