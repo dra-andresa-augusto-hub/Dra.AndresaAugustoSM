@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Pacientes — Dra. Andresa Augusto</title>
+<style>
+  :root{
+    --marinho:#0e2a4a; --marinho2:#163a63; --dourado:#c9a227;
+    --cinza:#eef1f5; --cinza2:#d9e0e8; --texto:#1c2b3a; --muted:#5b6b7c;
+    --verde:#1e7d4f; --vermelho:#b3261e; --ambar:#9a6a00;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cinza);color:var(--texto)}
+  header{background:var(--marinho);color:#fff;padding:18px 20px;border-bottom:4px solid var(--dourado)}
+  header h1{margin:0;font-size:1.25rem}
+  header p{margin:4px 0 0;color:#cfe0f2;font-size:.9rem}
+  main{max-width:980px;margin:0 auto;padding:18px 14px 48px}
+  .card{background:#fff;border:1px solid var(--cinza2);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 1px 4px rgba(14,42,74,.06)}
+  .card h2{margin:0 0 10px;font-size:1.05rem;color:var(--marinho)}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+  input[type=email],input[type=password],textarea{width:100%;padding:11px 12px;border:1px solid var(--cinza2);border-radius:10px;font-size:1rem;background:#fff;color:var(--texto)}
+  textarea{min-height:130px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
+  button{background:var(--marinho);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:.95rem;cursor:pointer;margin:10px 8px 0 0}
+  button:hover{background:var(--marinho2)}
+  button.dourado{background:var(--dourado);color:#231a00;font-weight:600}
+  button.claro{background:#fff;color:var(--marinho);border:1px solid var(--marinho)}
+  button.bloquear{background:var(--vermelho)}
+  button.desbloquear{background:var(--verde)}
+  button.pequeno{padding:6px 12px;font-size:.85rem;margin-top:6px}
+  button:disabled{opacity:.55;cursor:default}
+  .aviso{border-radius:10px;padding:12px 14px;margin-top:12px;font-size:.92rem;display:none}
+  .aviso.erro{display:block;background:#fdecea;color:var(--vermelho)}
+  .aviso.ok{display:block;background:#e7f4ec;color:var(--verde)}
+  .aviso.atencao{display:block;background:#fff6e0;color:var(--ambar)}
+  .passos{margin:8px 0 0;padding-left:20px;line-height:1.55}
+  .linha{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.93rem;margin-top:6px}
+  .linha b{color:var(--marinho)}
+  .selo{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:600}
+  .selo.ativo{background:#e7f4ec;color:var(--verde)}
+  .selo.bloqueado{background:#fdecea;color:var(--vermelho)}
+  .selo.livre{background:var(--cinza);color:var(--muted)}
+  .barra{height:10px;background:var(--cinza);border-radius:999px;overflow:hidden;margin-top:8px}
+  .barra>i{display:block;height:100%;background:var(--dourado)}
+  .recado{border-top:1px solid var(--cinza);padding:10px 0;font-size:.93rem}
+  .recado .quando{color:var(--muted);font-size:.82rem}
+  .recado.nao-lido{background:#fffaf0;border-radius:8px;padding-left:10px;padding-right:10px}
+  .oculto{display:none!important}
+  .topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .muted{color:var(--muted);font-size:.88rem}
+  footer{text-align:center;color:var(--muted);font-size:.82rem;padding:0 14px 30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌻 Painel de Pacientes</h1>
+  <p>Dra. Andresa Augusto · A vida acontece em movimento</p>
+</header>
+<main>
+
+  <!-- ===== Login admin ===== -->
+  <section class="card" id="tela-login">
+    <h2>Entrar</h2>
+    <label for="email">E-mail da ASM</label>
+    <input type="email" id="email" value="aasm.fisioterapia@gmail.com" autocomplete="username">
+    <label for="senha">Sua senha</label>
+    <input type="password" id="senha" autocomplete="current-password" placeholder="A senha que você definiu">
+    <button id="btn-entrar">Entrar</button>
+    <div class="aviso" id="aviso-login"></div>
+  </section>
+
+  <!-- ===== Verificação de e-mail (só aparece se ainda não verificado) ===== -->
+  <section class="card oculto" id="tela-verificar">
+    <h2>Falta verificar seu e-mail</h2>
+    <p>Por segurança, o painel só mostra os pacientes depois que o e-mail da ASM é verificado. É uma vez só:</p>
+    <ol class="passos">
+      <li>Toque no botão abaixo — chega um e-mail de verificação no Gmail da ASM.</li>
+      <li>Abra o Gmail e toque no link desse e-mail.</li>
+      <li>Volte aqui, toque em <b>Sair</b> e entre de novo com a mesma senha.</li>
+    </ol>
+    <button class="dourado" id="btn-verificar">Verificar meu e-mail</button>
+    <button class="claro" id="btn-ja-cliquei">Já cliquei no link</button>
+    <button class="claro" id="btn-sair-1">Sair</button>
+    <div class="aviso" id="aviso-verificar"></div>
+  </section>
+
+  <!-- ===== Painel (só depois de verificado) ===== -->
+  <div id="tela-painel" class="oculto">
+    <section class="card">
+      <div class="topo">
+        <h2 style="margin:0">Pacientes</h2>
+        <span>
+          <button class="claro pequeno" id="btn-atualizar">Atualizar</button>
+          <button class="claro pequeno" id="btn-sair-2">Sair</button>
+        </span>
+      </div>
+      <p class="muted" id="resumo-bancada"></p>
+      <div class="aviso" id="aviso-painel"></div>
+      <div id="lista-pacientes"></div>
+    </section>
+
+    <section class="card">
+      <h2>Criar códigos e pacientes (lista privada)</h2>
+      <p class="muted">
+        Cole aqui a sua lista privada no formato da bancada
+        (<code>{"codigos":[{"codigo":"ASM0000","login":"Nome0101","nome":"Nome","planoId":"nome","totalSessoes":20,"status":"ativo"},{"codigo":"ASM0001","status":"livre"}]}</code>).
+        O painel cria primeiro a conta de acesso de cada paciente e só depois os documentos —
+        na ordem segura. Códigos que já existirem são pulados, nada é apagado nem sobrescrito.
+        A lista some da tela ao terminar e não fica salva nesta página.
+      </p>
+      <textarea id="lista-privada" placeholder="Cole a lista privada aqui (só você, já logada)"></textarea>
+      <button class="dourado" id="btn-criar">Criar códigos e pacientes</button>
+      <div class="aviso" id="aviso-criar"></div>
+    </section>
+  </div>
+
+</main>
+<footer>Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.</footer>
+
+<script type="module">
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import {
+  getAuth, signInWithEmailAndPassword, signOut, sendEmailVerification,
+  onAuthStateChanged, createUserWithEmailAndPassword, setPersistence,
+  inMemoryPersistence,
+} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import {
+  getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc,
+  serverTimestamp,
+} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+// Config pública do projeto asm-pacientes (a mesma de paciente-sync-spark.js;
+// não é segredo — quem protege são as regras + e-mail verificado da admin).
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyAbOssvmq6BFnE4jqxIBRDFi-IU1Jz2KEo',
+  authDomain: 'asm-pacientes.firebaseapp.com',
+  projectId: 'asm-pacientes',
+  storageBucket: 'asm-pacientes.firebasestorage.app',
+  messagingSenderId: '1010733487433',
+  appId: '1:1010733487433:web:2bf541a81b6406ebd73698',
+};
+const EMAIL_ADMIN = 'aasm.fisioterapia@gmail.com';
+const DOMINIO_DISFARCE = 'pacientes.asm-pacientes.firebaseapp.com';
+
+const app = getApps().find(a => a.name === 'painel-admin')
+  || initializeApp(FIREBASE_CONFIG, 'painel-admin');
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function aviso(id, tipo, texto) {
+  const el = $(id);
+  el.className = 'aviso' + (tipo ? ' ' + tipo : '');
+  el.textContent = texto || '';
+}
+function mostrar(id, sim) { $(id).classList.toggle('oculto', !sim); }
+
+function normalizarLogin(login) {
+  return String(login || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+function normalizarCodigo(codigo) {
+  return String(codigo || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+function fmtData(ts) {
+  const d = ts?.toDate ? ts.toDate() : (ts ? new Date(ts) : null);
+  return d && !isNaN(d) ? d.toLocaleString('pt-BR',
+    { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '—';
+}
+
+// ---------- Login / verificação ----------
+$('btn-entrar').addEventListener('click', async () => {
+  aviso('aviso-login', '', '');
+  const email = $('email').value.trim().toLowerCase();
+  const senha = $('senha').value;
+  if (email !== EMAIL_ADMIN) {
+    aviso('aviso-login', 'erro', 'Este painel é só para o e-mail da ASM.');
+    return;
+  }
+  $('btn-entrar').disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, email, senha);
+    $('senha').value = '';
+  } catch (e) {
+    aviso('aviso-login', 'erro',
+      e?.code === 'auth/too-many-requests'
+        ? 'Muitas tentativas. Espere alguns minutos e tente de novo.'
+        : e?.code === 'auth/network-request-failed'
+          ? 'Sem internet. Confira a conexão e tente de novo.'
+          : 'E-mail ou senha não conferem.');
+  } finally { $('btn-entrar').disabled = false; }
+});
+$('senha').addEventListener('keydown', e => {
+  if (e.key === 'Enter') $('btn-entrar').click();
+});
+
+$('btn-verificar').addEventListener('click', async () => {
+  aviso('aviso-verificar', '', '');
+  if (!auth.currentUser) return;
+  $('btn-verificar').disabled = true;
+  try {
+    await sendEmailVerification(auth.currentUser);
+    aviso('aviso-verificar', 'ok',
+      'E-mail de verificação enviado para o Gmail da ASM. Abra o Gmail, '
+      + 'toque no link, depois volte aqui, saia e entre de novo.');
+  } catch (e) {
+    aviso('aviso-verificar', 'erro',
+      e?.code === 'auth/too-many-requests'
+        ? 'Já foram enviados alguns e-mails. Espere um pouco e confira o Gmail (inclusive spam).'
+        : 'Não consegui enviar agora. Confira a internet e tente de novo.');
+  } finally { $('btn-verificar').disabled = false; }
+});
+
+$('btn-ja-cliquei').addEventListener('click', async () => {
+  if (!auth.currentUser) return;
+  await auth.currentUser.reload().catch(() => {});
+  await auth.currentUser.getIdToken(true).catch(() => {});
+  if (auth.currentUser.emailVerified) {
+    aviso('aviso-verificar', 'ok', 'E-mail verificado! Abrindo o painel…');
+    mostrarTela(auth.currentUser);
+  } else {
+    aviso('aviso-verificar', 'atencao',
+      'Ainda não consta verificado. Toque no link do e-mail no Gmail, '
+      + 'depois saia e entre de novo aqui.');
+  }
+});
+
+async function sair() { await signOut(auth).catch(() => {}); }
+$('btn-sair-1').addEventListener('click', sair);
+$('btn-sair-2').addEventListener('click', sair);
+$('btn-atualizar').addEventListener('click', carregarPacientes);
+
+function mostrarTela(user) {
+  const admin = !!user && user.email === EMAIL_ADMIN;
+  mostrar('tela-login', !admin);
+  mostrar('tela-verificar', admin && !user.emailVerified);
+  mostrar('tela-painel', admin && user.emailVerified);
+  if (admin && user.emailVerified) carregarPacientes();
+  if (user && !admin) {
+    aviso('aviso-login', 'erro', 'Esta conta não é a da ASM. Saindo…');
+    sair();
+  }
+}
+onAuthStateChanged(auth, mostrarTela);
+
+// ---------- Leitura: pacientes, marcações, água, recados ----------
+async function carregarPacientes() {
+  aviso('aviso-painel', '', '');
+  const lista = $('lista-pacientes');
+  lista.innerHTML = '<p class="muted">Carregando…</p>';
+  try {
+    const [snapCodes, snapPac] = await Promise.all([
+      getDocs(collection(db, 'codes')),
+      getDocs(collection(db, 'pacientes')),
+    ]);
+    const codes = {};
+    let livres = 0, ativos = 0, bloqueados = 0;
+    snapCodes.forEach(d => {
+      codes[d.id] = d.data();
+      if (d.data().status === 'livre') livres++;
+      else if (d.data().status === 'ativo') ativos++;
+      else if (d.data().status === 'bloqueado') bloqueados++;
+    });
+    $('resumo-bancada').textContent =
+      `Bancada: ${ativos} código(s) ativo(s) · ${bloqueados} bloqueado(s) · ${livres} livre(s).`;
+
+    if (snapPac.empty) {
+      lista.innerHTML = '<p class="muted">Nenhum paciente criado ainda. '
+        + 'Use a lista privada abaixo para criar códigos e pacientes.</p>';
+      return;
+    }
+
+    const cartoes = [];
+    for (const docPac of snapPac.docs) {
+      const login = docPac.id;
+      const perfil = docPac.data();
+      const codigo = perfil.codigo || '';
+      const status = codes[codigo]?.status || 'livre';
+
+      const [snapEstado, snapRecados] = await Promise.all([
+        getDoc(doc(db, 'pacientes', login, 'estado', 'atual')),
+        getDocs(collection(db, 'pacientes', login, 'recados')),
+      ]);
+      const estado = snapEstado.exists() ? snapEstado.data() : {};
+      const marks = estado.marks || {};
+      const agua = estado.agua || {};
+      const contagem = { sim: 0, nao: 0, reagendamos: 0 };
+      Object.values(marks).forEach(m => {
+        if (m && contagem[m.status] !== undefined) contagem[m.status]++;
+      });
+      const total = Number(perfil.totalSessoes) || 0;
+      const pct = total ? Math.min(100, Math.round(contagem.sim / total * 100)) : 0;
+
+      const diasAgua = Object.entries(agua)
+        .filter(([dia]) => /^\d{4}-\d{2}-\d{2}$/.test(dia))
+        .sort((a, b) => b[0].localeCompare(a[0])).slice(0, 7);
+      const aguaTexto = diasAgua.length
+        ? diasAgua.map(([dia, copos]) =>
+            `${dia.split('-').reverse().slice(0, 2).join('/')}: ${Number(copos) || 0} copo(s)`)
+            .join(' · ')
+        : 'sem marcação ainda';
+
+      const recados = snapRecados.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (b.criadoEm?.toMillis?.() || 0) - (a.criadoEm?.toMillis?.() || 0));
+      const naoLidos = recados.filter(r => !r.lido).length;
+      const recadosHtml = recados.length
+        ? recados.map(r => `
+            <div class="recado ${r.lido ? '' : 'nao-lido'}">
+              <div>${esc(r.texto)}</div>
+              <div class="quando">${fmtData(r.criadoEm)}${r.sessao != null ? ` · sessão ${esc(r.sessao)}` : ''}${r.lido ? ' · lido' : ' · novo'}</div>
+              ${r.lido ? '' : `<button class="claro pequeno" data-ler="${esc(login)}|${esc(r.id)}">Marcar como lido</button>`}
+            </div>`).join('')
+        : '<p class="muted">Nenhum recado.</p>';
+
+      cartoes.push(`
+        <div class="card" style="margin-top:14px">
+          <div class="topo">
+            <h2 style="margin:0">${esc(perfil.primeiroNome || login)}
+              <span class="selo ${esc(status)}">${esc(status)}</span></h2>
+            ${status === 'ativo'
+              ? `<button class="bloquear pequeno" data-bloquear="${esc(codigo)}">Bloquear acesso</button>`
+              : status === 'bloqueado'
+                ? `<button class="desbloquear pequeno" data-desbloquear="${esc(codigo)}">Desbloquear</button>`
+                : ''}
+          </div>
+          <div class="linha">
+            <span>Veio: <b>${contagem.sim}</b>${total ? ` de ${total} (${pct}%)` : ''}</span>
+            <span>Não veio: <b>${contagem.nao}</b></span>
+            <span>Reagendamos: <b>${contagem.reagendamos}</b></span>
+            <span>Recados novos: <b>${naoLidos}</b></span>
+            <span>Último acesso: <b>${fmtData(estado.ultimoAcessoEm)}</b></span>
+          </div>
+          ${total ? `<div class="barra"><i style="width:${pct}%"></i></div>` : ''}
+          <div class="linha"><span>Água (últimos dias): ${esc(aguaTexto)}</span></div>
+          <h2 style="font-size:.95rem;margin-top:14px">Recados</h2>
+          ${recadosHtml}
+        </div>`);
+    }
+    lista.innerHTML = cartoes.join('');
+
+    lista.querySelectorAll('[data-bloquear]').forEach(b =>
+      b.addEventListener('click', () => alternarCodigo(b.dataset.bloquear, 'bloqueado')));
+    lista.querySelectorAll('[data-desbloquear]').forEach(b =>
+      b.addEventListener('click', () => alternarCodigo(b.dataset.desbloquear, 'ativo')));
+    lista.querySelectorAll('[data-ler]').forEach(b =>
+      b.addEventListener('click', async () => {
+        const [login, recadoId] = b.dataset.ler.split('|');
+        b.disabled = true;
+        await updateDoc(doc(db, 'pacientes', login, 'recados', recadoId),
+          { lido: true }).catch(() => { b.disabled = false; });
+        carregarPacientes();
+      }));
+  } catch (e) {
+    lista.innerHTML = '';
+    aviso('aviso-painel', 'erro',
+      e?.code === 'permission-denied'
+        ? 'Acesso negado pelo Firebase. Se acabou de verificar o e-mail, saia e entre de novo.'
+        : 'Não consegui carregar. Confira a internet e toque em Atualizar.');
+  }
+}
+
+// Bloquear/desbloquear: só alterna codes/{codigo}.status. Nada é apagado;
+// o progresso do paciente fica guardado e volta ao desbloquear.
+async function alternarCodigo(codigo, novoStatus) {
+  if (!codigo) return;
+  try {
+    await updateDoc(doc(db, 'codes', codigo), {
+      status: novoStatus,
+      bloqueadoEm: novoStatus === 'bloqueado' ? serverTimestamp() : null,
+    });
+    aviso('aviso-painel', 'ok',
+      novoStatus === 'bloqueado'
+        ? 'Acesso bloqueado. O plano para de abrir para esse paciente.'
+        : 'Acesso desbloqueado, com o progresso intacto.');
+  } catch {
+    aviso('aviso-painel', 'erro', 'Não consegui mudar agora. Tente de novo.');
+  }
+  carregarPacientes();
+}
+
+// ---------- Criar codes/pacientes a partir da lista privada ----------
+// Ordem segura por paciente: 1) conta de acesso (app secundário, sem
+// derrubar o login da admin), 2) codes/{codigo}, 3) pacientes/{login}.
+// Documento que já existe é pulado (não sobrescreve). No fim, a lista é
+// apagada da tela e só as contagens aparecem — nenhum código é exibido.
+$('btn-criar').addEventListener('click', async () => {
+  aviso('aviso-criar', '', '');
+  let lista;
+  try {
+    const bruto = JSON.parse($('lista-privada').value);
+    lista = Array.isArray(bruto) ? bruto : bruto.codigos;
+    if (!Array.isArray(lista) || !lista.length) throw new Error('vazia');
+  } catch {
+    aviso('aviso-criar', 'erro',
+      'Não entendi a lista. Cole no formato da bancada: {"codigos":[…]}.');
+    return;
+  }
+
+  $('btn-criar').disabled = true;
+  const appContas = getApps().find(a => a.name === 'criar-contas')
+    || initializeApp(FIREBASE_CONFIG, 'criar-contas');
+  const authContas = getAuth(appContas);
+  await setPersistence(authContas, inMemoryPersistence).catch(() => {});
+
+  let contasCriadas = 0, contasExistentes = 0, docsCriados = 0,
+      pulados = 0, erros = 0;
+
+  for (const item of lista) {
+    const codigo = normalizarCodigo(item?.codigo);
+    const login = normalizarLogin(item?.login);
+    if (!codigo) { erros++; continue; }
+    try {
+      if (login) {
+        // 1) Conta de acesso primeiro (fecha a porta de cadastro por outra pessoa).
+        try {
+          await createUserWithEmailAndPassword(
+            authContas, `${login}@${DOMINIO_DISFARCE}`, codigo);
+          contasCriadas++;
+        } catch (e) {
+          if (e?.code === 'auth/email-already-in-use') contasExistentes++;
+          else throw e;
+        } finally {
+          await signOut(authContas).catch(() => {});
+        }
+      }
+      // 2) Documento do código (se ainda não existir).
+      const refCode = doc(db, 'codes', codigo);
+      if ((await getDoc(refCode)).exists()) { pulados++; }
+      else {
+        await setDoc(refCode, {
+          status: login ? (item.status === 'bloqueado' ? 'bloqueado' : 'ativo') : 'livre',
+          login: login || null,
+          nome: login ? (item.nome || null) : null,
+          vinculadoEm: login ? serverTimestamp() : null,
+          bloqueadoEm: null,
+          criadoEm: serverTimestamp(),
+        });
+        docsCriados++;
+      }
+      // 3) Perfil do paciente vinculado (campo codigo é obrigatório nas regras).
+      if (login) {
+        const refPac = doc(db, 'pacientes', login);
+        if ((await getDoc(refPac)).exists()) { pulados++; }
+        else {
+          await setDoc(refPac, {
+            primeiroNome: item.nome || login,
+            totalSessoes: Number(item.totalSessoes) || 0,
+            planoId: item.planoId || login,
+            codigo,
+            criadoEm: serverTimestamp(),
+          });
+          docsCriados++;
+        }
+      }
+    } catch { erros++; }
+    await new Promise(r => setTimeout(r, 350)); // respiro p/ limite do Auth
+  }
+
+  $('lista-privada').value = '';
+  $('btn-criar').disabled = false;
+  aviso('aviso-criar', erros ? 'atencao' : 'ok',
+    `Pronto. Contas de acesso criadas: ${contasCriadas} (já existiam: ${contasExistentes}). `
+    + `Documentos criados: ${docsCriados}. Já existiam e foram pulados: ${pulados}. `
+    + (erros ? `Itens com erro: ${erros} — confira a lista e tente de novo; o que já foi criado não duplica.`
+            : 'Nenhum erro.'));
+  carregarPacientes();
+});
+</script>
+</body>
+</html>
