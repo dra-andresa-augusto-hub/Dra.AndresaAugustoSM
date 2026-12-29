@@ -466,7 +466,7 @@ body.locked>.topo,body.locked>.wrap{display:none}
         <a class="btn whats" id="btnWhats" href="https://wa.me/5531997867911" target="_blank" rel="noopener">Falar com a Dra. Andresa no WhatsApp</a>
         <button class="btn claro" id="btnCopiar" type="button">Copiar resumo para enviar</button>
       </div>
-      <p class="nota">Ao apertar “Gerar PDF do relatório”, o relatório de evolução abre para conferir — e o PDF baixado sai igual a ele. As marcações ficam nesta tela enquanto ela está aberta.</p>
+      <p class="nota">Ao apertar “Gerar PDF do relatório”, o relatório de evolução abre para conferir — e o PDF baixado sai igual a ele. As marcações ficam salvas neste aparelho ao salvar cada sessão.</p>
       <p class="nota" id="copiaOk" style="display:none;color:var(--green);font-weight:800">Resumo copiado. É só colar no WhatsApp.</p>
     </div>
   </section>
@@ -1885,6 +1885,349 @@ $("recado").addEventListener("input",atualizarWhats);
 /* ---------- Início ---------- */
 selecionar(0);
 renderRelatorio();
+</script>
+<script>
+/* ==========================================================================
+   Sincronização Firebase do plano (projeto asm-pacientes, Spark).
+   Bloco adicional: NÃO muda link, login, código, ordem nem visual do plano.
+   - O login local continua mandando: o plano abre e salva neste aparelho
+     mesmo sem internet ou se o Firebase recusar (ex.: documentos codes/
+     pacientes ainda não criados pela admin). Erro de sync nunca trava o
+     paciente nem mostra tela nova.
+   - Só tenta sincronizar depois que o login local foi aceito, usando o
+     login+código que a pessoa digitou (conta disfarçada pré-criada).
+   - Sobe só marcações/água/recados do payload do plano, em
+     pacientes/{login}/estado/atual, no formato das regras Spark
+     (marks/agua/versao/atualizadoEm/ultimoAcessoEm). O payload exato do
+     plano vai em marks._payload para restaurar igualzinho em outro
+     aparelho; marks/agua também levam o resumo legível para o painel.
+   ========================================================================== */
+(function () {
+  "use strict";
+  var ADAPTER = {
+  slug: "levi", loginId: "loginUsuario", codeId: "loginCodigo",
+  formId: "loginForm", buttonId: null,
+  desbloqueado: function () {
+    var o = document.getElementById("loginOverlay");
+    return !!o && o.style.display === "none";
+  },
+  saves: [],
+  setup: function (api) {
+    /* O plano do Levi não salvava nada: cria a persistência local que
+       faltava (mesma chave padrão dos outros planos) + sync. */
+    var CHAVE = "plano-levi-v1";
+    window.__asmLeviSalvarLocal = function () {
+      try {
+        localStorage.setItem(CHAVE, JSON.stringify({
+          sessoes: sessoes,
+          recado: document.getElementById("recado").value
+        }));
+      } catch (e) {}
+    };
+    try {
+      var salvo = JSON.parse(localStorage.getItem(CHAVE) || "null");
+      if (salvo && Array.isArray(salvo.sessoes)) {
+        api.aplicando(function () {
+          salvo.sessoes.forEach(function (s, i) { if (sessoes[i] && s) sessoes[i] = s; });
+          if (typeof salvo.recado === "string")
+            document.getElementById("recado").value = salvo.recado;
+          renderSessoes(); renderRelatorio(); selecionar(sel || 0);
+        });
+      }
+    } catch (e) {}
+    ["salvarSim", "salvarNao", "limparSessao"].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.addEventListener("click", function () {
+        window.__asmLeviSalvarLocal(); api.registrarMudanca();
+      });
+    });
+    var rec = document.getElementById("recado");
+    if (rec) rec.addEventListener("input", function () {
+      window.__asmLeviSalvarLocal(); api.registrarMudanca();
+    });
+  },
+  payload: function () {
+    return { sessoes: sessoes, recado: document.getElementById("recado").value };
+  },
+  aplicar: function (p) {
+    if (Array.isArray(p.sessoes))
+      p.sessoes.forEach(function (s, i) { if (sessoes[i] && s) sessoes[i] = s; });
+    if (typeof p.recado === "string")
+      document.getElementById("recado").value = p.recado;
+    if (window.__asmLeviSalvarLocal) window.__asmLeviSalvarLocal();
+    renderSessoes(); renderRelatorio(); selecionar(sel || 0);
+  },
+  marcas: function (p) {
+    var marks = {};
+    (p.sessoes || []).forEach(function (s, i) {
+      if (!s || s.status === "pending") return;
+      marks[String(i + 1)] = {
+        status: s.status === "done" ? "sim" : (s.rescheduled ? "reagendamos" : "nao"),
+        recado: s.note || ""
+      };
+    });
+    return { marks: marks, agua: {} };
+  }
+};
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAbOssvmq6BFnE4jqxIBRDFi-IU1Jz2KEo",
+    authDomain: "asm-pacientes.firebaseapp.com",
+    projectId: "asm-pacientes",
+    storageBucket: "asm-pacientes.firebasestorage.app",
+    messagingSenderId: "1010733487433",
+    appId: "1:1010733487433:web:2bf541a81b6406ebd73698"
+  };
+  var DOMINIO = "pacientes.asm-pacientes.firebaseapp.com";
+  var CHAVE_META = "asm-sync:" + ADAPTER.slug + ":meta";
+
+  var credenciais = null;      // {login, codigo} digitados, só em memória
+  var desbloqueou = false;
+  var aplicandoRemoto = false;
+  var sync = null;             // {db, ref, fs} depois do signIn
+  var conectando = false;
+  var timerUpload = null;
+  var ultimaTentativaUpload = 0;
+  var status = "aguardando-login";
+  window.__asmSync = { slug: ADAPTER.slug, status: function () { return status; } };
+
+  function normLogin(v) {
+    return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+  function normCodigo(v) {
+    return String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  }
+  function lerMeta() {
+    try { return JSON.parse(localStorage.getItem(CHAVE_META) || "{}") || {}; }
+    catch (e) { return {}; }
+  }
+  function gravarMeta(m) {
+    try { localStorage.setItem(CHAVE_META, JSON.stringify(m)); } catch (e) {}
+  }
+  function hashPayload(p) {
+    var s = JSON.stringify(p || null), h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h * 33) + s.charCodeAt(i)) >>> 0;
+    return h.toString(36) + ":" + s.length;
+  }
+  function payloadLocal() {
+    try {
+      var p = ADAPTER.payload();
+      return p ? JSON.parse(JSON.stringify(p)) : null;
+    } catch (e) { return null; }
+  }
+  function registrarMudancaLocal() {
+    if (aplicandoRemoto) return;
+    var p = payloadLocal(); if (!p) return;
+    var meta = lerMeta();
+    if (meta.hashLocal !== hashPayload(p)) {
+      meta.hashLocal = hashPayload(p);
+      meta.modificadoEm = Date.now();
+      gravarMeta(meta);
+    }
+    agendarUpload();
+  }
+
+  /* Envolve as funções de salvar existentes: local primeiro (como hoje),
+     sync depois, sem tocar em nenhum ponto de chamada do plano. */
+  (ADAPTER.saves || []).forEach(function (nome) {
+    var original = window[nome];
+    if (typeof original !== "function") return;
+    window[nome] = function () {
+      var r = original.apply(this, arguments);
+      registrarMudancaLocal();
+      return r;
+    };
+  });
+
+  if (typeof ADAPTER.setup === "function") {
+    try {
+      ADAPTER.setup({
+        registrarMudanca: registrarMudancaLocal,
+        aplicando: function (fn) {
+          aplicandoRemoto = true;
+          try { fn(); } finally { aplicandoRemoto = false; }
+        }
+      });
+    } catch (e) { /* persistência local extra nunca quebra o plano */ }
+  }
+
+  /* Captura o que foi digitado (sem impedir o login local de rodar). */
+  function capturar() {
+    var li = document.getElementById(ADAPTER.loginId);
+    var ci = document.getElementById(ADAPTER.codeId);
+    if (!li || !ci) return;
+    var login = normLogin(li.value), codigo = normCodigo(ci.value);
+    if (ADAPTER.canonico) login = ADAPTER.canonico(login);
+    if (login && codigo) credenciais = { login: login, codigo: codigo };
+  }
+  if (ADAPTER.formId) {
+    var form = document.getElementById(ADAPTER.formId);
+    if (form) form.addEventListener("submit", capturar, true);
+  }
+  if (ADAPTER.buttonId) {
+    var btn = document.getElementById(ADAPTER.buttonId);
+    if (btn) btn.addEventListener("click", capturar, true);
+  }
+
+  /* Só sincroniza depois que o login LOCAL aceitou (não queima tentativas
+     do Auth com código errado e não interfere na tela de entrada). */
+  var vigia = setInterval(function () {
+    var ok = false;
+    try { ok = !!ADAPTER.desbloqueado(); } catch (e) {}
+    if (ok && !desbloqueou) {
+      desbloqueou = true;
+      status = credenciais ? "conectando" : "sem-credenciais-digitadas";
+      if (credenciais) conectar();
+    }
+    if (!ok) desbloqueou = false;
+  }, 400);
+  setTimeout(function () { /* vigia leve continua; nada a fazer */ }, 0);
+  window.addEventListener("online", function () {
+    if (desbloqueou && credenciais && !sync) conectar();
+    else agendarUpload(true);
+  });
+
+  function agendarUpload(imediato) {
+    if (!desbloqueou || !credenciais) return;
+    if (!sync) { conectar(); return; }
+    clearTimeout(timerUpload);
+    timerUpload = setTimeout(enviar, imediato ? 0 : 900);
+  }
+
+  function enviar() {
+    if (!sync) return;
+    var agora = Date.now();
+    if (agora - ultimaTentativaUpload < 1500) return;
+    ultimaTentativaUpload = agora;
+    var p = payloadLocal(); if (!p) return;
+    var meta = lerMeta();
+    if (meta.hashSincronizado === hashPayload(p)) { status = "sincronizado"; return; }
+    var resumo = { marks: {}, agua: {} };
+    try { resumo = ADAPTER.marcas(p) || resumo; } catch (e) {}
+    var marks = resumo.marks || {};
+    marks._payload = p;
+    var fs = sync.fs;
+    fs.setDoc(sync.ref, {
+      marks: marks,
+      agua: resumo.agua || {},
+      versao: 1,
+      atualizadoEm: fs.serverTimestamp(),
+      ultimoAcessoEm: fs.serverTimestamp()
+    }).then(function () {
+      var m = lerMeta();
+      m.hashSincronizado = hashPayload(p);
+      m.hashLocal = hashPayload(p);
+      m.sincronizadoEm = Date.now();
+      gravarMeta(m);
+      status = "sincronizado";
+    }).catch(function () {
+      /* permission-denied (docs ainda não criados / código bloqueado) ou
+         rede: o plano segue local; tenta de novo na próxima marcação. */
+      status = "sync-indisponivel-local-ok";
+    });
+  }
+
+  function aplicarRemoto(payloadRemoto, hashRemoto) {
+    aplicandoRemoto = true;
+    try { ADAPTER.aplicar(JSON.parse(JSON.stringify(payloadRemoto))); }
+    catch (e) {}
+    aplicandoRemoto = false;
+    var m = lerMeta();
+    m.hashSincronizado = hashRemoto;
+    m.hashLocal = hashRemoto;
+    m.sincronizadoEm = Date.now();
+    gravarMeta(m);
+    status = "sincronizado";
+  }
+
+  function decidir(docRemoto) {
+    var pLocal = payloadLocal();
+    var meta = lerMeta();
+    if (!docRemoto) { enviar(); return; }
+    var marks = docRemoto.marks || {};
+    var pRemoto = marks._payload || null;
+    if (!pRemoto) { enviar(); return; }
+    var hashRemoto = hashPayload(pRemoto);
+    var hashLocal = pLocal ? hashPayload(pLocal) : null;
+    if (hashLocal === hashRemoto) {
+      meta.hashSincronizado = hashRemoto; meta.hashLocal = hashRemoto;
+      gravarMeta(meta); status = "sincronizado"; return;
+    }
+    var localMudouDesdeSync = meta.hashSincronizado && hashLocal !== meta.hashSincronizado;
+    var remotoMudouDesdeSync = meta.hashSincronizado && hashRemoto !== meta.hashSincronizado;
+    if (meta.hashSincronizado && !localMudouDesdeSync && remotoMudouDesdeSync) {
+      aplicarRemoto(pRemoto, hashRemoto); return;
+    }
+    if (meta.hashSincronizado && localMudouDesdeSync && !remotoMudouDesdeSync) {
+      enviar(); return;
+    }
+    /* Sem base comum (primeiro sync / aparelho novo / os dois mudaram):
+       sem modificação local registrada, o remoto vence (não apaga o
+       histórico com o padrão de aparelho novo); senão, o mais novo vence. */
+    var remotoEm = 0;
+    try {
+      remotoEm = docRemoto.atualizadoEm && docRemoto.atualizadoEm.toMillis
+        ? docRemoto.atualizadoEm.toMillis() : 0;
+    } catch (e) {}
+    if (!meta.modificadoEm || remotoEm > meta.modificadoEm) {
+      aplicarRemoto(pRemoto, hashRemoto);
+    } else {
+      enviar();
+    }
+  }
+
+  function conectar() {
+    if (conectando || sync || !credenciais) return;
+    conectando = true;
+    var login = credenciais.login, codigo = credenciais.codigo;
+    Promise.all([
+      import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js")
+    ]).then(function (mods) {
+      var appMod = mods[0], authMod = mods[1], fs = mods[2];
+      var nome = "asm-paciente-" + ADAPTER.slug;
+      var app = appMod.getApps().find(function (a) { return a.name === nome; })
+        || appMod.initializeApp(FIREBASE_CONFIG, nome);
+      var auth = authMod.getAuth(app);
+      return authMod.signInWithEmailAndPassword(
+        auth, login + "@" + DOMINIO, codigo
+      ).then(function () {
+        var db = fs.getFirestore(app);
+        var ref = fs.doc(db, "pacientes", login, "estado", "atual");
+        sync = { db: db, ref: ref, fs: fs };
+        status = "conectado";
+        return fs.getDocFromServer(ref).then(function (snap) {
+          decidir(snap.exists() ? snap.data() : null);
+          fs.onSnapshot(ref, function (s2) {
+            if (!s2.exists()) return;
+            var d = s2.data();
+            var pRemoto = d.marks && d.marks._payload;
+            if (!pRemoto) return;
+            var meta = lerMeta();
+            var hashRemoto = hashPayload(pRemoto);
+            if (hashRemoto === meta.hashSincronizado) return;
+            var pLocal = payloadLocal();
+            var hashLocal = pLocal ? hashPayload(pLocal) : null;
+            /* Outro aparelho atualizou e aqui nada mudou desde o sync:
+               aplica. Se aqui também mudou, o upload local decide. */
+            if (hashLocal === meta.hashSincronizado) {
+              aplicarRemoto(pRemoto, hashRemoto);
+            }
+          }, function () { status = "sync-indisponivel-local-ok"; });
+        }).catch(function () {
+          /* Sem codes/pacientes ainda (admin não verificada) ou bloqueado:
+             leitura negada, plano segue local sem travar. */
+          status = "sync-indisponivel-local-ok";
+        });
+      });
+    }).catch(function () {
+      /* Sem internet / Auth recusou: plano segue local. */
+      status = "sync-indisponivel-local-ok";
+    }).then(function () { conectando = false; });
+  }
+})();
+
 </script>
 </body>
 </html>
