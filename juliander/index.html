@@ -2,7 +2,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="plano-versao" content="2026-12-30-carga1">
+<meta name="plano-versao" content="2026-12-30-carga2-relatorio">
 <script>
 (function(){
  try{
@@ -755,6 +755,65 @@ function gerarRelatorio(){
  const hoje=new Date().toLocaleDateString('pt-BR');
  const prox=SESS.find(s=>!st.marks[s.n]);
  const esc=s=>s.split('\\').join('\\\\').split('(').join('\\(').split(')').join('\\)');
+
+ // Treinos da semana (últimos 7 dias) a partir dos dados reais marcados.
+ const _num=v=>{const n=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(n)?n:null};
+ const _parseT=v=>{const t=String(v==null?'':v).trim();if(!t)return null;if(t.indexOf(':')>=0){const p=t.split(':').map(x=>parseFloat(x));if(p.some(x=>!isFinite(x)))return null;if(p.length===2)return p[0]*60+p[1];if(p.length===3)return p[0]*3600+p[1]*60+p[2];return null}const n=_num(t);return n==null?null:n*60};
+ const _fmtPace=seg=>{if(!seg||!isFinite(seg))return '';const s=Math.round(seg);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+ const _fmtNum=n=>String(Math.round(n*10)/10).replace('.',',');
+ const _hojeSP=hojeSP();
+ const _limD=new Date(_hojeSP+'T12:00:00');_limD.setDate(_limD.getDate()-6);
+ const _lim=_limD.getFullYear()+'-'+String(_limD.getMonth()+1).padStart(2,'0')+'-'+String(_limD.getDate()).padStart(2,'0');
+ const _cargaMap=Object.assign({},st.treinosCarga||{},st.treinoDetalhes||{},st.treinoCarga||{});
+ const _entradas=Object.keys(st.treinos||{}).filter(d=>d>=_lim&&d<=_hojeSP&&st.treinos[d]).sort().reverse().map(d=>{
+  const tipo=st.treinos[d],c=_cargaMap[d]||{},descanso=(tipo==='descanso');
+  const km=descanso?null:_num(c.distanciaKm!=null?c.distanciaKm:c.km);
+  const tempoSeg=_num(c.tempoSegundos!=null?c.tempoSegundos:c.tempoSeg)||_parseT(c.tempo);
+  let paceSeg=_num(c.paceSegundosKm!=null?c.paceSegundosKm:c.paceSeg)||_parseT(c.pace);
+  if(!paceSeg&&km>0&&tempoSeg>0)paceSeg=tempoSeg/km;
+  return {d,tipo,descanso,km:(km>0?km:null),tempo:c.tempo||'',tempoSeg,paceSeg:(paceSeg>0?paceSeg:null),
+   esforco:_num(c.esforco),dor:_num(c.dor),dorOnde:String(c.dorOnde||'').slice(0,40),obs:String(c.obs||'').slice(0,60)};
+ });
+ const _nTreinos=_entradas.filter(e=>!e.descanso).length;
+ const _nDescanso=_entradas.filter(e=>e.descanso).length;
+ const _kmTotal=_entradas.reduce((a,e)=>a+(e.km||0),0);
+ const _comKmTempo=_entradas.filter(e=>e.km>0&&e.tempoSeg>0);
+ const _comPace=_entradas.filter(e=>e.paceSeg>0);
+ let _paceMedio=null;
+ if(_comKmTempo.length)_paceMedio=_comKmTempo.reduce((a,e)=>a+e.tempoSeg,0)/_comKmTempo.reduce((a,e)=>a+e.km,0);
+ else if(_comPace.length)_paceMedio=_comPace.reduce((a,e)=>a+e.paceSeg,0)/_comPace.length;
+ const _paceRecente=_comPace.length?_comPace[0].paceSeg:null;
+ const _esforcos=_entradas.map(e=>e.esforco).filter(v=>v!=null);
+ const _dores=_entradas.map(e=>e.dor).filter(v=>v!=null);
+ const _media=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ let resumoTreino1,resumoTreino2;
+ if(!_entradas.length){
+  resumoTreino1='Nenhum treino marcado nos últimos 7 dias.';
+  resumoTreino2='Marque no plano e ele aparece aqui no relatório.';
+ }else{
+  const p1=[_nTreinos+(_nTreinos===1?' treino':' treinos')];
+  if(_nDescanso)p1.push(_nDescanso+(_nDescanso===1?' descanso':' descansos'));
+  if(_kmTotal>0)p1.push(_fmtNum(_kmTotal)+' km no total');else if(_nTreinos)p1.push('km não informado');
+  if(_paceMedio)p1.push('pace médio '+_fmtPace(_paceMedio)+'/km');
+  resumoTreino1=p1.join(' · ');
+  const p2=[];
+  if(_paceRecente)p2.push('pace recente '+_fmtPace(_paceRecente)+'/km');
+  if(_esforcos.length)p2.push('esforço médio '+_fmtNum(_media(_esforcos))+'/10');
+  if(_dores.length)p2.push('dor média '+_fmtNum(_media(_dores))+'/10 (máx '+Math.max.apply(null,_dores)+')');
+  resumoTreino2=p2.length?p2.join(' · '):'Sem pace, esforço ou dor informados nesta semana.';
+ }
+ const linhasTreino=_entradas.map(e=>{
+  const p=e.d.split('-'),partes=[p[2]+'/'+p[1]+' '+nomeTreino(e.tipo)];
+  if(e.km)partes.push(_fmtNum(e.km)+' km');
+  if(e.tempo)partes.push(e.tempo);
+  if(e.paceSeg)partes.push('pace '+_fmtPace(e.paceSeg)+'/km');
+  if(e.esforco!=null)partes.push('esforço '+e.esforco+'/10');
+  if(e.dor!=null)partes.push('dor '+e.dor+'/10'+(e.dorOnde?' ('+e.dorOnde+')':''));
+  else if(e.dorOnde)partes.push('dor: '+e.dorOnde);
+  let linha=partes.join(' · ');
+  if(e.obs&&(linha+' · '+e.obs).length<=96)linha+=' · '+e.obs;
+  return linha.length>96?linha.slice(0,93)+'...':linha;
+ });
  let c='';
  const rect=(x,y,w,h,col)=>{c+=col+' rg '+x+' '+y+' '+w+' '+h+' re f\n'};
  const txt=(x,y,size,str,col='0.06 0.12 0.27',font='/F1')=>{c+='BT '+col+' rg '+font+' '+size+' Tf '+x+' '+y+' Td ('+esc(str)+') Tj ET\n'};
@@ -781,17 +840,20 @@ function gerarRelatorio(){
  txt(402,306,11,done.length+' de 30 pétalas','0.04 0.12 0.27','/F2');
  txt(48,552,13,'Pilares do seu plano','0.04 0.12 0.27','/F2');
  const pil=['1. Terapia manual e laserterapia comigo','2. Liberar a cadeia posterior encurtada','3. Biomecânica e limiar de corrida','4. Carga progressiva após 10 atendimentos'];
- pil.forEach((t,i)=>{rect(48,512-i*42,330,32,i%2?'0.94 0.96 0.99':'0.99 0.96 0.88');txt(62,523-i*42,11.5,t)});
- txt(48,330,13,'Onde estamos','0.04 0.12 0.27','/F2');
- txt(48,310,11,'Comigo: terapia manual na cadeia posterior e no Aquiles,');
- txt(48,292,11,'laserterapia e analgesia, 1x por semana, sugestão 2x.');
- txt(48,274,11,'Ciclo de uma média de 30 atendimentos.');
- txt(48,238,13,'O que já foi feito','0.04 0.12 0.27','/F2');
- txt(48,218,11,done.length?done.map(s=>'Atendimento '+s.n).join(', '):'Estamos no início do ciclo.');
- txt(48,186,13,'Próximo passo','0.04 0.12 0.27','/F2');
- txt(48,166,11,prox?('Atendimento '+prox.n+' de 30, sem data pre-colocada.'):'Ciclo concluído. Eu reavalio você com calma.');
- txt(48,132,11,'Minha orientação: respeite a regra da dor nos exercícios de casa');
- txt(48,116,11,'e fale comigo no WhatsApp se algo sair do combinado.');
+ pil.forEach((t,i)=>{rect(48,516-i*34,330,28,i%2?'0.94 0.96 0.99':'0.99 0.96 0.88');txt(62,526-i*34,11.5,t)});
+ txt(48,392,13,'Onde estamos','0.04 0.12 0.27','/F2');
+ txt(48,374,11,'Comigo: terapia manual na cadeia posterior e no Aquiles,');
+ txt(48,358,11,'laserterapia e analgesia, 1x por semana, sugestão 2x.');
+ txt(48,342,11,'Ciclo de uma média de 30 atendimentos.');
+ txt(48,320,13,'Treinos da semana','0.04 0.12 0.27','/F2');
+ txt(48,302,10.5,resumoTreino1,'0.04 0.12 0.27','/F2');
+ txt(48,288,10.5,resumoTreino2);
+ linhasTreino.forEach((t,i)=>txt(48,270-i*14,9.5,t));
+ txt(48,168,13,'O que já foi feito','0.04 0.12 0.27','/F2');
+ txt(48,152,11,(done.length?done.map(s=>'Atendimento '+s.n).join(', '):'Estamos no início do ciclo.').slice(0,88));
+ txt(48,130,13,'Próximo passo','0.04 0.12 0.27','/F2');
+ txt(48,114,11,prox?('Atendimento '+prox.n+' de 30, sem data pre-colocada.'):'Ciclo concluído. Eu reavalio você com calma.');
+ txt(48,94,10.5,'Minha orientação: respeite a regra da dor e fale comigo no WhatsApp.');
  rect(0,0,595,78,'0.04 0.12 0.27');
  txt(48,54,10.5,'Av. Brasil, 595, sala 302, Iguaçu, Ipatinga/MG · WhatsApp 31 99786-7911','0.85 0.90 0.97');
  txt(48,36,10.5,'A vida acontece em movimento','0.90 0.78 0.48','/F2');
