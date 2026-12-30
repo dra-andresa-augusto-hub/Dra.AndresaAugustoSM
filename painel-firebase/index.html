@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="painel-versao" content="2026-12-30-cif-1">
+<meta name="painel-versao" content="2026-12-30-relatorio-pdf-1">
 <title>Painel de Pacientes — Dra. Andresa Augusto</title>
 <style>
   :root{
@@ -98,6 +98,28 @@
   .cif-opcao input{width:20px;height:20px;flex:none;margin-top:2px}
   .cif-opcao b{color:var(--marinho);font-family:ui-monospace,Menlo,monospace}
   .cif-opcao small{display:block;color:var(--muted);margin-top:2px}
+
+  .folha-relatorio{position:relative;overflow:hidden;background:#fff;border:1px solid var(--cinza2);
+    border-radius:16px;margin-top:18px;min-height:720px;display:flex;flex-direction:column;
+    box-shadow:0 2px 10px rgba(14,42,74,.10)}
+  .folha-relatorio .marca-agua{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(430px,78%);opacity:.08;pointer-events:none;z-index:0}
+  .folha-relatorio .rel-cabecalho{position:relative;z-index:1;background:var(--marinho);color:#fff;
+    padding:20px 24px;border-bottom:4px solid var(--dourado);display:flex;gap:16px;align-items:center}
+  .folha-relatorio .rel-cabecalho img{width:64px;height:64px;object-fit:contain;flex:none}
+  .folha-relatorio .rel-cabecalho h2{margin:0;color:#fff;font-size:1.25rem}
+  .folha-relatorio .rel-cabecalho p{margin:3px 0 0;color:#cfe0f2}
+  .folha-relatorio .rel-corpo{position:relative;z-index:1;flex:1;padding:22px 24px}
+  .folha-relatorio .rel-corpo h3{color:var(--marinho);margin:20px 0 6px;font-size:1.05rem}
+  .folha-relatorio .rel-corpo h3:first-child{margin-top:0}
+  .folha-relatorio .rel-corpo p{line-height:1.6;white-space:pre-wrap;margin:0}
+  .folha-relatorio table{width:100%;border-collapse:collapse;margin:10px 0}
+  .folha-relatorio th,.folha-relatorio td{border-bottom:1px solid var(--cinza2);padding:8px;text-align:left;vertical-align:top}
+  .folha-relatorio th{color:var(--marinho);background:var(--cinza)}
+  .folha-relatorio .rel-rodape{position:relative;z-index:1;margin-top:auto;background:var(--marinho);
+    color:#dbe7f5;padding:16px 24px;border-top:4px solid var(--dourado);font-size:.9rem;line-height:1.55}
+  .folha-relatorio .rel-rodape strong{color:var(--dourado-claro)}
+  .btn-baixar-relatorio{width:100%;margin:14px 0 0;padding:15px 20px;font-size:1.05rem;font-weight:700}
   footer{text-align:center;color:var(--muted);font-size:.84rem;padding:0 14px 30px}
   @media (max-width:560px){ header h1{font-size:1.12rem} .card{padding:16px} }
 </style>
@@ -888,6 +910,7 @@ async function abrirFicha(login, manter) {
     <button class="dourado" id="btn-salvar-ficha">Salvar ficha</button>
     <button class="claro" id="btn-relatorio">Gerar relatório</button>
     <div class="aviso" id="aviso-ficha"></div>
+    <div id="relatorio-paciente"></div>
 
     <h3>Recados do paciente</h3>
     <div id="f-recados">${recadosHtml}</div>
@@ -1117,17 +1140,15 @@ async function responderPaciente(login) {
 }
 
 // ---------- Relatório da ficha ----------
-function gerarRelatorio(login) {
+function dadosRelatorioPaciente(login) {
   const p = pacientes.find(x => x.login === login);
-  if (!p) return;
+  if (!p) return null;
   const f = lerFicha();
   const nome = f.nomeCompleto || p.perfil.primeiroNome || login;
   const total = Number(p.perfil.totalSessoes) || 0;
   const feitos = p.contagem.sim;
   const pct = total ? Math.min(100, Math.round(feitos / total * 100)) : 0;
   const faltam = total ? Math.max(0, total - feitos) : null;
-  const hoje = new Date().toLocaleDateString('pt-BR');
-  const logo = document.querySelector('header img.logo')?.src || '';
   const marks = p.estado?.marks || {};
   const realizados = Object.entries(marks)
     .filter(([n,m]) => n !== '_payload' && m && typeof m === 'object' && m.status === 'sim')
@@ -1140,78 +1161,249 @@ function gerarRelatorio(login) {
       const rotulo = quando !== '—' ? quando : (dataSolta ? dataSolta + (horaSolta ? ' às ' + horaSolta : '') : 'dia e hora não registrados no plano');
       return { n, rotulo, recado: m.recado ? String(m.recado).trim() : '' };
     });
-  const evolucoesHtml = realizados.length
+  return { p, f, nome, total, feitos, pct, faltam, realizados,
+    hoje: new Date().toLocaleDateString('pt-BR') };
+}
+
+// __RELATORIO_PDF_PURO_INICIO__
+function gerarPdfRelatorioPaciente(d) {
+  const escPdf = s => String(s ?? '')
+    .replace(/[^\x00-\xFF]/g, '-')
+    .split('\\').join('\\\\').split('(').join('\\(').split(')').join('\\)');
+  const quebrar = (texto, limite) => {
+    const linhas = [];
+    String(texto ?? '').split(/\n+/).forEach(paragrafo => {
+      const palavras = paragrafo.trim().split(/\s+/).filter(Boolean);
+      if (!palavras.length) { linhas.push(''); return; }
+      let linha = '';
+      palavras.forEach(palavra => {
+        if (linha && (linha + ' ' + palavra).length > limite) { linhas.push(linha); linha = palavra; }
+        else linha = linha ? linha + ' ' + palavra : palavra;
+        while (linha.length > limite) { linhas.push(linha.slice(0, limite)); linha = linha.slice(limite); }
+      });
+      if (linha) linhas.push(linha);
+    });
+    return linhas.length ? linhas : [''];
+  };
+
+  // Fluxo do relatório: título, texto e tabela viram linhas pagináveis.
+  const fluxo = [];
+  const titulo = t => fluxo.push({ tipo:'titulo', texto:t });
+  const texto = (t, limite = 88) => quebrar(t, limite).forEach(l => fluxo.push({ tipo:'texto', texto:l }));
+  const espaco = h => fluxo.push({ tipo:'espaco', altura:h });
+
+  quebrar('Relatório de acompanhamento — ' + d.nome, 52).forEach(l => fluxo.push({ tipo:'principal', texto:l }));
+  texto('Gerado em ' + d.hoje); espaco(8);
+  titulo('Nome'); texto(d.nome);
+  titulo('Diagnóstico cinético-funcional'); texto(d.f.diagnostico || 'A preencher.');
+  titulo('Limitação / disfunção'); texto(d.f.limitacaoDisfuncao || 'A preencher.');
+  titulo('CIF'); texto(d.f.cif || 'A preencher.');
+  titulo('O que está sendo trabalhado'); texto(d.f.oQueTrabalhado || 'A preencher na ficha do paciente.');
+  titulo('Andamento');
+  texto(`${d.feitos}${d.total ? '/' + d.total : ''} atendimentos realizados`
+    + (d.total ? ` · ${d.pct}% do total do plano · ${d.faltam} restantes` : '')
+    + ` · ${d.p.contagem.nao} não veio · ${d.p.contagem.reagendamos} reagendamos`);
+  if (d.total) fluxo.push({ tipo:'barra', pct:d.pct });
+  titulo('Evoluções por atendimento realizado');
+  if (d.realizados.length) {
+    fluxo.push({ tipo:'cabecalho-tabela' });
+    d.realizados.forEach(r => {
+      const detalhe = 'Realizado' + (r.recado ? ' · Recado: ' + r.recado : '');
+      const linhasData = quebrar(r.rotulo, 34);
+      const linhasDetalhe = quebrar(detalhe, 42);
+      const qtd = Math.max(linhasData.length, linhasDetalhe.length);
+      for (let i = 0; i < qtd; i++) fluxo.push({ tipo:'linha-tabela',
+        atendimento: i === 0 ? String(r.n) : '',
+        data: linhasData[i] || '', detalhe: linhasDetalhe[i] || '' });
+    });
+  } else texto('Nenhum atendimento realizado registrado ainda.');
+  titulo('Evolução registrada'); texto(d.f.evolucao || 'Sem evolução registrada ainda.');
+  if (d.p.recados && d.p.recados.length) {
+    titulo('Recados do paciente');
+    d.p.recados.forEach(r => {
+      texto(r.texto);
+      texto((r.sessao != null ? 'Atendimento ' + r.sessao + ' · ' : '') + fmtData(r.criadoEm));
+      espaco(4);
+    });
+  }
+
+  const alturaItem = item => item.tipo === 'principal' ? 24
+    : item.tipo === 'titulo' ? 28
+    : item.tipo === 'barra' ? 24
+    : item.tipo === 'cabecalho-tabela' || item.tipo === 'linha-tabela' ? 22
+    : item.tipo === 'espaco' ? item.altura : 17;
+  const paginas = [[]];
+  let y = 706;
+  fluxo.forEach(item => {
+    const h = alturaItem(item);
+    if (y - h < 104 && paginas[paginas.length - 1].length) { paginas.push([]); y = 706; }
+    paginas[paginas.length - 1].push({ item, y });
+    y -= h;
+  });
+
+  const conteudos = paginas.map((itens, pagina) => {
+    let c = '';
+    const rect = (x, yy, w, h, col) => { c += `${col} rg ${x} ${yy} ${w} ${h} re f\n`; };
+    const txt = (x, yy, size, str, col = '0.11 0.17 0.23', font = '/F1') => {
+      c += `BT ${col} rg ${font} ${size} Tf ${x} ${yy} Td (${escPdf(str)}) Tj ET\n`;
+    };
+    // Marca d'água central clarinha, atrás do texto, em toda página:
+    // círculo duplo + A, sem o quadrado branco da imagem da logo.
+    c += 'q /GSMarca gs 0.79 0.64 0.15 RG 2.2 w '
+      + '462 421 m 462 513 388 587 297 587 c 206 587 132 513 132 421 c '
+      + '132 329 206 255 297 255 c 388 255 462 329 462 421 c S '
+      + '446 421 m 446 503 379 570 297 570 c 215 570 148 503 148 421 c '
+      + '148 339 215 272 297 272 c 379 272 446 339 446 421 c S Q\n';
+    c += 'q /GSMarca gs BT 0.79 0.64 0.15 rg /F2 190 Tf 232 348 Td (A) Tj ET Q\n';
+    // Cabeçalho timbrado preso no topo.
+    rect(0, 742, 595, 100, '0.04 0.12 0.27');
+    rect(0, 736, 595, 6, '0.77 0.64 0.32');
+    c += 'q 78 0 0 78 36 753 cm /ImLogo Do Q\n';
+    txt(132, 806, 24, 'Dra. Andresa Augusto', '1 1 1', '/F2');
+    txt(132, 784, 12, 'Fisioterapeuta · 409314-F', '0.90 0.78 0.48');
+    txt(132, 764, 12, 'A vida acontece em movimento', '0.85 0.90 0.97');
+    itens.forEach(({ item, y: topo }) => {
+      if (item.tipo === 'principal') {
+        txt(48, topo - 18, 16, item.texto, '0.04 0.12 0.27', '/F2');
+      } else if (item.tipo === 'titulo') {
+        txt(48, topo - 20, 13, item.texto, '0.04 0.12 0.27', '/F2');
+      } else if (item.tipo === 'texto') {
+        if (item.texto) txt(48, topo - 13, 11.5, item.texto);
+      } else if (item.tipo === 'barra') {
+        rect(48, topo - 18, 499, 12, '0.94 0.96 0.99');
+        rect(48, topo - 18, Math.max(0, 499 * item.pct / 100), 12, '0.79 0.64 0.15');
+      } else if (item.tipo === 'cabecalho-tabela') {
+        rect(48, topo - 20, 499, 22, '0.04 0.12 0.27');
+        txt(56, topo - 14, 10.5, 'Atendimento', '1 1 1', '/F2');
+        txt(150, topo - 14, 10.5, 'Dia e hora', '1 1 1', '/F2');
+        txt(330, topo - 14, 10.5, 'Registro', '1 1 1', '/F2');
+      } else if (item.tipo === 'linha-tabela') {
+        c += `0.85 0.88 0.91 RG 0.7 w 48 ${topo - 20} m 547 ${topo - 20} l S\n`;
+        txt(56, topo - 14, 10.5, item.atendimento);
+        txt(150, topo - 14, 10.5, item.data);
+        txt(330, topo - 14, 10.5, item.detalhe);
+      }
+    });
+    // Rodapé timbrado preso na parte de baixo de toda página, nunca solto.
+    rect(0, 0, 595, 82, '0.04 0.12 0.27');
+    rect(0, 82, 595, 4, '0.77 0.64 0.32');
+    txt(48, 62, 10.5, 'Dra. Andresa Augusto · Fisioterapeuta · 409314-F', '1 1 1', '/F2');
+    txt(48, 45, 10.5, 'Av. Brasil, 595, sala 302, Iguaçu, Ipatinga/MG · WhatsApp 31 99786-7911', '0.85 0.90 0.97');
+    txt(48, 28, 10.5, 'A vida acontece em movimento', '0.90 0.78 0.48', '/F2');
+    txt(48, 13, 8.5, '© Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.', '0.85 0.90 0.97');
+    txt(515, 28, 9, `${pagina + 1}/${paginas.length}`, '0.85 0.90 0.97');
+    return c;
+  });
+
+  const objs = [];
+  const idsFolhas = paginas.map((_, i) => 6 + i * 2);
+  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  objs[2] = `<< /Type /Pages /Kids [${idsFolhas.map(id => id + ' 0 R').join(' ')}] /Count ${paginas.length} >>`;
+  objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  const logoBin = atob(LOGO_JPG_B64);
+  objs[5] = `<< /Type /XObject /Subtype /Image /Width 300 /Height 300 `
+    + `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logoBin.length} >>\n`
+    + `stream\n${logoBin}\nendstream`;
+  paginas.forEach((_, pagina) => {
+    objs[idsFolhas[pagina]] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] `
+      + `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /ImLogo 5 0 R >> `
+      + `/ExtGState << /GSMarca << /Type /ExtGState /ca 0.08 /CA 0.08 >> >> >> `
+      + `/Contents ${idsFolhas[pagina] + 1} 0 R >>`;
+    const c = conteudos[pagina];
+    objs[idsFolhas[pagina] + 1] = `<< /Length ${c.length} >>\nstream\n${c}\nendstream`;
+  });
+  let pdf = '%PDF-1.4\n';
+  const offsets = [];
+  for (let i = 1; i < objs.length; i++) {
+    offsets[i] = pdf.length;
+    pdf += `${i} 0 obj\n${objs[i]}\nendobj\n`;
+  }
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objs.length}\n0000000000 65535 f \n`
+    + offsets.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n ').join('\n')
+    + `\ntrailer << /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  const bytes = new Uint8Array(pdf.length);
+  for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 255;
+  return new Blob([bytes], { type: 'application/pdf' });
+}
+// __RELATORIO_PDF_PURO_FIM__
+
+function gerarRelatorio(login) {
+  const d = dadosRelatorioPaciente(login);
+  const caixa = $('relatorio-paciente');
+  if (!d || !caixa) return;
+  const logo = document.querySelector('header img.logo')?.src || '';
+  const evolucoesHtml = d.realizados.length
     ? `<table><thead><tr><th>Atendimento</th><th>Dia e hora</th><th>Registro</th></tr></thead><tbody>${
-        realizados.map(r => `<tr><td>${esc(r.n)}</td><td>${esc(r.rotulo)}</td><td>Realizado${r.recado ? ' · Recado: ' + esc(r.recado) : ''}</td></tr>`).join('')
+        d.realizados.map(r => `<tr><td>${esc(r.n)}</td><td>${esc(r.rotulo)}</td><td>Realizado${r.recado ? ' · Recado: ' + esc(r.recado) : ''}</td></tr>`).join('')
       }</tbody></table>`
     : '<p>Nenhum atendimento realizado registrado ainda.</p>';
-  const recadosHtml = p.recados && p.recados.length
-    ? `<h2>Recados do paciente</h2>${p.recados.map(r => `<div class="recado"><p>${esc(r.texto)}</p><small>${r.sessao != null ? 'Atendimento ' + esc(r.sessao) + ' · ' : ''}${esc(fmtData(r.criadoEm))}</small></div>`).join('')}`
+  const recadosHtml = d.p.recados && d.p.recados.length
+    ? `<h3>Recados do paciente</h3>${d.p.recados.map(r => `<div class="recado"><p>${esc(r.texto)}</p><div class="quando">${r.sessao != null ? 'Atendimento ' + esc(r.sessao) + ' · ' : ''}${esc(fmtData(r.criadoEm))}</div></div>`).join('')}`
     : '';
-  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
-<title>Relatório — ${esc(nome)}</title>
-<style>
-  @page{size:A4;margin:14mm}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1c2b3a;margin:0}
-  header{background:#0e2a4a;color:#fff;padding:20px 28px;border-bottom:4px solid #c9a227;display:flex;gap:16px;align-items:center}
-  header img{width:64px;height:64px;object-fit:contain}
-  .marca-agua{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,72vw);opacity:.08;pointer-events:none;z-index:0}
-  header,main,footer,button{position:relative;z-index:1}
-  header h1{margin:0;font-size:1.25rem} header p{margin:3px 0 0;color:#cfe0f2}
-  main{padding:24px 28px;max-width:760px}
-  h2{color:#0e2a4a;font-size:1.05rem;margin:22px 0 6px}
-  .barra{height:12px;background:#eef1f5;border-radius:999px;overflow:hidden}
-  .barra>i{display:block;height:100%;background:#c9a227}
-  .numeros{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
-  .numero{background:#eef1f5;border-radius:12px;padding:12px 18px;text-align:center}
-  .numero b{display:block;font-size:1.3rem;color:#0e2a4a}
-  .numero span{font-size:.85rem;color:#5b6b7c}
-  p{line-height:1.6;white-space:pre-wrap}
-  table{width:100%;border-collapse:collapse;margin:10px 0}
-  th,td{border-bottom:1px solid #d9e0e8;padding:8px;text-align:left;vertical-align:top}
-  th{color:#0e2a4a;background:#eef1f5}
-  .recado{border-left:4px solid #c9a227;padding:4px 12px;margin:10px 0;background:#fbfaf5}
-  footer{padding:18px 28px;color:#5b6b7c;font-size:.85rem;border-top:1px solid #d9e0e8}
-  button{background:#c9a227;border:0;border-radius:10px;padding:12px 22px;font-weight:700;cursor:pointer;margin:0 28px 24px}
-  @media print{ button{display:none} *{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
-</style></head><body>
-<img class="marca-agua" src="${logo}" alt="" aria-hidden="true">
-<header><img src="${logo}" alt="Logo Dra. Andresa Augusto"><div>
-  <h1>Dra. Andresa Augusto</h1><p>Fisioterapeuta · 409314-F · A vida acontece em movimento</p>
-</div></header>
-<main>
-  <h2 style="font-size:1.3rem;margin-top:0">Relatório de acompanhamento — ${esc(nome)}</h2>
-  <p>Gerado em ${hoje}</p>
-  <h2>Nome</h2><p>${esc(nome)}</p>
-  <h2>Diagnóstico cinético-funcional</h2>
-  <p>${esc(f.diagnostico || 'A preencher.')}</p>
-  <h2>Limitação / disfunção</h2>
-  <p style="white-space:pre-line">${esc(f.limitacaoDisfuncao || 'A preencher.')}</p>
-  <h2>CIF</h2>
-  <p style="white-space:pre-line">${esc(f.cif || 'A preencher.')}</p>
-  <h2>O que está sendo trabalhado</h2>
-  <p style="white-space:pre-line">${esc(f.oQueTrabalhado || 'A preencher na ficha do paciente.')}</p>
-  <h2>Andamento</h2>
-  <div class="numeros">
-    <div class="numero"><b>${feitos}${total ? '/' + total : ''}</b><span>atendimentos realizados</span></div>
-    <div class="numero"><b>${total ? pct + '%' : '—'}</b><span>do total do plano</span></div>
-    ${faltam != null ? `<div class="numero"><b>${faltam}</b><span>atendimentos restantes</span></div>` : ''}
-    <div class="numero"><b>${p.contagem.nao}</b><span>não veio</span></div>
-    <div class="numero"><b>${p.contagem.reagendamos}</b><span>reagendamos</span></div>
-  </div>
-  ${total ? `<div class="barra"><i style="width:${pct}%\"></i></div>` : ''}
-  <h2>Evoluções por atendimento realizado</h2>
-  ${evolucoesHtml}
-  <h2>Evolução registrada</h2>
-  <p>${esc(f.evolucao || 'Sem evolução registrada ainda.')}</p>
-  ${recadosHtml}
-</main>
-<button onclick="window.print()">Imprimir / salvar em PDF</button>
-<footer>Dra. Andresa Augusto · Fisioterapeuta · 409314-F<br>Av. Brasil, 595, sala 302, Iguaçu, Ipatinga/MG · WhatsApp 31 99786-7911<br><strong>A vida acontece em movimento</strong><br>
-© Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.</footer>
-</body></html>`;
-  const url = URL.createObjectURL(new Blob([html], { type:'text/html' }));
-  window.open(url, '_blank');
+
+  // Relatório normal, na própria ficha: folha timbrada com rodapé preso
+  // embaixo e, abaixo da folha, o botão de baixar o PDF de verdade.
+  caixa.innerHTML = `
+  <section class="folha-relatorio" aria-label="Relatório de acompanhamento">
+    <img class="marca-agua" src="${logo}" alt="" aria-hidden="true">
+    <div class="rel-cabecalho"><img src="${logo}" alt="Logo Dra. Andresa Augusto"><div>
+      <h2>Dra. Andresa Augusto</h2><p>Fisioterapeuta · 409314-F · A vida acontece em movimento</p>
+    </div></div>
+    <div class="rel-corpo">
+      <h3 style="font-size:1.3rem">Relatório de acompanhamento — ${esc(d.nome)}</h3>
+      <p>Gerado em ${d.hoje}</p>
+      <h3>Nome</h3><p>${esc(d.nome)}</p>
+      <h3>Diagnóstico cinético-funcional</h3><p>${esc(d.f.diagnostico || 'A preencher.')}</p>
+      <h3>Limitação / disfunção</h3><p>${esc(d.f.limitacaoDisfuncao || 'A preencher.')}</p>
+      <h3>CIF</h3><p>${esc(d.f.cif || 'A preencher.')}</p>
+      <h3>O que está sendo trabalhado</h3><p>${esc(d.f.oQueTrabalhado || 'A preencher na ficha do paciente.')}</p>
+      <h3>Andamento</h3>
+      <div class="numeros">
+        <div class="numero"><b>${d.feitos}${d.total ? '/' + d.total : ''}</b><span>atendimentos realizados</span></div>
+        <div class="numero"><b>${d.total ? d.pct + '%' : '—'}</b><span>do total do plano</span></div>
+        ${d.faltam != null ? `<div class="numero"><b>${d.faltam}</b><span>atendimentos restantes</span></div>` : ''}
+        <div class="numero"><b>${d.p.contagem.nao}</b><span>não veio</span></div>
+        <div class="numero"><b>${d.p.contagem.reagendamos}</b><span>reagendamos</span></div>
+      </div>
+      ${d.total ? `<div class="barra"><i style="width:${d.pct}%"></i></div>` : ''}
+      <h3>Evoluções por atendimento realizado</h3>
+      ${evolucoesHtml}
+      <h3>Evolução registrada</h3>
+      <p>${esc(d.f.evolucao || 'Sem evolução registrada ainda.')}</p>
+      ${recadosHtml}
+    </div>
+    <div class="rel-rodape">Dra. Andresa Augusto · Fisioterapeuta · 409314-F<br>
+      Av. Brasil, 595, sala 302, Iguaçu, Ipatinga/MG · WhatsApp 31 99786-7911<br>
+      <strong>A vida acontece em movimento</strong><br>
+      © Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.</div>
+  </section>
+  <button type="button" class="dourado btn-baixar-relatorio" id="btn-baixar-relatorio">Baixar relatório</button>
+  <div class="aviso" id="aviso-relatorio"></div>`;
+
+  $('btn-baixar-relatorio').addEventListener('click', async () => {
+    const btn = $('btn-baixar-relatorio');
+    btn.disabled = true;
+    btn.textContent = 'Gerando o PDF…';
+    try {
+      const atual = dadosRelatorioPaciente(login);
+      const slug = String(atual.nome || 'paciente').normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'paciente';
+      const blob = gerarPdfRelatorioPaciente(atual);
+      const resultado = await baixarOuCompartilharPdf(blob, `relatorio-${slug}.pdf`);
+      aviso('aviso-relatorio', 'ok', resultado === 'cancelado'
+        ? 'Download cancelado. O relatório continua aqui na tela.'
+        : 'PDF do relatório gerado. Se abriu a janelinha do aparelho, escolha Salvar em Arquivos.');
+    } catch (e) {
+      aviso('aviso-relatorio', 'erro', 'Não consegui gerar o PDF agora. O relatório continua aqui na tela; tente de novo.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Baixar relatório';
+    }
+  });
+  caixa.scrollIntoView({ behavior:'smooth', block:'start' });
 }
 
 // ---------- Códigos ----------
