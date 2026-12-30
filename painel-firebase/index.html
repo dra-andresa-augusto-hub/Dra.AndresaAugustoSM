@@ -597,6 +597,10 @@ async function carregarTudo(manual) {
     for (const docPac of snapPac.docs) {
       const login = docPac.id;
       const perfil = docPac.data();
+      if (login === 'luizagres' && perfil.nomeCompleto !== 'Luiz Ayres') {
+        perfil.nomeCompleto = 'Luiz Ayres'; perfil.primeiroNome = 'Luiz';
+        updateDoc(doc(db, 'pacientes', login), { nomeCompleto: 'Luiz Ayres', primeiroNome: 'Luiz' }).catch(() => {});
+      }
       if (perfil.tipo === 'assinatura') {
         pacientes.push({ login, perfil, estado: {},
           contagem: { sim: 0, nao: 0, reagendamos: 0 }, recados: [], naoLidos: 0 });

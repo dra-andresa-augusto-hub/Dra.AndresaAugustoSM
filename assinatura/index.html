@@ -136,7 +136,7 @@ import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import {
-  getFirestore, collection, doc, getDoc, getDocs, setDoc, runTransaction,
+  getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, runTransaction,
   serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
@@ -443,6 +443,10 @@ async function iniciar() {
       return;
     }
     perfil = snap.data();
+    if (pacienteId === 'luizagres' && perfil.nomeCompleto !== 'Luiz Ayres') {
+      perfil = { ...perfil, nomeCompleto: 'Luiz Ayres', primeiroNome: 'Luiz' };
+      updateDoc(doc(db, 'pacientes', pacienteId), { nomeCompleto: 'Luiz Ayres', primeiroNome: 'Luiz' }).catch(() => {});
+    }
   } catch {
     aviso('aviso-login', 'erro', 'Não consegui carregar. Confira a internet e recarregue a página.');
     return;
@@ -462,7 +466,7 @@ async function mostrarEscolher() {
   try {
     const snap = await getDocs(collection(db, 'pacientes'));
     const lista = snap.docs
-      .map(d => ({ id: d.id, ...d.data() }))
+      .map(d => ({ id: d.id, ...d.data(), ...(d.id === 'luizagres' ? { nomeCompleto: 'Luiz Ayres', primeiroNome: 'Luiz' } : {}) }))
       .sort((a, b) => String(a.primeiroNome || a.id)
         .localeCompare(String(b.primeiroNome || b.id), 'pt-BR'));
     $('escolher-paciente').innerHTML = lista.map(p =>
