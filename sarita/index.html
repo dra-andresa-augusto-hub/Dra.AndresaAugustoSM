@@ -1383,5 +1383,119 @@ document.addEventListener('click',function(ev){
 window.__gerarRelatorioPadrao=gerar;
 })();
 </script>
+
+<script>
+/* Recado da Dra. Andresa no plano: lê pacientes/{login}.respostaDra do
+   Firebase (projeto asm-pacientes) depois que o login local aceita e mostra
+   um cartão enxuto no padrão do plano. Não muda link, login, código, ordem
+   nem marcações. Sem resposta ou sem internet, nada aparece. */
+(function () {
+  "use strict";
+  if (window.__asmRespostaDra) return;
+  window.__asmRespostaDra = true;
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAbOssvmq6BFnE4jqxIBRDFi-IU1Jz2KEo",
+    authDomain: "asm-pacientes.firebaseapp.com",
+    projectId: "asm-pacientes",
+    storageBucket: "asm-pacientes.firebasestorage.app",
+    messagingSenderId: "1010733487433",
+    appId: "1:1010733487433:web:2bf541a81b6406ebd73698"
+  };
+  var DOMINIO = "pacientes.asm-pacientes.firebaseapp.com";
+  var credenciais = null, conectado = false, ultimoTexto = "";
+
+  function normLogin(v) {
+    var login = String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]/g, "");
+    var m = login.match(/^([a-z]+)(\d{6})(\d{2})?$/);
+    return m ? m[1] + m[2] : login;
+  }
+  function normCodigo(v) {
+    return String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  }
+  function campo(ids) {
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el) return el;
+    }
+    return null;
+  }
+  function capturar() {
+    var li = campo(["loginUsuario", "accessLogin", "login"]);
+    var ci = campo(["loginCodigo", "accessCode", "code"]);
+    if (!li || !ci) return;
+    var login = normLogin(li.value), codigo = normCodigo(ci.value);
+    if (login && codigo) { credenciais = { login: login, codigo: codigo }; conectar(); }
+  }
+  document.addEventListener("submit", capturar, true);
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t && (t.tagName === "BUTTON" || t.type === "submit")) setTimeout(capturar, 0);
+  }, true);
+
+  function mostrarResposta(resposta) {
+    if (!resposta || !resposta.texto) return;
+    var texto = String(resposta.texto).trim();
+    if (!texto || texto === ultimoTexto) return;
+    ultimoTexto = texto;
+    var antigo = document.getElementById("asm-resposta-dra");
+    if (antigo) antigo.remove();
+    var quando = "";
+    try {
+      var d = resposta.em && resposta.em.toDate ? resposta.em.toDate()
+        : (resposta.em ? new Date(resposta.em) : null);
+      if (d && !isNaN(d)) quando = d.toLocaleString("pt-BR",
+        { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    } catch (e) {}
+    var cartao = document.createElement("div");
+    cartao.id = "asm-resposta-dra";
+    cartao.setAttribute("role", "status");
+    cartao.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;"
+      + "max-width:520px;margin:0 auto;background:#0e2a4a;color:#fff;border-radius:16px;"
+      + "border-top:4px solid #c9a227;padding:16px 18px;box-shadow:0 10px 30px rgba(14,42,74,.35);"
+      + "font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+    var titulo = document.createElement("div");
+    titulo.textContent = "Recado da Dra. Andresa" + (quando ? " · " + quando : "");
+    titulo.style.cssText = "font-weight:700;color:#f2d57e;margin-bottom:6px;font-size:1rem";
+    var corpo = document.createElement("div");
+    corpo.textContent = texto;
+    corpo.style.cssText = "line-height:1.5;font-size:1rem;white-space:pre-wrap";
+    var fechar = document.createElement("button");
+    fechar.type = "button";
+    fechar.textContent = "Entendi";
+    fechar.style.cssText = "margin-top:12px;background:#c9a227;color:#231a00;border:0;"
+      + "border-radius:10px;padding:10px 20px;font-weight:700;font-size:.95rem;cursor:pointer";
+    fechar.addEventListener("click", function () { cartao.remove(); });
+    cartao.appendChild(titulo); cartao.appendChild(corpo); cartao.appendChild(fechar);
+    document.body.appendChild(cartao);
+  }
+
+  function conectar() {
+    if (conectado || !credenciais) return;
+    conectado = true;
+    var login = credenciais.login, codigo = credenciais.codigo;
+    Promise.all([
+      import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js")
+    ]).then(function (mods) {
+      var appMod = mods[0], authMod = mods[1], fs = mods[2];
+      var nome = "asm-resposta-dra";
+      var app = appMod.getApps().find(function (a) { return a.name === nome; })
+        || appMod.initializeApp(FIREBASE_CONFIG, nome);
+      var auth = authMod.getAuth(app);
+      return authMod.signInWithEmailAndPassword(auth, login + "@" + DOMINIO, codigo)
+        .then(function () {
+          var db = fs.getFirestore(app);
+          var ref = fs.doc(db, "pacientes", login);
+          fs.onSnapshot(ref, function (snap) {
+            if (snap.exists()) mostrarResposta(snap.data().respostaDra);
+          }, function () { /* bloqueado/sem acesso: nada aparece */ });
+        });
+    }).catch(function () { conectado = false; });
+  }
+})();
+
+</script>
 </body>
 </html>
