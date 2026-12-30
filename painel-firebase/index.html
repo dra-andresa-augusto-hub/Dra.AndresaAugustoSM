@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="painel-versao" content="2026-12-30-treinos-1">
+<meta name="painel-versao" content="2026-12-30-cif-1">
 <title>Painel de Pacientes — Dra. Andresa Augusto</title>
 <style>
   :root{
@@ -91,6 +91,13 @@
   .treino .chip{background:var(--cinza);border-radius:999px;padding:2px 10px;font-size:.88rem}
   .treino .chip.dor{background:#fdecea;color:var(--vermelho);font-weight:600}
   .treino .obs{margin-top:6px;color:var(--texto);font-size:.94rem;white-space:pre-wrap}
+  .cif-caixa{border:1px solid var(--dourado);background:#fffaf0;border-radius:12px;padding:14px;margin-top:12px}
+  .cif-caixa h3{margin-top:0}
+  .cif-opcao{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--cinza2);
+    border-radius:10px;padding:11px 12px;margin:8px 0;cursor:pointer;color:var(--texto);font-size:.96rem}
+  .cif-opcao input{width:20px;height:20px;flex:none;margin-top:2px}
+  .cif-opcao b{color:var(--marinho);font-family:ui-monospace,Menlo,monospace}
+  .cif-opcao small{display:block;color:var(--muted);margin-top:2px}
   footer{text-align:center;color:var(--muted);font-size:.84rem;padding:0 14px 30px}
   @media (max-width:560px){ header h1{font-size:1.12rem} .card{padding:16px} }
 </style>
@@ -865,8 +872,14 @@ async function abrirFicha(login, manter) {
     <input type="text" id="f-nome-completo" value="${esc(dados.nomeCompleto || '')}" placeholder="Nome completo do paciente">
     <label for="f-diagnostico">Diagnóstico cinético-funcional</label>
     <textarea id="f-diagnostico" placeholder="Resumo do diagnóstico cinético-funcional">${esc(diagnostico)}</textarea>
-    <label for="f-cif">CIF</label>
+    <label for="f-limitacao">Limitação / disfunção</label>
+    <textarea id="f-limitacao" placeholder="Ex.: dor lombar, pouca mobilidade, fraqueza, dificuldade para caminhar e subir escadas">${esc(dados.limitacaoDisfuncao || '')}</textarea>
+    <p class="muted">Escreva a limitação do seu jeito. O botão lê este campo e o diagnóstico e sugere códigos da CIF para você confirmar.</p>
+    <button type="button" class="claro" id="btn-sugerir-cif">Sugerir CIF</button>
+    <div id="cif-sugestoes" aria-live="polite"></div>
+    <label for="f-cif">CIF confirmada por você</label>
     <textarea id="f-cif" placeholder="Códigos e qualificadores da CIF (ex.: b730.2, d450.1)">${esc(dados.cif || '')}</textarea>
+    <p class="muted">A sugestão não salva sozinha. Confira, edite o qualificador se quiser (.1 leve, .2 moderada, .3 grave, .4 completa) e só depois toque em Salvar ficha.</p>
     <label for="f-pago">Quanto já pagou (R$)</label>
     <input type="number" id="f-pago" min="0" step="0.01" value="${dados.valorPago != null ? esc(dados.valorPago) : ''}" placeholder="0,00">
     <label for="f-evolucao">Evolução</label>
@@ -885,6 +898,7 @@ async function abrirFicha(login, manter) {
     <div class="aviso" id="aviso-resposta"></div>
   </div>`;
 
+  $('btn-sugerir-cif').addEventListener('click', sugerirCif);
   $('btn-salvar-ficha').addEventListener('click', () => salvarFicha(login));
   $('btn-relatorio').addEventListener('click', () => gerarRelatorio(login));
   $('btn-responder').addEventListener('click', () => responderPaciente(login));
@@ -914,10 +928,155 @@ async function abrirFicha(login, manter) {
   escutar(collection(db, 'pacientes', login, 'recados'), recarregarSeMudou());
 }
 
+// CIF-INICIO — sugestão local a partir do texto dela; nunca salva sozinha.
+function normalizarCif(texto) {
+  return String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+const REGRAS_CIF = [
+  [/\b(dor|dores|algia|dolorid[oa])\b.*\b(lombar|costas|coluna|dorsal|toracica)\b|\b(lombalgia|dorsalgia|cervicalgia)\b/, 'b28013', 'Dor nas costas'],
+  [/\b(dor|algia)\b.*\b(pescoco|cervical|cabeca)\b/, 'b28010', 'Dor na cabeça e no pescoço'],
+  [/\b(dor|algia)\b.*\b(ombro|cotovelo|punho|mao|braco|antebraco)\b/, 'b28014', 'Dor no membro superior'],
+  [/\b(dor|algia)\b.*\b(quadril|joelho|tornozelo|pe|perna|coxa|panturrilha|calcanhar)\b/, 'b28015', 'Dor no membro inferior'],
+  [/\b(dor|algia)\b.*\b(articulacao|articular|junta)\b|\bartralgia\b/, 'b28016', 'Dor nas articulações'],
+  [/\b(dor|dores|algia|dolorid[oa])\b/, 'b280', 'Sensação de dor'],
+  [/\b(formigamento|dormencia|parestesia|choque)\b/, 'b265', 'Funções táteis'],
+  [/\b(propriocepcao|consciencia corporal|posicao do corpo)\b/, 'b260', 'Função proprioceptiva'],
+  [/\b(tontura|vertigem)\b/, 'b2401', 'Tontura'],
+  [/\b(equilibrio|instabilidade postural|queda|quedas)\b/, 'b235', 'Função vestibular'],
+  [/\b(equilibrio|instabilidade postural|queda|quedas|manter.*posicao|ficar em pe)\b/, 'd415', 'Manter a posição do corpo'],
+  [/\b(hipermobilidade|instabilidade articular|frouxidao ligamentar)\b/, 'b715', 'Funções relacionadas à estabilidade das articulações'],
+  [/\b(mobilidade|amplitude de movimento|adm|rigidez articular|encurtamento|flexibilidade|hipomobilidade|limitacao de movimento)\b/, 'b710', 'Funções relacionadas à mobilidade das articulações'],
+  [/\b(espasmo|cãibra|caimbra|contratura)\b/, 'b7801', 'Sensação de espasmo muscular'],
+  [/\b(rigidez muscular|musculo rigido|tensao muscular)\b/, 'b7800', 'Sensação de rigidez muscular'],
+  [/\b(hipotonia|hipertonia|espasticidade|tonus|flacidez)\b/, 'b735', 'Funções relacionadas ao tônus muscular'],
+  [/\b(forca|fraqueza|fraco|fraca|paresia|plegia|perda de forca)\b/, 'b730', 'Funções relacionadas à força muscular'],
+  [/\b(resistencia muscular|fadiga muscular|cansaco muscular|endurance)\b/, 'b740', 'Funções relacionadas à resistência muscular'],
+  [/\b(coordenacao|controle motor|controle do movimento|movimento voluntario|destreza motora grossa)\b/, 'b760', 'Funções relacionadas ao controle dos movimentos voluntários'],
+  [/\b(tremor|movimento involuntario|coreia|atetose|distonia)\b/, 'b765', 'Funções relacionadas aos movimentos involuntários'],
+  [/\b(marcha|andar|andando|caminhar|caminhada|claudicacao)\b/, 'b770', 'Funções relacionadas ao padrão da marcha'],
+  [/\b(marcha|andar|andando|caminhar|caminhada|claudicacao)\b/, 'd450', 'Andar'],
+  [/\b(correr|corrida|subir escada|descer escada|pular|saltar|engatinhar|rolar)\b/, 'd455', 'Deslocar-se'],
+  [/\b(levantar|sentar|deitar|agachar|mudar de posicao|transferencia|transferir)\b/, 'd410', 'Mudar a posição básica do corpo'],
+  [/\b(transferencia|transferir|passar da cama|passar da cadeira)\b/, 'd420', 'Transferir a própria posição'],
+  [/\b(carregar|levantar peso|pegar peso|segurar objeto)\b/, 'd430', 'Levantar e transportar objetos'],
+  [/\b(pinca|motricidade fina|abotoar|escrever|pegar objeto pequeno)\b/, 'd440', 'Uso fino da mão'],
+  [/\b(alcancar|empurrar|puxar|girar|uso do braco|uso da mao|movimento do braco)\b/, 'd445', 'Uso da mão e do braço'],
+  [/\b(cadeira de rodas|andador|muleta|bengala|ortese|protese)\b/, 'd465', 'Deslocar-se utilizando algum tipo de equipamento'],
+  [/\b(banho|tomar banho|lavar o corpo)\b/, 'd510', 'Lavar-se'],
+  [/\b(higiene pessoal|cuidar do corpo|escovar os dentes|pentear)\b/, 'd520', 'Cuidar de partes do corpo'],
+  [/\b(vaso sanitario|banheiro|higiene intima|cuidados relacionados a excrecao)\b/, 'd530', 'Cuidados relacionados com os processos de excreção'],
+  [/\b(vestir|vestir-se|roupa|calcado|amarrar sapato)\b/, 'd540', 'Vestir-se'],
+  [/\b(comer|alimentacao|alimentar-se)\b/, 'd550', 'Comer'],
+  [/\b(preparar refeicao|cozinhar|fazer comida)\b/, 'd630', 'Preparar refeições'],
+  [/\b(tarefa domestica|limpar a casa|arrumar a casa|trabalho domestico)\b/, 'd640', 'Realizar as tarefas domésticas'],
+  [/\b(atividade de vida diaria|avd|autocuidado|independencia funcional)\b/, 'd510', 'Lavar-se'],
+  [/\b(atividade de vida diaria|avd|autocuidado|independencia funcional)\b/, 'd540', 'Vestir-se'],
+  [/\b(trabalho|trabalhar|emprego|atividade laboral|profissao)\b/, 'd850', 'Trabalho remunerado'],
+  [/\b(esporte|esportivo|atividade fisica|lazer|recreacao|corrida|correr)\b/, 'd920', 'Recreação e lazer'],
+  [/\b(escoliose|cifose|lordose|coluna|vertebra|vertebral|disco intervertebral|hernia de disco)\b/, 's7600', 'Estrutura da coluna vertebral'],
+  [/\b(escoliose|cifose|lordose|postura|postural|desvio postural)\b/, 'b710', 'Funções relacionadas à mobilidade das articulações'],
+  [/\b(ombro|escapula|clavicula|manguito rotador)\b/, 's720', 'Estrutura da região do ombro'],
+  [/\b(braco|antebraco|cotovelo|punho|mao|dedo)\b/, 's730', 'Estrutura do membro superior'],
+  [/\b(pelve|pelvico|sacro|sacroiliaca)\b/, 's740', 'Estrutura da região pélvica'],
+  [/\b(quadril|coxa|joelho|perna|tornozelo|pe|calcanhar|membro inferior)\b/, 's750', 'Estrutura do membro inferior'],
+  [/\b(pescoco|cervical|cabeca|atm|temporomandibular)\b/, 's710', 'Estrutura da região da cabeça e do pescoço'],
+  [/\b(tendinopatia|tendinite|tendao|fascite|fascia|ligamento|musculo|muscular)\b/, 's7702', 'Estrutura dos músculos'],
+  [/\b(artrose|artrite|fratura articular|cartilagem|menisco|labrum|articulacao)\b/, 's7701', 'Estrutura das articulações'],
+  [/\b(fratura|osso|osseo|osteoporose)\b/, 's7700', 'Estrutura dos ossos'],
+  [/\b(neuropatia|polineuropatia|nervo periferico|lesao nervosa|radiculopatia|ciatica|ciatico)\b/, 's120', 'Estrutura da medula espinal e estruturas relacionadas'],
+  [/\b(neuropatia|polineuropatia|nervo periferico|lesao nervosa|radiculopatia|ciatica|ciatico)\b/, 'b265', 'Funções táteis'],
+  [/\b(avc|acidente vascular|paralisia cerebral|lesao cerebral|traumatismo craniano|tce)\b/, 's110', 'Estrutura do cérebro'],
+  [/\b(avc|acidente vascular|paralisia cerebral|lesao cerebral|traumatismo craniano|tce)\b/, 'b760', 'Funções relacionadas ao controle dos movimentos voluntários'],
+  [/\b(atraso motor|desenvolvimento motor|marco motor|hipotonia|bebe|crianca)\b/, 'b760', 'Funções relacionadas ao controle dos movimentos voluntários'],
+  [/\b(dispneia|falta de ar|respiracao|respiratorio|respiratoria|ventilacao|tosse|secrecao pulmonar)\b/, 'b440', 'Funções da respiração'],
+  [/\b(diafragma|musculo respiratorio|musculatura respiratoria)\b/, 'b445', 'Funções dos músculos respiratórios'],
+  [/\b(pulmao|pulmonar|bronquio|traqueia|vias aereas)\b/, 's430', 'Estrutura do sistema respiratório'],
+  [/\b(tolerancia ao exercicio|capacidade aerobica|condicionamento|dispneia ao esforco|cansaco ao esforco)\b/, 'b455', 'Funções relacionadas à tolerância ao exercício'],
+  [/\b(coracao|cardiaco|cardiaca|insuficiencia cardiaca)\b/, 'b410', 'Funções do coração'],
+  [/\b(edema|inchaco|linfedema|circulacao|vascular)\b/, 'b415', 'Funções dos vasos sanguíneos'],
+  [/\b(pressao arterial|hipertensao|hipotensao)\b/, 'b420', 'Funções da pressão arterial'],
+  [/\b(sono|insonia|dormir)\b/, 'b134', 'Funções do sono'],
+  [/\b(ansiedade|depressao|emocional|humor|estresse)\b/, 'b152', 'Funções emocionais'],
+  [/\b(atencao|concentracao)\b/, 'b140', 'Funções da atenção'],
+  [/\b(memoria|esquecimento)\b/, 'b144', 'Funções da memória'],
+  [/\b(linguagem|afasia|comunicacao)\b/, 'b167', 'Funções mentais da linguagem'],
+  [/\b(fala|falar|disartria|voz)\b/, 'd330', 'Falar'],
+  [/\b(degluticao|engolir|disfagia)\b/, 'b5105', 'Deglutição'],
+  [/\b(visao|visual|enxergar)\b/, 'b210', 'Funções da visão'],
+  [/\b(audicao|auditiva|ouvir|surdez)\b/, 'b230', 'Funções auditivas'],
+  [/\b(incontinencia urinaria|urina|bexiga|miccao)\b/, 'b620', 'Funções urinárias'],
+  [/\b(constipacao|intestino preso|evacuacao|incontinencia fecal)\b/, 'b525', 'Funções de defecação'],
+  [/\b(pele|cicatriz|ferida|ulcera)\b/, 's810', 'Estrutura de áreas da pele'],
+];
+function sugerirCodigosCif(texto) {
+  const limpo = normalizarCif(texto);
+  const achados = [];
+  const vistos = new Set();
+  for (const [padrao, codigo, descricao] of REGRAS_CIF) {
+    const m = limpo.match(padrao);
+    if (!m || vistos.has(codigo)) continue;
+    vistos.add(codigo);
+    achados.push({ codigo, descricao, termo: m[0] });
+    if (achados.length >= 12) break;
+  }
+  // Dor localizada dispensa o código genérico de dor.
+  return achados.some(x => /^b280\d/.test(x.codigo))
+    ? achados.filter(x => x.codigo !== 'b280')
+    : achados;
+}
+function montarTextoCif(atual, selecionadas) {
+  const linhas = String(atual || '').split('\n').map(x => x.trim()).filter(Boolean);
+  const codigos = new Set(linhas.map(x => (x.match(/^[bsd]\d+/i) || [''])[0].toLowerCase()).filter(Boolean));
+  for (const s of selecionadas) {
+    if (codigos.has(s.codigo.toLowerCase())) continue;
+    linhas.push(`${s.codigo} — ${s.descricao}`);
+    codigos.add(s.codigo.toLowerCase());
+  }
+  return linhas.join('\n');
+}
+function sugerirCif() {
+  const caixa = $('cif-sugestoes');
+  const texto = `${$('f-limitacao').value} ${$('f-diagnostico').value}`.trim();
+  if (!texto) {
+    caixa.innerHTML = '<div class="aviso atencao" style="display:block">Escreva a limitação/disfunção ou o diagnóstico antes de pedir a sugestão.</div>';
+    return;
+  }
+  const sugestoes = sugerirCodigosCif(texto);
+  if (!sugestoes.length) {
+    caixa.innerHTML = '<div class="aviso atencao" style="display:block">Não reconheci um termo para sugerir. Acrescente palavras como dor, mobilidade, força, marcha, equilíbrio ou a atividade difícil, ou escreva a CIF manualmente.</div>';
+    return;
+  }
+  caixa.innerHTML = `<div class="cif-caixa">
+    <h3>CIF sugerida — confira antes de usar</h3>
+    <p class="muted">Desmarque o que não servir. Nada foi salvo ainda.</p>
+    ${sugestoes.map((s, i) => `<label class="cif-opcao">
+      <input type="checkbox" class="cif-check" data-i="${i}" checked>
+      <span><b>${esc(s.codigo)}</b> — ${esc(s.descricao)}<small>Veio de: “${esc(s.termo)}”</small></span>
+    </label>`).join('')}
+    <button type="button" class="dourado" id="btn-usar-cif">Usar as selecionadas</button>
+    <button type="button" class="claro" id="btn-cancelar-cif">Cancelar</button>
+    <p class="muted">Usar só coloca no campo CIF para você editar. Para gravar no Firebase, toque depois em Salvar ficha.</p>
+  </div>`;
+  $('btn-cancelar-cif').addEventListener('click', () => { caixa.innerHTML = ''; });
+  $('btn-usar-cif').addEventListener('click', () => {
+    const escolhidas = [...caixa.querySelectorAll('.cif-check:checked')]
+      .map(c => sugestoes[Number(c.dataset.i)]);
+    if (!escolhidas.length) {
+      aviso('aviso-ficha', 'atencao', 'Selecione pelo menos um código ou toque em Cancelar.');
+      return;
+    }
+    $('f-cif').value = montarTextoCif($('f-cif').value, escolhidas);
+    caixa.innerHTML = '<div class="aviso ok" style="display:block">Códigos colocados no campo CIF, ainda sem salvar. Confira, edite se precisar e toque em Salvar ficha.</div>';
+    $('f-cif').focus();
+  });
+}
+// CIF-FIM
+
 function lerFicha() {
   return {
     nomeCompleto: $('f-nome-completo').value.trim(),
     diagnostico: $('f-diagnostico').value.trim(),
+    limitacaoDisfuncao: $('f-limitacao').value.trim(),
     cif: $('f-cif').value.trim(),
     valorPago: $('f-pago').value === '' ? null : Number($('f-pago').value),
     evolucao: $('f-evolucao').value,
@@ -995,8 +1154,10 @@ function gerarRelatorio(login) {
   <p class="muted">Gerado em ${hoje}</p>
   <h2>Diagnóstico cinético-funcional</h2>
   <p>${esc(f.diagnostico || 'A preencher.')}</p>
+  <h2>Limitação / disfunção</h2>
+  <p style="white-space:pre-line">${esc(f.limitacaoDisfuncao || 'A preencher.')}</p>
   <h2>CIF</h2>
-  <p>${esc(f.cif || 'A preencher.')}</p>
+  <p style="white-space:pre-line">${esc(f.cif || 'A preencher.')}</p>
   <h2>Andamento</h2>
   <div class="numeros">
     <div class="numero"><b>${p.contagem.sim}${total ? '/' + total : ''}</b><span>atendimentos feitos</span></div>
