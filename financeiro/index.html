@@ -196,6 +196,11 @@ main{padding:12px 16px 104px}
 .item .historico{display:block;color:#5b6b82;font-size:.94rem;line-height:1.35;margin:2px 0;white-space:normal}
 .item .sub{display:block;color:#8494ab;font-size:.85rem}
 .previa-data-rotulo{color:#5b6b82;font-size:.92rem;margin:6px 2px 0}
+
+/* v6: relatório mensal em PDF */
+.btn-relatorio{width:100%;margin-top:10px;padding:12px;border-radius:11px;background:#0a234b;color:#e8d48a;font-size:1rem;font-weight:650;border:1px solid #c9a227}
+.btn-relatorio:disabled{opacity:.45}
+#btn-relatorio-pdf-caixa{margin:4px 0 8px}
 </style>
 </head>
 <body>
@@ -260,6 +265,7 @@ main{padding:12px 16px 104px}
     </button>
     <div id="lista-caixinhas"></div>
     <button id="btn-nova-caixinha">+ Nova caixinha</button>
+    <button id="btn-relatorio-pdf" class="btn-relatorio">Relatório do mês em PDF</button>
     <nav class="acoes">
       <button id="btn-entrada" class="acao entrada"><span>+</span>Entrada</button>
       <button id="btn-saida" class="acao saida"><span>−</span>Saída</button>
@@ -282,6 +288,7 @@ main{padding:12px 16px 104px}
       <span class="vermelho" id="caixa-saiu"></span>
       <span id="caixa-saldo"></span>
     </div>
+    <button id="btn-relatorio-pdf-caixa" class="btn-relatorio">Relatório do mês em PDF</button>
     <input id="busca-caixa" class="campo busca-caixa" type="search"
       placeholder="Buscar no histórico" aria-label="Buscar no histórico">
     <div id="lista"></div>
@@ -891,6 +898,478 @@ function montar(tipo, valor, descricao, norm, caixinhaNome, acao, dataFalada) {
     data: dataFalada ? dataFalada.data : null,
     dataFalada: Boolean(dataFalada),
   };
+}
+
+// Relatório mensal em PDF (v6), puro e testável.
+// Gera PDF A4 de verdade, várias páginas, sem biblioteca externa:
+// conteúdo desenhado à mão (retângulos, linhas, texto WinAnsi) e logo
+// JPEG embutida. O app passa os dados reais do Firebase e os bytes da
+// logo; o teste passa dados mockados e confere o arquivo gerado.
+
+function montarDadosRelatorio({ lancamentos, caixinhas, mes,
+  rendaPrevista, metaMensal, alertas }) {
+  const doMes = (lancamentos || [])
+    .filter(l => String(l.data || '').startsWith(mes))
+    .slice()
+    .sort((a, b) => String(a.data).localeCompare(String(b.data)));
+  const soma = lista => lista.reduce((t, l) => t + (Number(l.valor) || 0), 0);
+  const entradas = doMes.filter(l => l.tipo === 'entrada');
+  const saidas = doMes.filter(l => l.tipo === 'saida');
+  const metaMov = doMes.filter(l => l.tipo === 'meta_entrada' || l.tipo === 'meta_saida');
+  const liquidoMeta = lista => lista.reduce((t, l) =>
+    t + (l.tipo === 'meta_entrada' ? 1 : -1) * (Number(l.valor) || 0), 0);
+  const entrou = soma(entradas);
+  const saiu = soma(saidas);
+  const guardadoMes = liquidoMeta(metaMov);
+  const renda = Number(rendaPrevista) || 0;
+  const pct = (v, base) => base > 0 ? Math.round(v / base * 1000) / 10 : 0;
+
+  const metas = [];
+  const guardadoMetaMensal = liquidoMeta(metaMov.filter(l => !l.caixinhaId));
+  const totalMetaMensal = liquidoMeta((lancamentos || [])
+    .filter(l => !l.caixinhaId
+      && (l.tipo === 'meta_entrada' || l.tipo === 'meta_saida')));
+  metas.push({
+    nome: 'Minha meta (meta do mês)',
+    meta: Number(metaMensal) || 0,
+    guardadoMes: guardadoMetaMensal,
+    guardadoTotal: totalMetaMensal,
+  });
+  for (const c of (caixinhas || [])) {
+    metas.push({
+      nome: c.nome,
+      meta: Number(c.metaValor) || 0,
+      guardadoMes: liquidoMeta(metaMov.filter(l => l.caixinhaId === c.id)),
+      guardadoTotal: liquidoMeta((lancamentos || [])
+        .filter(l => l.caixinhaId === c.id
+          && (l.tipo === 'meta_entrada' || l.tipo === 'meta_saida'))),
+    });
+  }
+  for (const m of metas) {
+    m.pct = pct(m.guardadoTotal, m.meta);
+    m.alcancada = m.meta > 0 && m.guardadoTotal >= m.meta;
+    m.falta = Math.max(0, Math.round((m.meta - m.guardadoTotal) * 100) / 100);
+  }
+
+  return {
+    mes,
+    rendaPrevista: renda,
+    entrou, saiu,
+    saldo: entrou - saiu - guardadoMes,
+    guardadoMes,
+    pctMetaRenda: pct(entrou, renda),
+    pctGasto: pct(saiu, renda),
+    pctEconomizado: pct(guardadoMes, renda),
+    metaRendaAlcancada: renda > 0 && entrou >= renda,
+    entradas, saidas, metaMov,
+    totalEntradas: entrou, totalSaidas: saiu,
+    metas,
+    alertas: (alertas || []).map(a => a.texto || String(a)),
+  };
+}
+
+const NAVY = '0.04 0.14 0.29';
+const NAVY2 = '0.08 0.23 0.46';
+const GOLD = '0.79 0.64 0.15';
+const GOLD_LIGHT = '0.91 0.83 0.54';
+const INK = '0.07 0.14 0.25';
+const GRAY = '0.36 0.42 0.51';
+const LINE = '0.88 0.91 0.95';
+const GREEN = '0.09 0.45 0.27';
+const RED = '0.71 0.14 0.09';
+const BG = '0.97 0.98 1.00';
+const WHITE = '1 1 1';
+
+function pdfTexto(s) {
+  // WinAnsi: mantém latin-1, troca o que não existe.
+  return String(s ?? '')
+    .replace(/↑/g, '+').replace(/↓/g, '-')
+    .replace(/🌻/g, '').replace(/✓/g, 'OK')
+    .replace(/[^\x00-\xFF]/g, '')
+    .replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+}
+function larguraTexto(s, tamanho, negrito) {
+  // Aproximação Helvetica suficiente para alinhar à direita e quebrar linha.
+  let w = 0;
+  for (const ch of String(s)) {
+    if ('ilj.,:;|! '.includes(ch)) w += 0.30;
+    else if ('mwMW'.includes(ch)) w += 0.86;
+    else if (ch >= 'A' && ch <= 'Z') w += 0.68;
+    else if (ch >= '0' && ch <= '9') w += 0.56;
+    else w += 0.52;
+  }
+  return w * tamanho * (negrito ? 1.04 : 1);
+}
+function quebrar(s, tamanho, larguraMax, negrito) {
+  const palavras = String(s ?? '').split(/\s+/).filter(Boolean);
+  if (!palavras.length) return [''];
+  const linhas = [];
+  let atual = palavras[0];
+  for (const p of palavras.slice(1)) {
+    if (larguraTexto(atual + ' ' + p, tamanho, negrito) <= larguraMax) atual += ' ' + p;
+    else { linhas.push(atual); atual = p; }
+  }
+  linhas.push(atual);
+  return linhas;
+}
+const reaisPdf = v => 'R$ ' + (Number(v) || 0).toLocaleString('pt-BR',
+  { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pctPdf = v => String(Math.round((Number(v) || 0) * 10) / 10)
+  .replace('.', ',') + '%';
+const dataCurta = iso => {
+  const [a, m, d] = String(iso || '').split('-');
+  return d && m ? d + '/' + m + '/' + a : '';
+};
+const ROTULO_CATEGORIA_PDF = { paciente: 'Paciente', comida: 'Comida',
+  transporte: 'Transporte', consultorio: 'Consultório', casa: 'Casa',
+  meta: 'Meta', outro: 'Outro', renda: 'Renda' };
+
+function gerarPdfRelatorio(dados, opcoes) {
+  const { rotuloMes, geradoEm, logoJpeg } = opcoes || {};
+  const W = 595, H = 842, M = 42, LARG = W - 2 * M;
+  const paginas = [];
+  let c = '';
+  let y = 0;
+
+  const rect = (x, yy, w, h, col) => {
+    c += col + ' rg ' + x.toFixed(1) + ' ' + yy.toFixed(1) + ' '
+      + w.toFixed(1) + ' ' + h.toFixed(1) + ' re f\n';
+  };
+  const linhaH = (x, yy, w, col, esp) => {
+    c += col + ' RG ' + (esp || 0.7) + ' w ' + x.toFixed(1) + ' '
+      + yy.toFixed(1) + ' m ' + (x + w).toFixed(1) + ' ' + yy.toFixed(1) + ' l S\n';
+  };
+  const txt = (x, yy, tamanho, str, col, negrito) => {
+    c += 'BT ' + (col || INK) + ' rg /' + (negrito ? 'F2' : 'F1') + ' '
+      + tamanho + ' Tf ' + x.toFixed(1) + ' ' + yy.toFixed(1)
+      + ' Td (' + pdfTexto(str) + ') Tj ET\n';
+  };
+  const txtDir = (xDir, yy, tamanho, str, col, negrito) =>
+    txt(xDir - larguraTexto(str, tamanho, negrito), yy, tamanho, str, col, negrito);
+  const circ = (x, yy, r, col) => {
+    const k = r * 0.5523;
+    c += col + ' rg ' + (x - r) + ' ' + yy + ' m '
+      + (x - r) + ' ' + (yy + k) + ' ' + (x - k) + ' ' + (yy + r) + ' ' + x + ' ' + (yy + r) + ' c '
+      + (x + k) + ' ' + (yy + r) + ' ' + (x + r) + ' ' + (yy + k) + ' ' + (x + r) + ' ' + yy + ' c '
+      + (x + r) + ' ' + (yy - k) + ' ' + (x + k) + ' ' + (yy - r) + ' ' + x + ' ' + (yy - r) + ' c '
+      + (x - k) + ' ' + (yy - r) + ' ' + (x - r) + ' ' + (yy - k) + ' ' + (x - r) + ' ' + yy + ' c f\n';
+  };
+  const girassol = (cx, cy, r, progresso) => {
+    const total = 12;
+    const feitas = Math.round(Math.max(0, Math.min(1, progresso)) * total);
+    for (let i = 0; i < total; i++) {
+      const ang = i * Math.PI / 6;
+      circ(cx + Math.sin(ang) * r * 0.72, cy + Math.cos(ang) * r * 0.72,
+        r * 0.34, i < feitas ? '0.91 0.73 0.23' : '0.89 0.91 0.94');
+    }
+    circ(cx, cy, r * 0.42, '0.48 0.29 0.13');
+    circ(cx, cy, r * 0.27, '0.36 0.22 0.09');
+  };
+
+  function cabecalho(primeira) {
+    const alt = primeira ? 104 : 58;
+    rect(0, H - alt, W, alt, NAVY);
+    rect(0, H - alt - 5, W, 5, GOLD);
+    if (logoJpeg && logoJpeg.length) {
+      const s = primeira ? 76 : 42;
+      c += 'q ' + s + ' 0 0 ' + s + ' ' + M + ' ' + (H - alt + (alt - s) / 2)
+        + ' cm /Im1 Do Q\n';
+    }
+    const x = M + (primeira ? 92 : 56);
+    if (primeira) {
+      txt(x, H - 42, 21, 'Dra. Andresa Augusto', WHITE, true);
+      txt(x, H - 60, 10.5, 'Fisioterapeuta · 409314-F', GOLD_LIGHT, false);
+      txt(x, H - 82, 13, 'Relatório financeiro · ' + rotuloMes, WHITE, true);
+      txtDir(W - M, H - 82, 9.5, 'Gerado em ' + geradoEm, GOLD_LIGHT, false);
+    } else {
+      txt(x, H - 30, 13, 'Relatório financeiro · ' + rotuloMes, WHITE, true);
+      txt(x, H - 46, 9.5, 'Dra. Andresa Augusto · 409314-F', GOLD_LIGHT, false);
+    }
+    y = H - alt - 34;
+  }
+  function novaPagina() {
+    paginas.push(c);
+    c = '';
+    cabecalho(false);
+  }
+  function garantir(altura) {
+    if (y - altura < 64) novaPagina();
+  }
+  function tituloSecao(str) {
+    garantir(34);
+    txt(M, y, 13.5, str, NAVY, true);
+    linhaH(M, y - 7, LARG, GOLD, 1.6);
+    y -= 26;
+  }
+  function paragrafo(str, tamanho, col) {
+    for (const l of quebrar(str, tamanho || 10.5, LARG)) {
+      garantir(16);
+      txt(M, y, tamanho || 10.5, l, col || INK, false);
+      y -= 15;
+    }
+  }
+
+  cabecalho(true);
+
+  // ---- Resumo ----
+  tituloSecao('Resumo do mês');
+  const cartoes = [
+    ['Renda prevista (meta)', reaisPdf(dados.rendaPrevista),
+      dados.metaRendaAlcancada ? 'Meta alcançada' : pctPdf(dados.pctMetaRenda) + ' da meta'],
+    ['Entrou', reaisPdf(dados.entrou), pctPdf(dados.pctMetaRenda) + ' da meta de renda'],
+    ['Saiu', reaisPdf(dados.saiu), pctPdf(dados.pctGasto) + ' da renda prevista'],
+    ['Saldo do mês', reaisPdf(dados.saldo), 'depois de guardar'],
+    ['Guardado no mês', reaisPdf(dados.guardadoMes),
+      pctPdf(dados.pctEconomizado) + ' economizado'],
+    ['Meta de renda', dados.metaRendaAlcancada ? 'Alcançada' : 'Não alcançada',
+      dados.metaRendaAlcancada ? 'Parabéns!'
+        : 'Faltam ' + reaisPdf(Math.max(0, dados.rendaPrevista - dados.entrou))],
+  ];
+  const cw = (LARG - 12) / 2, ch = 58;
+  cartoes.forEach((cartao, i) => {
+    if (i % 2 === 0) garantir(ch + 12);
+    const x = M + (i % 2) * (cw + 12);
+    const topo = y;
+    rect(x, topo - ch, cw, ch, BG);
+    rect(x, topo - ch, 3.5, ch, i % 2 ? GOLD : NAVY2);
+    txt(x + 13, topo - 17, 8.5, cartao[0].toUpperCase(), GRAY, true);
+    txt(x + 13, topo - 36, 15.5, cartao[1], NAVY, true);
+    txt(x + 13, topo - 50, 9.5, cartao[2], GRAY, false);
+    if (i % 2 === 1 || i === cartoes.length - 1) y -= ch + 12;
+  });
+
+  // Barra da meta de renda com girassol.
+  garantir(54);
+  const prog = dados.rendaPrevista > 0
+    ? Math.min(1, dados.entrou / dados.rendaPrevista) : 0;
+  girassol(M + 24, y - 22, 22, prog);
+  txt(M + 58, y - 8, 10.5,
+    'Entrou ' + reaisPdf(dados.entrou) + ' de ' + reaisPdf(dados.rendaPrevista)
+    + ' · ' + pctPdf(dados.pctMetaRenda) + ' da meta', NAVY, true);
+  rect(M + 58, y - 26, LARG - 58, 11, '0.91 0.93 0.96');
+  if (prog > 0) rect(M + 58, y - 26, Math.max(11, (LARG - 58) * prog), 11, GOLD);
+  txt(M + 58, y - 42, 9.5,
+    'Gastou ' + pctPdf(dados.pctGasto) + ' da renda prevista · economizou '
+    + pctPdf(dados.pctEconomizado), GRAY, false);
+  y -= 62;
+
+  // ---- Tabelas de lançamentos ----
+  function tabelaLancamentos(titulo, lista, total, corValor, sinal) {
+    tituloSecao(titulo);
+    const cols = [
+      { rotulo: 'Data', x: M, larg: 64 },
+      { rotulo: 'Histórico', x: M + 68, larg: 292 },
+      { rotulo: 'Categoria', x: M + 364, larg: 76 },
+      { rotulo: 'Valor', x: M + 444, larg: LARG - 444, dir: true },
+    ];
+    const cabTabela = () => {
+      garantir(24);
+      rect(M, y - 17, LARG, 21, NAVY);
+      for (const col of cols) {
+        if (col.dir) txtDir(col.x + col.larg - 8, y - 11, 9.5, col.rotulo, WHITE, true);
+        else txt(col.x + 7, y - 11, 9.5, col.rotulo, WHITE, true);
+      }
+      y -= 21;
+    };
+    cabTabela();
+    if (!lista.length) {
+      garantir(20);
+      txt(M + 7, y - 14, 10.5, 'Nenhum lançamento neste mês.', GRAY, false);
+      y -= 24;
+    }
+    lista.forEach((l, i) => {
+      const hist = l.historicoTexto || l.descricao || '';
+      const desc = l.descricao || '';
+      const textoHist = hist && hist.toLowerCase() !== desc.toLowerCase()
+        ? desc + ' — ' + hist : desc;
+      const linhas = quebrar(textoHist, 10, cols[1].larg - 14);
+      const altLinha = Math.max(21, linhas.length * 13 + 8);
+      if (y - altLinha < 64) { novaPagina(); cabTabela(); }
+      if (i % 2 === 1) rect(M, y - altLinha, LARG, altLinha, BG);
+      txt(cols[0].x + 7, y - 15, 9.5, dataCurta(l.data), GRAY, false);
+      linhas.forEach((ln, j) => txt(cols[1].x + 7, y - 15 - j * 13, 10, ln, INK, false));
+      txt(cols[2].x + 7, y - 15, 9.5,
+        ROTULO_CATEGORIA_PDF[l.categoria] || l.categoria || 'Outro', GRAY, false);
+      txtDir(W - M - 8, y - 15, 10.5, sinal + reaisPdf(l.valor), corValor, true);
+      y -= altLinha;
+      linhaH(M, y, LARG, LINE, 0.6);
+    });
+    garantir(26);
+    rect(M, y - 23, LARG, 23, '0.94 0.96 0.99');
+    txt(M + 7, y - 15, 11, 'Total', NAVY, true);
+    txtDir(W - M - 8, y - 15, 11.5, sinal + reaisPdf(total), corValor, true);
+    y -= 38;
+  }
+  tabelaLancamentos('Entradas do mês', dados.entradas, dados.totalEntradas, GREEN, '+ ');
+  tabelaLancamentos('Saídas do mês', dados.saidas, dados.totalSaidas, RED, '- ');
+
+  // ---- Metas e caixinhas ----
+  tituloSecao('Metas e caixinhas');
+  const colsM = [
+    { rotulo: 'Meta', x: M, larg: 150 },
+    { rotulo: 'Valor da meta', x: M + 154, larg: 86, dir: true },
+    { rotulo: 'Guardado no mês', x: M + 244, larg: 92, dir: true },
+    { rotulo: 'Guardado total', x: M + 340, larg: 86, dir: true },
+    { rotulo: 'Situação', x: M + 430, larg: LARG - 430 },
+  ];
+  const cabMetas = () => {
+    garantir(24);
+    rect(M, y - 17, LARG, 21, NAVY);
+    for (const col of colsM) {
+      if (col.dir) txtDir(col.x + col.larg - 6, y - 11, 8.8, col.rotulo, WHITE, true);
+      else txt(col.x + 7, y - 11, 8.8, col.rotulo, WHITE, true);
+    }
+    y -= 21;
+  };
+  cabMetas();
+  dados.metas.forEach((m, i) => {
+    const linhasNome = quebrar(m.nome, 10, colsM[0].larg - 14);
+    const altLinha = Math.max(30, linhasNome.length * 13 + 17);
+    if (y - altLinha < 64) { novaPagina(); cabMetas(); }
+    if (i % 2 === 1) rect(M, y - altLinha, LARG, altLinha, BG);
+    linhasNome.forEach((ln, j) =>
+      txt(colsM[0].x + 7, y - 15 - j * 13, 10, ln, NAVY, true));
+    txtDir(colsM[1].x + colsM[1].larg - 6, y - 15, 10,
+      m.meta > 0 ? reaisPdf(m.meta) : '—', INK, false);
+    txtDir(colsM[2].x + colsM[2].larg - 6, y - 15, 10,
+      reaisPdf(m.guardadoMes), INK, false);
+    txtDir(colsM[3].x + colsM[3].larg - 6, y - 15, 10,
+      reaisPdf(m.guardadoTotal), NAVY, true);
+    const situacao = m.meta <= 0 ? 'Sem valor de meta'
+      : m.alcancada ? 'Alcançada · ' + pctPdf(m.pct)
+      : 'Não alcançada · ' + pctPdf(m.pct);
+    txt(colsM[4].x + 7, y - 15, 9.8, situacao,
+      m.alcancada ? GREEN : RED, true);
+    if (m.meta > 0 && !m.alcancada)
+      txt(colsM[4].x + 7, y - 28, 8.8, 'Faltam ' + reaisPdf(m.falta), GRAY, false);
+    // mini barra
+    const bx = colsM[0].x + 7, bw = colsM[0].larg - 14;
+    rect(bx, y - altLinha + 5, bw, 5, '0.91 0.93 0.96');
+    const p = m.meta > 0 ? Math.min(1, m.guardadoTotal / m.meta) : 0;
+    if (p > 0) rect(bx, y - altLinha + 5, Math.max(5, bw * p), 5,
+      m.alcancada ? GREEN : GOLD);
+    y -= altLinha;
+    linhaH(M, y, LARG, LINE, 0.6);
+  });
+  y -= 14;
+
+  // Movimentos de meta do mês, para guardar o detalhe.
+  if (dados.metaMov.length) {
+    paragrafo('Movimentos guardados/retirados no mês:', 10.5, NAVY);
+    for (const l of dados.metaMov) {
+      const sinal = l.tipo === 'meta_entrada' ? '+ ' : '- ';
+      paragrafo(dataCurta(l.data) + ' · '
+        + (l.caixinhaNome || 'Minha meta') + ' · '
+        + (l.historicoTexto || l.descricao || '') + ' · '
+        + sinal + reaisPdf(l.valor), 10, GRAY);
+    }
+    y -= 6;
+  }
+
+  // ---- Alertas e marcos ----
+  tituloSecao('Alertas e marcos do mês');
+  if (!dados.alertas.length) {
+    paragrafo('Nenhum alerta neste mês.', 10.5, GRAY);
+  } else {
+    for (const a of dados.alertas) paragrafo('• ' + a, 10.5, INK);
+  }
+  y -= 10;
+  paragrafo('Relatório gerado do seu financeiro, com os lançamentos do mês '
+    + 'selecionado. Guarde este PDF para acompanhar sua evolução.', 9.5, GRAY);
+
+  paginas.push(c);
+
+  // Rodapé numerado em todas as páginas (segunda passada).
+  const totalPaginas = paginas.length;
+  const conteudos = paginas.map((conteudo, i) => {
+    let f = '';
+    const rectF = (x, yy, w, h, col) => {
+      f += col + ' rg ' + x + ' ' + yy + ' ' + w + ' ' + h + ' re f\n';
+    };
+    const txtF = (x, yy, tamanho, str, col, negrito) => {
+      f += 'BT ' + col + ' rg /' + (negrito ? 'F2' : 'F1') + ' ' + tamanho
+        + ' Tf ' + x.toFixed(1) + ' ' + yy + ' Td (' + pdfTexto(str) + ') Tj ET\n';
+    };
+    rectF(0, 0, W, 44, NAVY);
+    rectF(0, 44, W, 3, GOLD);
+    txtF(M, 27, 9.5, 'Av. Brasil, 595, sala 302, Iguaçu, Ipatinga/MG · WhatsApp 31 99786-7911',
+      '0.85 0.90 0.97', false);
+    txtF(M, 13, 9.5, 'A vida acontece em movimento', GOLD_LIGHT, true);
+    const pag = 'Página ' + (i + 1) + ' de ' + totalPaginas;
+    txtF(W - M - larguraTexto(pag, 9.5, false), 13, 9.5, pag, '0.85 0.90 0.97', false);
+    return conteudo + f;
+  });
+
+  // Montagem do arquivo PDF.
+  const objetos = [];
+  const img = logoJpeg && logoJpeg.length ? logoJpeg : null;
+  // 1 catálogo, 2 páginas, 3/4 fontes, 5 imagem (se houver), depois páginas+conteúdos
+  const idFonte1 = 3, idFonte2 = 4, idImg = img ? 5 : null;
+  let proximoId = img ? 6 : 5;
+  const idsPaginas = conteudos.map(() => proximoId++);
+  const idsConteudos = conteudos.map(() => proximoId++);
+  objetos[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  objetos[2] = '<< /Type /Pages /Kids ['
+    + idsPaginas.map(id => id + ' 0 R').join(' ')
+    + '] /Count ' + idsPaginas.length + ' >>';
+  objetos[idFonte1] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objetos[idFonte2] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  conteudos.forEach((conteudo, i) => {
+    objetos[idsPaginas[i]] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '
+      + W + ' ' + H + '] /Resources << /Font << /F1 ' + idFonte1
+      + ' 0 R /F2 ' + idFonte2 + ' 0 R >>'
+      + (img ? ' /XObject << /Im1 ' + idImg + ' 0 R >>' : '')
+      + ' >> /Contents ' + idsConteudos[i] + ' 0 R >>';
+    objetos[idsConteudos[i]] = { stream: conteudo };
+  });
+
+  const partes = [];
+  const empurrar = s => {
+    if (typeof s === 'string') {
+      const b = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255;
+      partes.push(b);
+    } else partes.push(s);
+  };
+  let tamanho = 0;
+  const offsets = {};
+  const escrever = s => {
+    const antes = tamanho;
+    empurrar(s);
+    tamanho += typeof s === 'string' ? s.length : s.length;
+    return antes;
+  };
+  escrever('%PDF-1.4\n');
+  for (let id = 1; id < proximoId; id++) {
+    offsets[id] = tamanho;
+    if (id === idImg) {
+      escrever(id + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width 256 '
+        + '/Height 256 /ColorSpace /DeviceRGB /BitsPerComponent 8 '
+        + '/Filter /DCTDecode /Length ' + img.length + ' >>\nstream\n');
+      escrever(img);
+      escrever('\nendstream\nendobj\n');
+    } else if (objetos[id] && objetos[id].stream !== undefined) {
+      const s = objetos[id].stream;
+      escrever(id + ' 0 obj\n<< /Length ' + s.length + ' >>\nstream\n');
+      escrever(s);
+      escrever('endstream\nendobj\n');
+    } else {
+      escrever(id + ' 0 obj\n' + objetos[id] + '\nendobj\n');
+    }
+  }
+  const xref = tamanho;
+  let fim = 'xref\n0 ' + proximoId + '\n0000000000 65535 f \n';
+  for (let id = 1; id < proximoId; id++)
+    fim += String(offsets[id]).padStart(10, '0') + ' 00000 n \n';
+  fim += 'trailer << /Size ' + proximoId + ' /Root 1 0 R >>\nstartxref\n'
+    + xref + '\n%%EOF';
+  escrever(fim);
+
+  const total = partes.reduce((t, p) => t + p.length, 0);
+  const bytes = new Uint8Array(total);
+  let pos = 0;
+  for (const p of partes) { bytes.set(p, pos); pos += p.length; }
+  return bytes;
 }
 
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
@@ -1699,6 +2178,75 @@ $('btn-excluir-caixinha').onclick = async () => {
     $('aviso-caixinha').textContent = 'Não consegui excluir.';
   }
 };
+
+
+// ---------- RELATÓRIO MENSAL EM PDF (v6) ----------
+async function logoJpegBytes() {
+  try {
+    const img = document.querySelector('.topo img');
+    if (!img || !img.complete) return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = 256; canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#0a234b';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.drawImage(img, 0, 0, 256, 256);
+    const b64 = canvas.toDataURL('image/jpeg', 0.9).split(',')[1];
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  } catch (e) { console.error(e); return null; }
+}
+async function gerarRelatorioPdf() {
+  const botoes = [$('btn-relatorio-pdf'), $('btn-relatorio-pdf-caixa')];
+  botoes.forEach(b => { if (b) b.disabled = true; });
+  try {
+    const doMes = lancamentos.filter(l =>
+      String(l.data || '').startsWith(mesAtual));
+    const sm = somas(doMes);
+    const alertas = calcularAlertas({
+      rendaPrevista: rendaDoMes(), gasto: sm.saida, guardado: sm.meta,
+      caixinhas: caixinhas.map(c => ({ ...c, guardado: guardadoCaixinha(c.id) })),
+    });
+    const dados = montarDadosRelatorio({
+      lancamentos: lancamentos.map(l =>
+        ({ ...l, historicoTexto: historicoLancamento(l) })),
+      caixinhas, mes: mesAtual,
+      rendaPrevista: rendaDoMes(), metaMensal, alertas,
+    });
+    const bytes = gerarPdfRelatorio(dados, {
+      rotuloMes: rotuloMes(),
+      geradoEm: new Date().toLocaleDateString('pt-BR',
+        { timeZone: 'America/Sao_Paulo' }),
+      logoJpeg: await logoJpegBytes(),
+    });
+    const nome = 'relatorio-financeiro-' + mesAtual + '.pdf';
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    const arquivo = new File([blob], nome, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+      await navigator.share({ files: [arquivo],
+        title: 'Relatório financeiro · ' + rotuloMes() });
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = nome;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+    toast('PDF gerado');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return; // ela fechou o compartilhar
+    console.error(e);
+    toast('Não consegui gerar o PDF. Tente de novo.');
+  } finally {
+    botoes.forEach(b => { if (b) b.disabled = false; });
+  }
+}
+$('btn-relatorio-pdf').onclick = gerarRelatorioPdf;
+$('btn-relatorio-pdf-caixa').onclick = gerarRelatorioPdf;
 
 $('busca-caixa').addEventListener('input', renderizar);
 renderizar();
