@@ -783,8 +783,8 @@ function treinosHtmlFicha(estado, agora) {
     const onde = String(d.onde ?? d.dorOnde ?? '').trim();
     const chips = [];
     if (x.km) chips.push(chip(fmtKmPainel(x.km)));
-    const tempo = d.tempo || fmtSegPainel(d.tempoSeg);
-    const pace = d.pace || fmtSegPainel(d.paceSeg);
+    const tempo = d.tempo || fmtSegPainel(d.tempoSeg ?? d.tempoSegundos);
+    const pace = d.pace || fmtSegPainel(d.paceSeg ?? d.paceSegundosKm);
     if (tempo) chips.push(chip('tempo ' + tempo));
     if (pace) chips.push(chip('pace ' + pace
       + (String(pace).includes('/km') ? '' : '/km')));
