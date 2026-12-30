@@ -336,6 +336,10 @@ async function carregarPacientes() {
           </div>
           ${total ? `<div class="barra"><i style="width:${pct}%"></i></div>` : ''}
           <div class="linha"><span>Água (últimos dias): ${esc(aguaTexto)}</span></div>
+          <h2 style="font-size:.95rem;margin-top:14px">Evolução</h2>
+          <textarea data-evolucao-texto="${esc(login)}" placeholder="Escreva a evolução aqui. Fica salva no Firebase e volta ao reabrir o painel." style="min-height:90px;font-family:inherit;font-size:.95rem">${esc(perfil.evolucaoPainel || '')}</textarea>
+          <div><button class="dourado pequeno" data-evolucao-salvar="${esc(login)}">Salvar evolução</button>
+          <span class="muted" data-evolucao-status="${esc(login)}">${perfil.evolucaoAtualizadaEm ? 'Última evolução salva: ' + esc(fmtData(perfil.evolucaoAtualizadaEm)) : ''}</span></div>
           <h2 style="font-size:.95rem;margin-top:14px">Recados</h2>
           ${recadosHtml}
         </div>`);
@@ -346,6 +350,26 @@ async function carregarPacientes() {
       b.addEventListener('click', () => alternarCodigo(b.dataset.bloquear, 'bloqueado')));
     lista.querySelectorAll('[data-desbloquear]').forEach(b =>
       b.addEventListener('click', () => alternarCodigo(b.dataset.desbloquear, 'ativo')));
+    lista.querySelectorAll('[data-evolucao-salvar]').forEach(b =>
+      b.addEventListener('click', async () => {
+        const login = b.dataset.evolucaoSalvar;
+        const ta = lista.querySelector(`[data-evolucao-texto="${login}"]`);
+        const st = lista.querySelector(`[data-evolucao-status="${login}"]`);
+        b.disabled = true;
+        try {
+          await updateDoc(doc(db, 'pacientes', login), {
+            evolucaoPainel: ta.value,
+            evolucaoAtualizadaEm: serverTimestamp(),
+          });
+          // relê do Firebase para provar que salvou e volta ao reabrir
+          const volta = await getDoc(doc(db, 'pacientes', login));
+          const ok = volta.exists() && volta.data().evolucaoPainel === ta.value;
+          st.textContent = ok ? 'Evolução salva no Firebase ✓' : 'Salvou, mas não consegui reler agora.';
+        } catch {
+          st.textContent = 'Não consegui salvar agora. Tente de novo.';
+        }
+        b.disabled = false;
+      }));
     lista.querySelectorAll('[data-ler]').forEach(b =>
       b.addEventListener('click', async () => {
         const [login, recadoId] = b.dataset.ler.split('|');
