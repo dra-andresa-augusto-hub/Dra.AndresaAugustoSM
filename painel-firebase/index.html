@@ -1154,7 +1154,9 @@ function gerarRelatorio(login) {
   @page{size:A4;margin:14mm}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1c2b3a;margin:0}
   header{background:#0e2a4a;color:#fff;padding:20px 28px;border-bottom:4px solid #c9a227;display:flex;gap:16px;align-items:center}
-  header img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
+  header img{width:64px;height:64px;object-fit:contain}
+  .marca-agua{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,72vw);opacity:.08;pointer-events:none;z-index:0}
+  header,main,footer,button{position:relative;z-index:1}
   header h1{margin:0;font-size:1.25rem} header p{margin:3px 0 0;color:#cfe0f2}
   main{padding:24px 28px;max-width:760px}
   h2{color:#0e2a4a;font-size:1.05rem;margin:22px 0 6px}
@@ -1171,9 +1173,10 @@ function gerarRelatorio(login) {
   .recado{border-left:4px solid #c9a227;padding:4px 12px;margin:10px 0;background:#fbfaf5}
   footer{padding:18px 28px;color:#5b6b7c;font-size:.85rem;border-top:1px solid #d9e0e8}
   button{background:#c9a227;border:0;border-radius:10px;padding:12px 22px;font-weight:700;cursor:pointer;margin:0 28px 24px}
-  @media print{ button{display:none} header{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
+  @media print{ button{display:none} *{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
 </style></head><body>
-<header><img src="${logo}" alt=""><div>
+<img class="marca-agua" src="${logo}" alt="" aria-hidden="true">
+<header><img src="${logo}" alt="Logo Dra. Andresa Augusto"><div>
   <h1>Dra. Andresa Augusto</h1><p>Fisioterapeuta · 409314-F · A vida acontece em movimento</p>
 </div></header>
 <main>
@@ -1204,7 +1207,7 @@ function gerarRelatorio(login) {
   ${recadosHtml}
 </main>
 <button onclick="window.print()">Imprimir / salvar em PDF</button>
-<footer>Av. Brasil, 595, sala 302, Iguaçu, Ipatinga/MG · WhatsApp 31 99786-7911<br>
+<footer>Dra. Andresa Augusto · Fisioterapeuta · 409314-F<br>Av. Brasil, 595, sala 302, Iguaçu, Ipatinga/MG · WhatsApp 31 99786-7911<br><strong>A vida acontece em movimento</strong><br>
 © Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.</footer>
 </body></html>`;
   const url = URL.createObjectURL(new Blob([html], { type:'text/html' }));
