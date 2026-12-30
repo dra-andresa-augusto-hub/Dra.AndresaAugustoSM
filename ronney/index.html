@@ -47,6 +47,11 @@ label{font-weight:700;color:var(--navy)}
 footer{background:var(--navy);color:#dbe6f7;text-align:center;padding:22px 14px;font-size:14px}
 .ref{font-size:13px;color:var(--mut)}a{color:var(--navy2)}
 #sun{text-align:center}.petal{fill:#f6c453;stroke:#d99a16;stroke-width:1;opacity:.18;transition:.4s}.petal.on{opacity:1}
+#sun{text-align:center}
+.paris-scene{width:100%;max-width:640px;height:auto;display:block;margin:0 auto;border-radius:16px}
+.paris-scene .parte{transition:fill .6s ease,stroke .6s ease,opacity .6s ease}
+@media(prefers-reduced-motion:reduce){.paris-scene *{animation:none!important}}
+
 @media(max-width:560px){.demo{float:none;display:block;margin:0 auto 12px;width:210px;height:230px}} .wa{display:block;text-align:center;margin-top:8px;background:#1e9e6a;color:#fff;border-radius:999px;padding:10px;font-weight:700}
 
 :root{--navy:#0a1f44;--navy2:#122c5c;--gold:#c5a253;--gold2:#e6c87a;--bg:#f4f5f7;--card:#fff;--ink:#16233c;--muted:#66738a;--line:#e3e7ee;--green:#1e9e6a;--radius:20px}
@@ -495,7 +500,7 @@ main.wrap{max-width:860px;margin:0 auto;padding:16px 14px 40px}
     <span class="chip">Objetivo · <b>melhorar a passada</b></span>
     <span class="chip">Local · <b>Ipatinga/MG</b></span>
   </div>
-  <p class="schedule-note"><b>Como funciona, sem confusão:</b> os quadradinhos não têm data pré-colocada. Quando você vier, toque no quadradinho e aperte <b>Sim, fui</b>: o sistema carimba sozinho a <b>data e a hora</b> daquele momento e uma pétala do seu girassol nasce. Se não der para vir, marque <b>reagendamos</b> e me avise no WhatsApp. Tudo que você marcar <b>fica salvo e volta quando você abrir o plano de novo</b>, neste ou em outro aparelho. 🌻</p>
+  <p class="schedule-note"><b>Como funciona, sem confusão:</b> os quadradinhos não têm data pré-colocada. Quando você vier, toque no quadradinho e aperte <b>Sim, fui</b>: o sistema carimba sozinho a <b>data e a hora</b> daquele momento, uma parte sua ganha cor e você avança um passo rumo à Torre Eiffel. Se não der para vir, marque <b>reagendamos</b> e me avise no WhatsApp. Tudo que você marcar <b>fica salvo e volta quando você abrir o plano de novo</b>, neste ou em outro aparelho. 🌻</p>
 </div></header>
 <main class="wrap">
 <section class="card"><h2>O que eu encontrei em você</h2>
@@ -505,7 +510,7 @@ main.wrap{max-width:860px;margin:0 auto;padding:16px 14px 40px}
 <div class="alert"><b>Minha regra da dor:</b> nas ativações, desconforto leve até 3 de 10 pode continuar. Se passar de 5 de 10, se a dor ficar pior no dia seguinte ou se aparecer dor num ponto só do osso, pare e me avise no WhatsApp. Passada boa é passada que se repete sem cobrar o preço depois.</div>
 </section>
 
-<section class="card progress-card"><div class="pc-label">Seu progresso no plano</div><h2>O esboço do seu girassol</h2><p>Esse é o seu girassol. Conforme os atendimentos que você me disser que foi, vai aparecer uma pétala, até você completar todo o seu girassol. Isso significa que o plano de tratamento foi concluído. Daí será reavaliado: caso seja necessário mais algum atendimento, você será previamente avisado por mim no final da reavaliação; ou, se foi concluído com êxito, todo o tratamento até o final do plano inicial.</p>
+<section class="card progress-card"><div class="pc-label">Seu progresso no plano</div><h2>Sua corrida até Paris</h2><p>Esse é você, Ronney, correndo rumo à Torre Eiffel. Você começa em cinza: a cada atendimento que você me disser que foi, uma parte do seu corpo e da sua roupa ganha cor e você avança um passo. São 14 passos até chegar à torre, todo colorido. Isso significa que este ciclo foi concluído. Daí eu reavalio você: caso seja necessário mais algum atendimento, você será previamente avisado por mim no final da reavaliação; ou, se foi concluído com êxito, seguimos para o próximo ciclo.</p>
 <div id="sun"></div>
 <p style="text-align:center" id="sunTx"></p>
 <div class="bar"><i id="mainBar"></i></div>
@@ -543,7 +548,7 @@ main.wrap{max-width:860px;margin:0 auto;padding:16px 14px 40px}
 <div id="exs"></div>
 </section>
 
-<section class="card"><h3>Seu relatório em PDF</h3><p>Um relatório visual, com pouco texto: seu girassol florescendo pétala a pétala, quanto do plano já foi feito e quanto ainda falta. Toque para gerar e guardar pelo botão de compartilhar do seu celular.</p><button class="btn" onclick="gerarRelatorio()">Gerar relatório em PDF</button>
+<section class="card"><h3>Seu relatório em PDF</h3><p>Um relatório visual, com pouco texto: você ganhando cor e avançando rumo à Torre Eiffel, quanto do plano já foi feito e quanto ainda falta. Toque para gerar e guardar pelo botão de compartilhar do seu celular.</p><button class="btn" onclick="gerarRelatorio()">Gerar relatório em PDF</button>
 </section>
 
 
@@ -575,16 +580,73 @@ async function entrar(){
 function toggleCode(btn){const c=document.getElementById('code');const show=c.type==='password';c.type=show?'text':'password';btn.textContent=show?'Ocultar':'Mostrar';btn.setAttribute('aria-label',show?'Ocultar código de acesso':'Mostrar código de acesso');c.focus()}
 function mostrar(){document.getElementById('gate').style.display='none';document.getElementById('app').style.display='block';render()}
 if(sessionStorage.getItem('ronney-ok')==='1')mostrar();
-function sunflower(done){
- let petals='';const cx=110,cy=100;
- for(let i=0;i<14;i++){const a=(i/14)*Math.PI*2, x=cx+Math.cos(a)*52, y=cy+Math.sin(a)*52, deg=a*180/Math.PI+90;
-  petals+='<ellipse class="petal '+(i<done?'on':'')+'" cx="'+x+'" cy="'+y+'" rx="13" ry="26" transform="rotate('+deg+' '+x+' '+y+')"/>'}
- return '<svg width="220" height="230" viewBox="0 0 220 230"><path d="M110 150 Q104 195 110 226" stroke="#3d8b4f" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M108 196 Q74 184 66 160 Q96 162 108 188Z" fill="#57a773"/><path d="M112 206 Q146 194 154 170 Q124 172 112 198Z" fill="#57a773"/>'+petals+'<circle cx="110" cy="100" r="40" fill="#7a4a21"/><circle cx="110" cy="100" r="40" fill="none" stroke="#5d3717" stroke-width="3"/></svg>';
+function corridaParis(done){
+ const cinza='#9aa7ba';
+ const cor=(i,c)=>done>i?c:cinza;
+ const cls=i=>'parte '+(done>i?'on':'off');
+ const x=Math.round(90+done*(350/14));
+ const reduz=(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const anim=(vals,centro,dur)=>reduz?'':'<animateTransform attributeName="transform" type="rotate" values="'+vals.split(';').map(v=>v+' '+centro).join(';')+'" dur="'+dur+'" repeatCount="indefinite"/>';
+ const bob=reduz?'':'<animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="0.45s" repeatCount="indefinite"/>';
+ let marcos='';
+ for(let i=0;i<14;i++){const mx=Math.round(90+(i+1)*(350/14));marcos+='<circle cx="'+mx+'" cy="306" r="4" fill="'+(i<done?'#c5a253':'#cbd5e1')+'" stroke="#fff" stroke-width="1.5"/>';}
+ const chegada=done>=14?'<g fill="#c5a253"><circle cx="470" cy="90" r="4"/><circle cx="500" cy="70" r="3"/><circle cx="530" cy="96" r="4"/><circle cx="492" cy="120" r="3"/><circle cx="556" cy="80" r="3"/></g><text x="486" y="82" text-anchor="middle" font-size="19" font-weight="800" fill="#0a1f44">Paris!</text>':'';
+ return '<svg class="paris-scene" viewBox="0 0 640 360" role="img" aria-label="Você correndo rumo à Torre Eiffel: '+done+' de 14 passos">'
+ +'<defs><linearGradient id="ceuParis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="0.65" stop-color="#e8f4ff"/><stop offset="1" stop-color="#fff7df"/></linearGradient></defs>'
+ +'<rect x="0" y="0" width="640" height="360" fill="url(#ceuParis)"/>'
+ +'<circle cx="70" cy="58" r="26" fill="#f6c453"/><circle cx="70" cy="58" r="36" fill="#f6c453" opacity="0.25"/>'
+ +'<g fill="#ffffff" opacity="0.92"><ellipse cx="180" cy="58" rx="42" ry="15"/><ellipse cx="212" cy="48" rx="30" ry="13"/><ellipse cx="390" cy="44" rx="36" ry="13"/><ellipse cx="416" cy="36" rx="24" ry="11"/></g>'
+ +'<g fill="#c7d6ea"><rect x="18" y="218" width="34" height="82"/><rect x="58" y="238" width="26" height="62"/><rect x="150" y="228" width="30" height="72"/><rect x="330" y="234" width="28" height="66"/></g>'
+ +'<g><circle cx="118" cy="262" r="24" fill="#57a773"/><rect x="114" y="278" width="8" height="24" fill="#7a4a21"/><circle cx="300" cy="268" r="20" fill="#57a773"/><rect x="296" y="282" width="8" height="20" fill="#7a4a21"/><circle cx="452" cy="264" r="22" fill="#57a773"/><rect x="448" y="280" width="8" height="22" fill="#7a4a21"/></g>'
+ // Torre Eiffel
+ +'<g stroke="#5b4a68" stroke-width="5" fill="none" stroke-linecap="round"><path d="M545 40 L528 150 L512 300 M545 40 L562 150 L578 300"/><path d="M536 104 H554 M530 150 H560 M522 214 H568 M512 300 Q545 252 578 300"/></g>'
+ +'<g stroke="#8a7396" stroke-width="2.4"><path d="M528 150 L562 214 M562 150 L528 214 M522 214 L560 150 M568 214 L530 150 M536 104 L554 150 M554 104 L536 150"/></g>'
+ +'<rect x="524" y="146" width="42" height="8" rx="3" fill="#5b4a68"/><rect x="516" y="210" width="58" height="8" rx="3" fill="#5b4a68"/><circle cx="545" cy="34" r="5" fill="#c5a253"/>'
+ + // chão e caminho
+ +'<rect x="0" y="300" width="640" height="60" fill="#8fce9b"/><rect x="0" y="300" width="640" height="10" fill="#57a773"/>'
+ +'<path d="M34 318 Q320 304 606 318" stroke="#e6c87a" stroke-width="13" fill="none" stroke-linecap="round"/>'
+ +marcos
+ +'<text x="90" y="344" text-anchor="middle" font-size="12" font-weight="700" fill="#0a1f44">largada</text>'
+ +'<text x="545" y="344" text-anchor="middle" font-size="13" font-weight="700" fill="#0a1f44">Torre Eiffel · Paris</text>'
+ // corredor
+ +'<g transform="translate('+x+',0)"><g>'+bob
+ +(done>0&&!reduz?'<g stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.8"><path d="M-78 168 H-46"/><path d="M-88 196 H-50"/><path d="M-76 226 H-44"/></g>':'')
+ // braço de trás (10)
+ +'<g>'+anim('7;-7;7','18 148','0.9s')+'<path class="'+cls(9)+'" d="M18 148 L-8 176 L10 200" stroke="'+cor(9,'#c97f4a')+'" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>'
+ // perna de trás: coxa (6), panturrilha (4), tênis (2)
+ +'<g>'+anim('6;-6;6','0 205','0.9s')
+ +'<path class="'+cls(5)+'" d="M0 205 L-34 234" stroke="'+cor(5,'#c97f4a')+'" stroke-width="17" stroke-linecap="round"/>'
+ +'<path class="'+cls(3)+'" d="M-34 234 L-60 268" stroke="'+cor(3,'#c97f4a')+'" stroke-width="13" stroke-linecap="round"/>'
+ +'<path class="'+cls(1)+'" d="M-72 264 Q-58 258 -46 266 L-34 276 Q-52 284 -70 280 Z" fill="'+cor(1,'#d97706')+'"/><path d="M-72 278 Q-52 284 -34 276" stroke="#ffffff" stroke-width="4" fill="none"/></g>'
+ // blusa (8) e número de peito (14)
+ +'<path class="'+cls(7)+'" d="M4 140 Q22 132 34 146 L22 208 L-12 202 Q-8 164 4 140Z" fill="'+cor(7,'#123a7a')+'"/>'
+ +'<path d="M2 158 Q16 152 28 160" stroke="'+cor(7,'#e6c87a')+'" stroke-width="5" fill="none"/>'
+ +'<rect class="'+cls(13)+'" x="2" y="168" width="24" height="20" rx="3" transform="rotate(8 14 178)" fill="'+cor(13,'#ffffff')+'" stroke="'+cor(13,'#c5a253')+'" stroke-width="2"/>'
+ +'<text x="14" y="183" text-anchor="middle" font-size="11" font-weight="800" fill="'+cor(13,'#0a1f44')+'">14</text>'
+ // bermuda (7)
+ +'<path class="'+cls(6)+'" d="M-16 196 L26 202 L34 234 L8 240 L0 220 L-14 240 L-34 230 Z" fill="'+cor(6,'#0a1f44')+'"/>'
+ +'<path d="M-30 228 L30 232" stroke="'+cor(6,'#e6c87a')+'" stroke-width="4"/>'
+ // perna da frente: coxa (5), panturrilha (3), tênis (1)
+ +'<g>'+anim('-6;6;-6','0 205','0.9s')
+ +'<path class="'+cls(4)+'" d="M2 208 L40 238" stroke="'+cor(4,'#e8a06a')+'" stroke-width="17" stroke-linecap="round"/>'
+ +'<path class="'+cls(2)+'" d="M40 238 L30 282" stroke="'+cor(2,'#e8a06a')+'" stroke-width="13" stroke-linecap="round"/>'
+ +'<path class="'+cls(0)+'" d="M16 280 Q34 274 52 282 L66 292 Q42 300 18 294 Z" fill="'+cor(0,'#f59e0b')+'"/><path d="M18 292 Q42 298 66 292" stroke="#ffffff" stroke-width="4" fill="none"/></g>'
+ // braço da frente (9) e relógio (11)
+ +'<g>'+anim('-7;7;-7','18 148','0.9s')
+ +'<path class="'+cls(8)+'" d="M18 148 L46 176 L28 202" stroke="'+cor(8,'#e8a06a')+'" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+ +'<circle class="'+cls(10)+'" cx="33" cy="194" r="8" fill="'+cor(10,'#111827')+'" stroke="'+cor(10,'#e6c87a')+'" stroke-width="2.5"/></g>'
+ // cabeça (12) e cabelo/faixa (13)
+ +'<circle class="'+cls(11)+'" cx="38" cy="118" r="18" fill="'+cor(11,'#e8a06a')+'"/>'
+ +'<path class="'+cls(12)+'" d="M20 116 Q22 96 42 98 Q58 100 56 116 Q44 106 30 108 Q22 110 20 116Z" fill="'+cor(12,'#2b1a10')+'"/>'
+ +'<path d="M21 112 Q38 102 55 112" stroke="'+cor(12,'#c5a253')+'" stroke-width="4" fill="none"/>'
+ +'</g></g>'
+ +chegada
+ +'</svg>';
 }
 function render(){
  const done=SESS.filter(s=>st.marks[s.n]==='sim').length;
- document.getElementById('sun').innerHTML=sunflower(done);
- document.getElementById('sunTx').textContent=done===0?'Seu girassol nasce pétala a pétala, uma a cada atendimento feito.':done>=14?'Girassol completo! Ciclo concluído 🌻':'Já são '+done+' de 14 pétalas. Rumo a Paris, Ronney!';
+ document.getElementById('sun').innerHTML=corridaParis(done);
+ document.getElementById('sunTx').textContent=done===0?'Você começa em cinza, Ronney. A cada atendimento que você vier, uma parte sua ganha cor e você avança um passo rumo à Torre Eiffel.':done>=14?'Você chegou à Torre Eiffel, Ronney! 🏁 Ciclo completo, todo colorido. Eu reavalio você com calma para o próximo passo. Paris é sua!':'Já são '+done+' de 14 passos. Você está ganhando cor e chegando mais perto de Paris, Ronney!';
  const pct=Math.round(done/14*100);
  document.getElementById('mainBar').style.width=pct+'%';
  document.getElementById('pctDone').textContent=pct+'% feito';
@@ -679,12 +741,34 @@ function gerarRelatorio(){
  if(pct>0)rect(48,606,Math.max(18,499*pct/100),18,'0.77 0.64 0.32');
  txt(48,584,12,pct+'% feito','0.04 0.12 0.27','/F2');
  txt(430,584,12,(100-pct)+'% que falta');
- const cx=470,cy=470;
- c+='0.24 0.55 0.31 RG 6 w 470 408 m 466 380 466 356 470 330 c S\n';
- circ(450,390,14,'0.34 0.65 0.45');
- for(let i=0;i<14;i++){const a=i/14*Math.PI*2;circ(cx+Math.cos(a)*58,cy+Math.sin(a)*58,14,i<done.length?'0.96 0.72 0.20':'0.92 0.90 0.84');}
- circ(cx,cy,42,'0.48 0.29 0.13');
- txt(402,306,11,done.length+' de 14 petalas','0.04 0.12 0.27','/F2');
+ const linha=(x1,y1,x2,y2,col,w=3)=>{c+=col+' RG '+w+' w '+x1+' '+y1+' m '+x2+' '+y2+' l S\n'};
+ const cinzaPdf='0.62 0.67 0.74';
+ const pc=(i,col)=>done.length>i?col:cinzaPdf;
+ rect(392,402,156,164,'0.78 0.89 0.99');
+ circ(414,540,13,'0.96 0.77 0.33');
+ circ(452,548,9,'1 1 1');circ(466,552,7,'1 1 1');
+ rect(392,330,156,72,'0.56 0.80 0.61');
+ rect(392,352,156,9,'0.90 0.78 0.48');
+ linha(522,548,506,362,'0.36 0.29 0.41',3);linha(522,548,538,362,'0.36 0.29 0.41',3);
+ linha(514,470,530,470,'0.36 0.29 0.41',3);linha(509,420,535,420,'0.36 0.29 0.41',3);
+ linha(506,362,522,392,'0.36 0.29 0.41',2);linha(538,362,522,392,'0.36 0.29 0.41',2);
+ circ(522,552,3,'0.77 0.64 0.32');
+ const cxr=Math.round(424+done.length*(64/14));
+ for(let i=0;i<14;i++)circ(Math.round(424+(i+1)*(64/14)),356,2.4,i<done.length?'0.77 0.64 0.32':'0.85 0.88 0.92');
+ linha(cxr+6,468,cxr-8,448,pc(9,'0.79 0.50 0.29'),6);linha(cxr-8,448,cxr+2,436,pc(9,'0.79 0.50 0.29'),6);
+ linha(cxr,432,cxr-16,410,pc(5,'0.79 0.50 0.29'),8);linha(cxr-16,410,cxr-28,384,pc(3,'0.79 0.50 0.29'),6);
+ rect(cxr-34,374,18,8,pc(1,'0.85 0.47 0.02'));
+ linha(cxr+4,468,cxr,432,pc(7,'0.07 0.23 0.48'),13);
+ rect(cxr-2,446,13,10,pc(13,'1 1 1'));
+ linha(cxr-8,434,cxr+12,430,pc(6,'0.04 0.12 0.27'),11);
+ linha(cxr+2,430,cxr+20,408,pc(4,'0.91 0.63 0.42'),8);linha(cxr+20,408,cxr+14,376,pc(2,'0.91 0.63 0.42'),6);
+ rect(cxr+6,366,22,8,pc(0,'0.96 0.62 0.04'));
+ linha(cxr+6,468,cxr+22,448,pc(8,'0.91 0.63 0.42'),6);linha(cxr+22,448,cxr+12,434,pc(8,'0.91 0.63 0.42'),6);
+ circ(cxr+15,440,4,pc(10,'0.07 0.09 0.15'));
+ circ(cxr+10,495,6.5,pc(12,'0.17 0.10 0.06'));
+ circ(cxr+15,485,9.5,pc(11,'0.91 0.63 0.42'));
+ txt(402,306,11,done.length+' de 14 passos','0.04 0.12 0.27','/F2');
+ txt(402,290,10,'rumo a Paris','0.04 0.12 0.27');
  txt(48,552,13,'Pilares do seu plano','0.04 0.12 0.27','/F2');
  const pil=['1. Terapia manual comigo','2. Ativacoes orientadas em casa','3. Passada maior, sem prejudicar','4. Reavaliar e rumo a Paris'];
  pil.forEach((t,i)=>{rect(48,512-i*42,330,32,i%2?'0.94 0.96 0.99':'0.99 0.96 0.88');txt(62,523-i*42,11.5,t)});
