@@ -1010,11 +1010,42 @@ function mesAtualSaoPaulo() {
   }).formatToParts(new Date()).map(x => [x.type, x.value]));
   return `${p.year}-${p.month}`;
 }
+function chavesPessoaAssinatura(p) {
+  const perfil = p.perfil || {};
+  const completo = slugAssinatura(perfil.nomeCompleto || '');
+  const primeiro = slugAssinatura(perfil.primeiroNome || String(perfil.nomeCompleto || '').split(' ')[0] || '');
+  const loginLetras = slugAssinatura(String(p.login || '').replace(/[0-9]/g, ''));
+  return [completo && 'nome:' + completo, primeiro && 'primeiro:' + primeiro,
+    loginLetras && 'login:' + loginLetras].filter(Boolean);
+}
+function pacientesAssinaturaUnicos() {
+  const grupos = [];
+  for (const p of pacientes) {
+    const nomeNorm = slugAssinatura(p.perfil?.primeiroNome || p.perfil?.nomeCompleto || p.login);
+    if (p.login === 'teste' || nomeNorm === 'teste') continue;
+    const chaves = chavesPessoaAssinatura(p);
+    let grupo = grupos.find(g => chaves.some(c => g.chaves.has(c)));
+    if (!grupo) { grupo = { chaves: new Set(), itens: [] }; grupos.push(grupo); }
+    chaves.forEach(c => grupo.chaves.add(c));
+    grupo.itens.push(p);
+  }
+  return grupos.map(g => {
+    const ordenados = [...g.itens].sort((a,b) =>
+      (a.perfil.tipo === 'assinatura') - (b.perfil.tipo === 'assinatura'));
+    const principal = ordenados[0];
+    const completo = g.itens.map(x => x.perfil.nomeCompleto).find(Boolean) || '';
+    return { ...principal,
+      perfil: { ...principal.perfil, nomeCompleto: completo || principal.perfil.nomeCompleto },
+      aliasesAssinatura: g.itens.map(x => x.login) };
+  }).sort((a,b) => String(a.perfil.primeiroNome || a.login)
+    .localeCompare(String(b.perfil.primeiroNome || b.login), 'pt-BR'));
+}
 function renderAssinaturas() {
   if (!$('assin-mes').value) $('assin-mes').value = mesAtualSaoPaulo();
   const lista = $('lista-assinaturas');
-  lista.innerHTML = pacientes.length
-    ? pacientes.map(p => {
+  const unicos = pacientesAssinaturaUnicos();
+  lista.innerHTML = unicos.length
+    ? unicos.map(p => {
         const nome = p.perfil.primeiroNome || p.login;
         const completo = p.perfil.nomeCompleto || '';
         const soAssinatura = p.perfil.tipo === 'assinatura';
@@ -1042,9 +1073,10 @@ function renderAssinaturas() {
       $('card-fechar-mes').scrollIntoView({ behavior: 'smooth' });
     }));
   const selecionado = $('assin-select').value;
-  $('assin-select').innerHTML = pacientes.map(p =>
+  $('assin-select').innerHTML = unicos.map(p =>
     `<option value="${esc(p.login)}">${esc(p.perfil.nomeCompleto || p.perfil.primeiroNome || p.login)}</option>`).join('');
-  if (pacientes.some(p => p.login === selecionado)) $('assin-select').value = selecionado;
+  const selUnico = unicos.find(p => p.aliasesAssinatura.includes(selecionado));
+  if (selUnico) $('assin-select').value = selUnico.login;
 }
 async function copiarLinkAssinatura(id) {
   const link = linkAssinatura(id);
@@ -1067,8 +1099,9 @@ async function criarPacienteAssinatura(nomeCompleto) {
     aviso('aviso-assin-novo', 'atencao', 'Escreva o nome completo do paciente.');
     return;
   }
-  const existente = pacientes.find(p =>
-    slugAssinatura(p.perfil.nomeCompleto || '') === slugAssinatura(nome));
+  const existente = pacientesAssinaturaUnicos().find(p =>
+    slugAssinatura(p.perfil.nomeCompleto || '') === slugAssinatura(nome) ||
+    slugAssinatura(p.perfil.primeiroNome || '') === slugAssinatura(nome.split(' ')[0]));
   if (existente) {
     aviso('aviso-assin-novo', 'ok',
       `${nome} já está cadastrado. Link de assinatura: ${linkAssinatura(existente.login)}`);
@@ -1102,13 +1135,18 @@ $('btn-assin-novo').addEventListener('click', () =>
 $('btn-assin-ronney').addEventListener('click', () =>
   criarPacienteAssinatura('Ronney Barcelos Guimarães'));
 async function lerAssinaturasMes(id, mes) {
-  const snap = await getDoc(doc(db, 'pacientes', id, 'estado', 'assinaturas-' + mes));
-  return snap.exists() ? ordenarRegistros(snap.data().registros || []) : [];
+  const unico = pacientesAssinaturaUnicos().find(p => p.aliasesAssinatura.includes(id));
+  const ids = unico ? unico.aliasesAssinatura : [id];
+  const listas = await Promise.all(ids.map(async alias => {
+    const snap = await getDoc(doc(db, 'pacientes', alias, 'estado', 'assinaturas-' + mes));
+    return snap.exists() ? (snap.data().registros || []) : [];
+  }));
+  return ordenarRegistros(listas.flat());
 }
 async function mostrarMesAssinatura() {
   const id = $('assin-select').value;
   const mes = $('assin-mes').value || mesAtualSaoPaulo();
-  const p = pacientes.find(x => x.login === id);
+  const p = pacientesAssinaturaUnicos().find(x => x.aliasesAssinatura.includes(id));
   if (!p) return [];
   aviso('aviso-assin-mes', '', '');
   try {
@@ -1134,7 +1172,7 @@ $('assin-select').addEventListener('change', mostrarMesAssinatura);
 $('btn-assin-pdf').addEventListener('click', async () => {
   const id = $('assin-select').value;
   const mes = $('assin-mes').value || mesAtualSaoPaulo();
-  const p = pacientes.find(x => x.login === id);
+  const p = pacientesAssinaturaUnicos().find(x => x.aliasesAssinatura.includes(id));
   if (!p) return;
   const btn = $('btn-assin-pdf');
   btn.disabled = true;
