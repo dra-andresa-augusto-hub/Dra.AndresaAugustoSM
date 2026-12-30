@@ -1,4 +1,24 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="plano-versao" content="2026-12-30-carga1">
+<script>
+(function(){
+ try{
+  if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}
+  var KEY='juliander-plano-etag';
+  fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(function(r){
+    var et=r.headers.get('etag');if(!et)return;
+    var salvo=null;try{salvo=localStorage.getItem(KEY)}catch(e){}
+    try{localStorage.setItem(KEY,et)}catch(e){}
+    if(salvo&&salvo!==et&&!/[?&]v=/.test(location.search)){
+      location.replace(location.pathname+'?v='+encodeURIComponent(et.replace(/[^A-Za-z0-9]/g,'')));
+    }
+  }).catch(function(){});
+ }catch(e){}
+})();
+</script>
 <title>Plano de acompanhamento · Júliander</title>
 <style>
 :root{--navy:#0b2a5b;--navy2:#123a7a;--gold:#c9a227;--gold2:#f2c94c;--bg:#f4f6fa;--card:#fff;--tx:#1c2b45;--mut:#5b6b84;--green:#2e9e62;--red:#c0392b}
