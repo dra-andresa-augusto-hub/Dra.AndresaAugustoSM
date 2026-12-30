@@ -872,6 +872,8 @@ async function abrirFicha(login, manter) {
     <input type="text" id="f-nome-completo" value="${esc(dados.nomeCompleto || '')}" placeholder="Nome completo do paciente">
     <label for="f-diagnostico">Diagnóstico cinético-funcional</label>
     <textarea id="f-diagnostico" placeholder="Resumo do diagnóstico cinético-funcional">${esc(diagnostico)}</textarea>
+    <label for="f-trabalhado">O que está sendo trabalhado</label>
+    <textarea id="f-trabalhado" placeholder="Ex.: mobilidade, força, marcha, liberação, ativação, prevenção...">${esc(dados.oQueTrabalhado || dados.trabalhando || '')}</textarea>
     <label for="f-limitacao">Limitação / disfunção</label>
     <textarea id="f-limitacao" placeholder="Ex.: dor lombar, pouca mobilidade, fraqueza, dificuldade para caminhar e subir escadas">${esc(dados.limitacaoDisfuncao || '')}</textarea>
     <p class="muted">Escreva a limitação do seu jeito. O botão lê este campo e o diagnóstico e sugere códigos da CIF para você confirmar.</p>
@@ -880,8 +882,6 @@ async function abrirFicha(login, manter) {
     <label for="f-cif">CIF confirmada por você</label>
     <textarea id="f-cif" placeholder="Códigos e qualificadores da CIF (ex.: b730.2, d450.1)">${esc(dados.cif || '')}</textarea>
     <p class="muted">A sugestão não salva sozinha. Confira, edite o qualificador se quiser (.1 leve, .2 moderada, .3 grave, .4 completa) e só depois toque em Salvar ficha.</p>
-    <label for="f-pago">Quanto já pagou (R$)</label>
-    <input type="number" id="f-pago" min="0" step="0.01" value="${dados.valorPago != null ? esc(dados.valorPago) : ''}" placeholder="0,00">
     <label for="f-evolucao">Evolução</label>
     <textarea id="f-evolucao" style="min-height:150px" placeholder="Escreva a evolução aqui. Fica salva no Firebase e volta ao reabrir.">${esc(evolucao)}</textarea>
     <p class="muted" id="f-salvo-em">${dados.atualizadoEm ? 'Salvo em ' + fmtData(dados.atualizadoEm) : ''}</p>
@@ -1076,9 +1076,9 @@ function lerFicha() {
   return {
     nomeCompleto: $('f-nome-completo').value.trim(),
     diagnostico: $('f-diagnostico').value.trim(),
+    oQueTrabalhado: $('f-trabalhado').value.trim(),
     limitacaoDisfuncao: $('f-limitacao').value.trim(),
     cif: $('f-cif').value.trim(),
-    valorPago: $('f-pago').value === '' ? null : Number($('f-pago').value),
     evolucao: $('f-evolucao').value,
   };
 }
@@ -1123,12 +1123,35 @@ function gerarRelatorio(login) {
   const f = lerFicha();
   const nome = f.nomeCompleto || p.perfil.primeiroNome || login;
   const total = Number(p.perfil.totalSessoes) || 0;
-  const pct = total ? Math.min(100, Math.round(p.contagem.sim / total * 100)) : 0;
+  const feitos = p.contagem.sim;
+  const pct = total ? Math.min(100, Math.round(feitos / total * 100)) : 0;
+  const faltam = total ? Math.max(0, total - feitos) : null;
   const hoje = new Date().toLocaleDateString('pt-BR');
   const logo = document.querySelector('header img.logo')?.src || '';
+  const marks = p.estado?.marks || {};
+  const realizados = Object.entries(marks)
+    .filter(([n,m]) => n !== '_payload' && m && typeof m === 'object' && m.status === 'sim')
+    .sort((a,b) => (Number(a[0])||0) - (Number(b[0])||0))
+    .map(([n,m]) => {
+      const quandoBruto = m.em || m.quando || m.carimbo || m.dataHora || m.criadoEm || null;
+      const quando = quandoBruto ? fmtData(quandoBruto) : '—';
+      const dataSolta = m.data ? fmtDataTreinoPainel(m.data) : '';
+      const horaSolta = m.hora ? String(m.hora) : '';
+      const rotulo = quando !== '—' ? quando : (dataSolta ? dataSolta + (horaSolta ? ' às ' + horaSolta : '') : 'dia e hora não registrados no plano');
+      return { n, rotulo, recado: m.recado ? String(m.recado).trim() : '' };
+    });
+  const evolucoesHtml = realizados.length
+    ? `<table><thead><tr><th>Atendimento</th><th>Dia e hora</th><th>Registro</th></tr></thead><tbody>${
+        realizados.map(r => `<tr><td>${esc(r.n)}</td><td>${esc(r.rotulo)}</td><td>Realizado${r.recado ? ' · Recado: ' + esc(r.recado) : ''}</td></tr>`).join('')
+      }</tbody></table>`
+    : '<p>Nenhum atendimento realizado registrado ainda.</p>';
+  const recadosHtml = p.recados && p.recados.length
+    ? `<h2>Recados do paciente</h2>${p.recados.map(r => `<div class="recado"><p>${esc(r.texto)}</p><small>${r.sessao != null ? 'Atendimento ' + esc(r.sessao) + ' · ' : ''}${esc(fmtData(r.criadoEm))}</small></div>`).join('')}`
+    : '';
   const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <title>Relatório — ${esc(nome)}</title>
 <style>
+  @page{size:A4;margin:14mm}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1c2b3a;margin:0}
   header{background:#0e2a4a;color:#fff;padding:20px 28px;border-bottom:4px solid #c9a227;display:flex;gap:16px;align-items:center}
   header img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
@@ -1142,33 +1165,43 @@ function gerarRelatorio(login) {
   .numero b{display:block;font-size:1.3rem;color:#0e2a4a}
   .numero span{font-size:.85rem;color:#5b6b7c}
   p{line-height:1.6;white-space:pre-wrap}
+  table{width:100%;border-collapse:collapse;margin:10px 0}
+  th,td{border-bottom:1px solid #d9e0e8;padding:8px;text-align:left;vertical-align:top}
+  th{color:#0e2a4a;background:#eef1f5}
+  .recado{border-left:4px solid #c9a227;padding:4px 12px;margin:10px 0;background:#fbfaf5}
   footer{padding:18px 28px;color:#5b6b7c;font-size:.85rem;border-top:1px solid #d9e0e8}
   button{background:#c9a227;border:0;border-radius:10px;padding:12px 22px;font-weight:700;cursor:pointer;margin:0 28px 24px}
-  @media print{ button{display:none} }
+  @media print{ button{display:none} header{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
 </style></head><body>
 <header><img src="${logo}" alt=""><div>
   <h1>Dra. Andresa Augusto</h1><p>Fisioterapeuta · 409314-F · A vida acontece em movimento</p>
 </div></header>
 <main>
   <h2 style="font-size:1.3rem;margin-top:0">Relatório de acompanhamento — ${esc(nome)}</h2>
-  <p class="muted">Gerado em ${hoje}</p>
+  <p>Gerado em ${hoje}</p>
+  <h2>Nome</h2><p>${esc(nome)}</p>
   <h2>Diagnóstico cinético-funcional</h2>
   <p>${esc(f.diagnostico || 'A preencher.')}</p>
   <h2>Limitação / disfunção</h2>
   <p style="white-space:pre-line">${esc(f.limitacaoDisfuncao || 'A preencher.')}</p>
   <h2>CIF</h2>
   <p style="white-space:pre-line">${esc(f.cif || 'A preencher.')}</p>
+  <h2>O que está sendo trabalhado</h2>
+  <p style="white-space:pre-line">${esc(f.oQueTrabalhado || 'A preencher na ficha do paciente.')}</p>
   <h2>Andamento</h2>
   <div class="numeros">
-    <div class="numero"><b>${p.contagem.sim}${total ? '/' + total : ''}</b><span>atendimentos feitos</span></div>
+    <div class="numero"><b>${feitos}${total ? '/' + total : ''}</b><span>atendimentos realizados</span></div>
+    <div class="numero"><b>${total ? pct + '%' : '—'}</b><span>do total do plano</span></div>
+    ${faltam != null ? `<div class="numero"><b>${faltam}</b><span>atendimentos restantes</span></div>` : ''}
     <div class="numero"><b>${p.contagem.nao}</b><span>não veio</span></div>
     <div class="numero"><b>${p.contagem.reagendamos}</b><span>reagendamos</span></div>
-    <div class="numero"><b>${total ? pct + '%' : '—'}</b><span>do plano feito</span></div>
-    <div class="numero"><b>${fmtReais(f.valorPago)}</b><span>já pago</span></div>
   </div>
-  ${total ? `<div class="barra"><i style="width:${pct}%"></i></div>` : ''}
-  <h2>Evolução</h2>
+  ${total ? `<div class="barra"><i style="width:${pct}%\"></i></div>` : ''}
+  <h2>Evoluções por atendimento realizado</h2>
+  ${evolucoesHtml}
+  <h2>Evolução registrada</h2>
   <p>${esc(f.evolucao || 'Sem evolução registrada ainda.')}</p>
+  ${recadosHtml}
 </main>
 <button onclick="window.print()">Imprimir / salvar em PDF</button>
 <footer>Av. Brasil, 595, sala 302, Iguaçu, Ipatinga/MG · WhatsApp 31 99786-7911<br>
