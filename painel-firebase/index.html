@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="painel-versao" content="2026-12-30-treinos-1">
 <title>Painel de Pacientes — Dra. Andresa Augusto</title>
 <style>
   :root{
@@ -79,6 +83,14 @@
   .registro img{height:52px;max-width:260px;object-fit:contain;background:#fff}
   .registro .espaco{flex:1}
   .total-assin{font-size:1.08rem;font-weight:700;color:var(--marinho);margin:12px 0}
+  .treino{border:1px solid var(--cinza2);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
+  .treino .cab{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .treino .tipo{font-weight:700;color:var(--marinho)}
+  .treino .data{color:var(--muted);font-size:.9rem;white-space:nowrap}
+  .treino .carga{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+  .treino .chip{background:var(--cinza);border-radius:999px;padding:2px 10px;font-size:.88rem}
+  .treino .chip.dor{background:#fdecea;color:var(--vermelho);font-weight:600}
+  .treino .obs{margin-top:6px;color:var(--texto);font-size:.94rem;white-space:pre-wrap}
   footer{text-align:center;color:var(--muted);font-size:.84rem;padding:0 14px 30px}
   @media (max-width:560px){ header h1{font-size:1.12rem} .card{padding:16px} }
 </style>
@@ -673,6 +685,133 @@ function renderPacientes() {
     b.addEventListener('click', () => abrirFicha(b.dataset.ficha, false)));
 }
 
+
+// ---------- Treinos da semana / histórico recente (ficha) ----------
+// Lê estado.agua._treinos {data: tipo} + _treinoDetalhes
+// {data:{km,tempo,pace,esforco,dor,onde,obs}}. Compatível com os formatos
+// já publicados nos planos: _treinoCarga/_treinosCarga, km como
+// distanciaKm, onde como dorOnde, detalhe antigo em texto solto, tipo
+// antigo (ritmo/tiro) e tipo custom criado pelo paciente. Sem treino,
+// devolve '' e a ficha de quem não corre/treina fica igual.
+// __TREINOS_PUROS_INICIO__
+const NOME_TREINO_PAINEL = {
+  leve:'Leve (E)', maratona:'Ritmo de maratona (M)', ritmo:'Ritmo de maratona (M)',
+  limiar:'Limiar (T)', intervalado:'Intervalado (I)', tiro:'Intervalado (I)',
+  repeticao:'Repetição (R)', longao:'Longão (L)', descanso:'Descanso',
+  costas:'Costas', braco:'Braço', peito:'Peito', gluteo:'Glúteo', perna:'Perna',
+  ombro:'Ombro', abdomen:'Abdômen', cardio:'Cardio',
+};
+function nomeTreinoPainel(tipo) {
+  let bruto = tipo;
+  if (bruto && typeof bruto === 'object')
+    bruto = bruto.tipo ?? bruto.nome ?? bruto.id ?? '';
+  const texto = String(bruto ?? '').trim();
+  if (!texto) return 'Treino';
+  const chave = texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]/g, '');
+  return NOME_TREINO_PAINEL[chave] || texto; // custom: mostra como ele criou
+}
+function kmTreinoPainel(d) {
+  const v = d?.km ?? d?.distanciaKm ?? d?.distancia;
+  const n = Number(String(v ?? '').replace(',', '.'));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+function fmtKmPainel(n) {
+  return (Math.round(n * 100) / 100).toLocaleString('pt-BR',
+    { minimumFractionDigits:0, maximumFractionDigits:2 }) + ' km';
+}
+function fmtSegPainel(seg) {
+  const s = Math.round(Number(seg));
+  if (!Number.isFinite(s) || s <= 0) return '';
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  const mm = h ? String(m).padStart(2, '0') : String(m);
+  return (h ? h + ':' : '') + mm + ':' + String(r).padStart(2, '0');
+}
+function fmtDataTreinoPainel(data) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(data || ''));
+  if (!m) return String(data || '');
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12));
+  const dia = d.toLocaleDateString('pt-BR', { weekday:'short', timeZone:'UTC' })
+    .replace('.', '');
+  return `${m[3]}/${m[2]}/${m[1]} (${dia})`;
+}
+function hojeSaoPauloPainel(agora) {
+  return new Intl.DateTimeFormat('en-CA',
+    { timeZone:'America/Sao_Paulo', year:'numeric', month:'2-digit', day:'2-digit' })
+    .format(agora || new Date());
+}
+function listaTreinosPainel(estado) {
+  const agua = (estado && typeof estado === 'object' && estado.agua
+    && typeof estado.agua === 'object') ? estado.agua : {};
+  const treinos = (agua._treinos && typeof agua._treinos === 'object')
+    ? agua._treinos : {};
+  const detalhes = {};
+  for (const chave of ['_carga', '_detalhes', '_treinosCarga', '_treinoCarga', '_treinoDetalhes']) {
+    const fonte = agua[chave];
+    if (fonte && typeof fonte === 'object')
+      for (const [data, d] of Object.entries(fonte)) detalhes[data] = d;
+  }
+  const datas = [...new Set([...Object.keys(treinos), ...Object.keys(detalhes)])]
+    .filter(data => /^\d{4}-\d{2}-\d{2}$/.test(data))
+    .sort().reverse();
+  return datas.map(data => {
+    let d = detalhes[data];
+    if (typeof d === 'string') d = { obs:d };          // detalhe antigo solto
+    if (!d || typeof d !== 'object') d = {};
+    const tipoBruto = treinos[data];
+    if (tipoBruto && typeof tipoBruto === 'object')
+      d = { ...tipoBruto, ...d };                      // carga embutida no tipo
+    return { data, tipo:nomeTreinoPainel(tipoBruto), detalhe:d, km:kmTreinoPainel(d) };
+  }).filter(x => treinos[x.data] != null && String(
+    typeof treinos[x.data] === 'object'
+      ? (treinos[x.data].tipo ?? treinos[x.data].nome ?? '') : treinos[x.data]).trim()
+    || Object.keys(x.detalhe).length);
+}
+function treinosHtmlFicha(estado, agora) {
+  const lista = listaTreinosPainel(estado);
+  if (!lista.length) return '';
+  const hoje = hojeSaoPauloPainel(agora);
+  const limite = new Date(hoje + 'T12:00:00Z');
+  limite.setUTCDate(limite.getUTCDate() - 6);           // últimos 7 dias, hoje incluso
+  const desde = limite.toISOString().slice(0, 10);
+  const daSemana = lista.filter(x => x.data >= desde && x.data <= hoje);
+  const kmSemana = daSemana.reduce((s, x) => s + x.km, 0);
+  const chip = (texto, classe) =>
+    `<span class="chip${classe ? ' ' + classe : ''}">${esc(texto)}</span>`;
+  const linhas = lista.slice(0, 14).map(x => {
+    const d = x.detalhe;
+    const onde = String(d.onde ?? d.dorOnde ?? '').trim();
+    const chips = [];
+    if (x.km) chips.push(chip(fmtKmPainel(x.km)));
+    const tempo = d.tempo || fmtSegPainel(d.tempoSeg);
+    const pace = d.pace || fmtSegPainel(d.paceSeg);
+    if (tempo) chips.push(chip('tempo ' + tempo));
+    if (pace) chips.push(chip('pace ' + pace
+      + (String(pace).includes('/km') ? '' : '/km')));
+    if (d.esforco != null && d.esforco !== '')
+      chips.push(chip('esforço ' + d.esforco + '/10'));
+    if (d.dor != null && d.dor !== '')
+      chips.push(chip('dor ' + d.dor + '/10' + (onde ? ' (' + onde + ')' : ''),
+        Number(d.dor) > 0 ? 'dor' : ''));
+    else if (onde) chips.push(chip('dor: ' + onde, 'dor'));
+    return `<div class="treino">
+        <div class="cab"><span class="tipo">${esc(x.tipo)}</span>
+          <span class="data">${esc(fmtDataTreinoPainel(x.data))}</span></div>
+        ${chips.length ? `<div class="carga">${chips.join('')}</div>` : ''}
+        ${d.obs ? `<div class="obs">${esc(d.obs)}</div>` : ''}
+      </div>`;
+  }).join('');
+  return `<h3>Treinos da semana</h3>
+    <div class="numeros">
+      <div class="numero"><b>${esc(fmtKmPainel(kmSemana))}</b><span>nos últimos 7 dias</span></div>
+      <div class="numero"><b>${daSemana.length}</b><span>treino(s) nos últimos 7 dias</span></div>
+    </div>
+    ${linhas}
+    ${lista.length > 14
+      ? `<p class="muted">Mostrando os 14 treinos mais recentes de ${lista.length} registrados.</p>` : ''}`;
+}
+// __TREINOS_PUROS_FIM__
+
 // ---------- Ficha do paciente ----------
 async function abrirFicha(login, manter) {
   const p = pacientes.find(x => x.login === login);
@@ -720,6 +859,7 @@ async function abrirFicha(login, manter) {
     </div>
     ${total ? `<div class="barra"><i style="width:${pct}%"></i></div>` : ''}
     <p class="muted">Último acesso ao plano: ${fmtData(p.estado.ultimoAcessoEm)}</p>
+    ${treinosHtmlFicha(p.estado)}
 
     <label for="f-nome-completo">Nome completo</label>
     <input type="text" id="f-nome-completo" value="${esc(dados.nomeCompleto || '')}" placeholder="Nome completo do paciente">
