@@ -180,6 +180,22 @@ main{padding:12px 16px 104px}
 .chips button{padding:9px 14px;border:1.5px solid #d3dcea;font-weight:650;font-size:.95rem}
 .previa-apagar{border-radius:12px}
 .previa-apagar strong{font-size:1.05rem}
+
+/* v5: histórico, busca, barra da meta de renda, aviso outro mês */
+.aviso-outro-mes{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e0e7f1;border-left:3px solid #c9a227;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:.95rem;color:#12233f}
+.aviso-outro-mes span{flex:1}
+.aviso-outro-mes button{background:#0a234b;color:#fff;border-radius:8px;padding:7px 12px;font-weight:700}
+.aviso-outro-mes #btn-fechar-outro-mes{background:transparent;color:#5b6b82;padding:4px 6px}
+.barra-renda{margin:6px 0 4px}
+.barra-renda>span{background:linear-gradient(90deg,#0a234b,#c9a227)}
+#renda-progresso{display:block}
+.busca-caixa{margin:4px 0 8px}
+.item{align-items:flex-start}
+.item .info{display:block}
+.item .desc{display:block}
+.item .historico{display:block;color:#5b6b82;font-size:.94rem;line-height:1.35;margin:2px 0;white-space:normal}
+.item .sub{display:block;color:#8494ab;font-size:.85rem}
+.previa-data-rotulo{color:#5b6b82;font-size:.92rem;margin:6px 2px 0}
 </style>
 </head>
 <body>
@@ -208,6 +224,11 @@ main{padding:12px 16px 104px}
       <button id="mes-seg" aria-label="Mês seguinte">›</button>
     </div>
     <div id="alertas" class="alertas oculto"></div>
+    <div id="aviso-outro-mes" class="aviso-outro-mes oculto">
+      <span id="aviso-outro-mes-texto"></span>
+      <button id="btn-ver-outro-mes" type="button"></button>
+      <button id="btn-fechar-outro-mes" type="button" aria-label="Fechar">✕</button>
+    </div>
     <section class="cartao-saldo">
       <small>Saldo do mês</small>
       <strong id="saldo-mes">R$ 0,00</strong>
@@ -221,6 +242,8 @@ main{padding:12px 16px 104px}
       <span class="renda-info">
         <small>Renda prevista do mês</small>
         <strong id="renda-valor">Toque para informar</strong>
+        <span class="barra barra-renda"><span id="renda-barra"></span></span>
+        <em id="renda-progresso"></em>
         <em id="renda-resumo"></em>
       </span>
       <span class="seta">›</span>
@@ -259,6 +282,8 @@ main{padding:12px 16px 104px}
       <span class="vermelho" id="caixa-saiu"></span>
       <span id="caixa-saldo"></span>
     </div>
+    <input id="busca-caixa" class="campo busca-caixa" type="search"
+      placeholder="Buscar no histórico" aria-label="Buscar no histórico">
     <div id="lista"></div>
     <p id="caixa-vazio" class="vazio oculto">🌻<br>Nada neste mês ainda.</p>
   </main>
@@ -276,6 +301,7 @@ main{padding:12px 16px 104px}
       <input id="previa-descricao" placeholder="Nome / descrição" aria-label="Descrição">
       <div id="previa-caixinhas" class="chips oculto"></div>
       <input id="previa-data" type="date" aria-label="Data">
+      <p id="previa-data-rotulo" class="previa-data-rotulo"></p>
     </div>
     <div id="previa-apagar" class="previa-apagar oculto">
       <strong id="apagar-resumo"></strong>
@@ -462,7 +488,7 @@ function limparDescricao(original, trechoValor) {
     /r\$\s*/gi,
   ];
   if (trechoValor) {
-    const esc = trechoValor.replace(/[.*+?^${}()|[\]\\]/g, '\\/*__PARSER__*/');
+    const esc = trechoValor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     d = d.replace(new RegExp(esc, 'i'), ' ');
   }
   for (const r of remover) d = d.replace(r, ' ');
@@ -609,9 +635,146 @@ function calcularAlertas({ rendaPrevista, gasto, guardado, caixinhas }) {
   return alertas;
 }
 
-function analisarFrase(fraseOriginal) {
-  const original = String(fraseOriginal || '').trim();
-  const norm = semAcento(original);
+
+// ---------- data falada (v5) ----------
+// "dia quinze de janeiro", "quinze do um", "ontem", "amanhã", "dia 5",
+// "5 de fevereiro de 2027". A data falada manda no mês do lançamento.
+const MESES = { janeiro:1, fevereiro:2, marco:3, abril:4, maio:5, junho:6,
+  julho:7, agosto:8, setembro:9, outubro:10, novembro:11, dezembro:12 };
+const DIA_EXT = '(?:trinta\\s+e\\s+um|vinte\\s+e\\s+(?:um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove)|trinta|vinte|dezenove|dezoito|dezessete|dezesseis|quinze|quatorze|catorze|treze|doze|onze|dez|nove|oito|sete|seis|cinco|quatro|tres|dois|duas|uma|um|primeiro)';
+const MES_EXT = '(?:janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)';
+function valorDia(t) {
+  t = String(t).trim();
+  if (/^\d+$/.test(t)) return parseInt(t, 10);
+  if (t === 'primeiro') return 1;
+  const r = numeroPorExtenso(t.split(/\s+/), 0);
+  return r ? r.valor : null;
+}
+function valorAno(t) {
+  if (!t) return null;
+  t = String(t).trim();
+  if (/^\d{2}$/.test(t)) return 2000 + parseInt(t, 10);
+  if (/^\d{4}$/.test(t)) return parseInt(t, 10);
+  const r = numeroPorExtenso(t.split(/\s+/), 0);
+  return r && r.valor > 1900 ? r.valor : null;
+}
+function isoData(a, m, d) {
+  if (!a || !m || !d || m < 1 || m > 12 || d < 1 || d > 31) return null;
+  const dt = new Date(Date.UTC(a, m - 1, d));
+  if (dt.getUTCFullYear() !== a || dt.getUTCMonth() !== m - 1
+      || dt.getUTCDate() !== d) return null;
+  return a + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
+function somarDias(iso, dias) {
+  const [a, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(a, m - 1, d + dias));
+  return isoData(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+}
+// Sem ano falado: ano mais próximo da referência (15 de janeiro falado em
+// 30 de dezembro é janeiro do ano que vem, não o que já passou).
+function anoProvavel(refIso, mes, dia) {
+  const [ra] = refIso.split('-').map(Number);
+  let melhor = ra, menor = Infinity;
+  for (const a of [ra - 1, ra, ra + 1]) {
+    const iso = isoData(a, mes, dia);
+    if (!iso) continue;
+    const dif = Math.abs(Date.parse(iso) - Date.parse(refIso));
+    if (dif < menor) { menor = dif; melhor = a; }
+  }
+  return melhor;
+}
+function extrairDataFalada(frase, referenciaIso) {
+  const norm = semAcento(frase);
+  const ref = /^\d{4}-\d{2}-\d{2}$/.test(referenciaIso || '')
+    ? referenciaIso : new Date().toISOString().slice(0, 10);
+  const achou = (m, iso) => iso
+    ? { data: iso, inicio: m.index, fim: m.index + m[0].length, trecho: m[0] }
+    : null;
+  let m;
+  // ontem / anteontem / hoje / amanhã
+  if ((m = norm.match(/\b(anteontem|ontem|hoje|amanha)\b/))) {
+    const delta = { anteontem: -2, ontem: -1, hoje: 0, amanha: 1 }[m[1]];
+    return achou(m, somarDias(ref, delta));
+  }
+  // 15/01, 15/01/2027, 15-01-27
+  if ((m = norm.match(/\b(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?\b/))) {
+    const dia = +m[1], mes = +m[2];
+    const ano = m[3] ? valorAno(m[3]) : anoProvavel(ref, mes, dia);
+    return achou(m, isoData(ano, mes, dia));
+  }
+  const ANO = '(?:\\s+de\\s+(\\d{4}|dois\\s+mil(?:\\s+e\\s+[a-z]+){0,4}))?';
+  // dia quinze de janeiro [de 2027] / 5 de fevereiro de 2027
+  const reMes = new RegExp('\\b(?:dia\\s+)?(\\d{1,2}|' + DIA_EXT + ')\\s+de\\s+('
+    + MES_EXT + ')' + ANO + '\\b');
+  if ((m = norm.match(reMes))) {
+    const dia = valorDia(m[1]), mes = MESES[m[2]];
+    const ano = m[3] ? valorAno(m[3]) : anoProvavel(ref, mes, dia);
+    return achou(m, isoData(ano, mes, dia));
+  }
+  // janeiro dia quinze
+  const reMesDia = new RegExp('\\b(' + MES_EXT + ')\\s+(?:dia\\s+)?(\\d{1,2}|'
+    + DIA_EXT + ')' + ANO + '\\b');
+  if ((m = norm.match(reMesDia))) {
+    const mes = MESES[m[1]], dia = valorDia(m[2]);
+    const ano = m[3] ? valorAno(m[3]) : anoProvavel(ref, mes, dia);
+    return achou(m, isoData(ano, mes, dia));
+  }
+  // quinze do um / dia 15 do 1 / dia quinze do mes um
+  const reDoMes = new RegExp('\\b(?:dia\\s+)?(\\d{1,2}|' + DIA_EXT
+    + ')\\s+do\\s+(?:mes\\s+)?(\\d{1,2}|' + DIA_EXT + ')\\b');
+  if ((m = norm.match(reDoMes))) {
+    const dia = valorDia(m[1]), mes = valorDia(m[2]);
+    if (mes >= 1 && mes <= 12)
+      return achou(m, isoData(anoProvavel(ref, mes, dia), mes, dia));
+  }
+  // dia 5 / dia cinco: mês atual da referência
+  const reDia = new RegExp('\\bdia\\s+(\\d{1,2}|' + DIA_EXT + ')\\b');
+  if ((m = norm.match(reDia))) {
+    const [ra, rm] = ref.split('-').map(Number);
+    return achou(m, isoData(ra, rm, valorDia(m[1])));
+  }
+  return null;
+}
+// Histórico escrito embaixo do lançamento no Caixa.
+function historicoLancamento(l) {
+  if (!l) return '';
+  const frase = String(l.fraseOriginal || '').trim();
+  const hist = String(l.historico || '').trim();
+  const desc = String(l.descricao || '').trim();
+  let texto = hist || frase || desc;
+  if (frase && hist && normalizarNome(frase) !== normalizarNome(hist)
+      && frase.length > hist.length) texto = frase;
+  if (!texto) return '';
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+// Barra de progresso do mês rumo à meta de renda (ex.: R$ 10.000).
+function progressoRenda({ entrou, saiu, meta }) {
+  const m = Number(meta) || 0;
+  const e = Number(entrou) || 0;
+  const s = Number(saiu) || 0;
+  const pct = v => Math.round(v * 10) / 10;
+  return {
+    meta: m, entrou: e, saiu: s,
+    pctMeta: m > 0 ? pct(e / m * 100) : 0,
+    barraPct: m > 0 ? Math.min(100, e / m * 100) : 0,
+    falta: Math.max(0, Math.round((m - e) * 100) / 100),
+    pctGasto: m > 0 ? pct(s / m * 100) : 0,
+    bateu: m > 0 && e >= m,
+  };
+}
+
+function analisarFrase(fraseOriginal, referenciaIso) {
+  const fraseLimpa = String(fraseOriginal || '').trim();
+  // Data falada manda no mês: extrai antes do valor para o dia/mês não
+  // virarem valor nem descrição. Trecho mascarado com espaços.
+  const dataFalada = extrairDataFalada(fraseLimpa, referenciaIso);
+  const mascarar = t => dataFalada
+    ? t.slice(0, dataFalada.inicio)
+      + ' '.repeat(Math.max(0, dataFalada.fim - dataFalada.inicio))
+      + t.slice(dataFalada.fim)
+    : t;
+  const original = mascarar(fraseLimpa);
+  const norm = mascarar(semAcento(fraseLimpa));
   const palavras = norm.replace(/[^a-z0-9,.\s]/g, ' ').split(/\s+/)
     .filter(Boolean);
 
@@ -623,8 +786,10 @@ function analisarFrase(fraseOriginal) {
       .replace(/\bo\s+dinheiro\s+que\s+eu\b/i, ' ')
       .replace(/\b(o\s+)?lan[çc]amento\b/i, ' ')
       .replace(/\s+/g, ' ').trim();
-    const inner = analisarFrase(resto);
-    return { ...inner, acao: 'apagar', caixinhaNome: null };
+    const inner = analisarFrase(resto, referenciaIso);
+    return { ...inner, acao: 'apagar', caixinhaNome: null,
+      data: (dataFalada && dataFalada.data) || inner.data || null,
+      dataFalada: Boolean(dataFalada || inner.dataFalada) };
   }
   // Criar caixinha por voz: "criar caixinha viagem de mil reais",
   // "criar uma meta para o celular".
@@ -698,16 +863,16 @@ function analisarFrase(fraseOriginal) {
       const descricao = limparDescricao(
         fora.join(' ').replace(/\be\s+[\wÀ-ÿ]+\s+centavos\b/gi, ''), '');
       if (centavos > 0 && centavos < 100) valor += centavos / 100;
-      return montar(tipo, valor, descricao, norm, caixinhaNome, acao);
+      return montar(tipo, valor, descricao, norm, caixinhaNome, acao, dataFalada);
     }
   }
   if (valor !== null && centavos > 0 && centavos < 100
       && Number.isInteger(valor)) valor += centavos / 100;
   const descricao = limparDescricao(original, trechoValor);
-  return montar(tipo, valor, descricao, norm, caixinhaNome, acao);
+  return montar(tipo, valor, descricao, norm, caixinhaNome, acao, dataFalada);
 }
 
-function montar(tipo, valor, descricao, norm, caixinhaNome, acao) {
+function montar(tipo, valor, descricao, norm, caixinhaNome, acao, dataFalada) {
   const tipoFinal = tipo || 'saida';
   let desc = descricao;
   if (acao === 'renda_prevista') desc = 'Renda prevista';
@@ -723,6 +888,8 @@ function montar(tipo, valor, descricao, norm, caixinhaNome, acao) {
     descricao: desc || (tipoFinal.startsWith('meta') ? 'Meta' : ''),
     categoria: acao === 'renda_prevista' ? 'renda' : tipoFinal.startsWith('meta') ? 'meta'
       : categoriaAutomatica(norm, tipoFinal),
+    data: dataFalada ? dataFalada.data : null,
+    dataFalada: Boolean(dataFalada),
   };
 }
 
@@ -766,7 +933,7 @@ let caixinhas = [];
 let editandoCaixinhaId = null;
 let metaMensal = 1000;
 let rendaPrevistaPorMes = {};
-let rendaPrevistaPadrao = 0;
+let rendaPrevistaPadrao = 10000; // meta dela: ganhar R$ 10.000/mês
 let alertasFechados = {};
 let mesAtual = hojeSP().slice(0, 7);
 let pararEscuta = null;
@@ -841,7 +1008,7 @@ function escutar() {
       if (d.id === 'config') {
         metaMensal = Number(dados.metaMensal) || 1000;
         rendaPrevistaPorMes = dados.rendaPrevistaPorMes || {};
-        rendaPrevistaPadrao = Number(dados.rendaPrevista) || 0;
+        rendaPrevistaPadrao = Number(dados.rendaPrevista) || 10000;
         alertasFechados = dados.alertasFechados || {};
       }
       else if (dados.tipoDoc === 'caixinha' || d.id.startsWith('caixinha-'))
@@ -869,6 +1036,42 @@ function rotuloMes() {
   return new Date(a, m - 1, 1).toLocaleDateString('pt-BR',
     { month: 'long', year: 'numeric' });
 }
+
+function rotuloMesDe(isoMes) {
+  const [a, m] = String(isoMes).split('-').map(Number);
+  return new Date(a, m - 1, 1).toLocaleDateString('pt-BR',
+    { month: 'long', year: 'numeric' });
+}
+function rotuloData(iso) {
+  if (!iso) return '';
+  return new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR',
+    { day: '2-digit', month: 'long', year: 'numeric' });
+}
+let mesSalvoOutro = null;
+function avisarMesSalvo(dataIso) {
+  const mes = String(dataIso || '').slice(0, 7);
+  if (!mes || mes === mesAtual) {
+    $('aviso-outro-mes').classList.add('oculto');
+    toast('✓ Salvo');
+    return;
+  }
+  mesSalvoOutro = mes;
+  $('aviso-outro-mes-texto').textContent =
+    'Salvo em ' + rotuloMesDe(mes) + '.';
+  $('btn-ver-outro-mes').textContent = 'Ver ' + rotuloMesDe(mes).split(' de ')[0];
+  $('aviso-outro-mes').classList.remove('oculto');
+  toast('Salvo em ' + rotuloMesDe(mes));
+}
+$('btn-ver-outro-mes').onclick = () => {
+  if (mesSalvoOutro) mesAtual = mesSalvoOutro;
+  $('aviso-outro-mes').classList.add('oculto');
+  renderizar();
+};
+$('btn-fechar-outro-mes').onclick = () =>
+  $('aviso-outro-mes').classList.add('oculto');
+const ROTULO_CATEGORIA = { paciente: 'Paciente', comida: 'Comida',
+  transporte: 'Transporte', consultorio: 'Consultório', casa: 'Casa',
+  meta: 'Meta', outro: 'Outro', renda: 'Renda' };
 
 // ---------- somas e desenho ----------
 function somas(lista) {
@@ -916,13 +1119,18 @@ function renderizar() {
     $('meta-mensal').value = String(metaMensal).replace('.', ',');
   }
 
+  const termoBusca = normalizarNome($('busca-caixa').value || '');
+  const doMesLista = termoBusca ? doMes.filter(l =>
+    normalizarNome([l.descricao, l.historico, l.fraseOriginal, l.categoria,
+      l.caixinhaNome, ROTULO[l.tipo], reais(l.valor)].join(' '))
+      .includes(termoBusca)) : doMes;
   $('caixa-entrou').textContent = '↑ ' + reais(sm.entrada);
   $('caixa-saiu').textContent = '↓ ' + reais(sm.saida);
   $('caixa-saldo').textContent = reais(sm.saldo);
-  $('caixa-vazio').classList.toggle('oculto', doMes.length > 0);
+  $('caixa-vazio').classList.toggle('oculto', doMesLista.length > 0);
 
   const porDia = new Map();
-  for (const l of doMes) {
+  for (const l of doMesLista) {
     if (!porDia.has(l.data)) porDia.set(l.data, []);
     porDia.get(l.data).push(l);
   }
@@ -935,9 +1143,12 @@ function renderizar() {
       + `<span>${reais(sd.saldo)}</span></div>`;
     for (const l of itens) {
       const positivo = l.tipo === 'entrada' || l.tipo === 'meta_saida';
+      const historico = historicoLancamento(l);
       html += `<button class="item" data-editar="${l.id}">
-        <span class="info"><span class="desc">${esc(l.descricao)}</span><br>
-        <span class="sub">${esc(ROTULO[l.tipo] || l.tipo)}${l.caixinhaNome ? ' · ' + esc(l.caixinhaNome) : ''}</span></span>
+        <span class="info"><span class="desc">${esc(l.descricao)}</span>
+        ${historico && normalizarNome(historico) !== normalizarNome(l.descricao)
+          ? `<span class="historico">${esc(historico)}</span>` : ''}
+        <span class="sub">${esc(rotuloData(l.data))} · ${esc(ROTULO[l.tipo] || l.tipo)}${l.caixinhaNome ? ' · ' + esc(l.caixinhaNome) : ''}${l.categoria ? ' · ' + esc(ROTULO_CATEGORIA[l.categoria] || l.categoria) : ''}</span></span>
         <span class="valor ${positivo ? 'verde' : 'vermelho'}">${positivo ? '+ ' : '− '}${reais(l.valor)}</span>
       </button>`;
     }
@@ -960,6 +1171,7 @@ function dadosBase(tipo, valor, descricao, categoria, data, extra) {
     categoria: categoria || (tipo.startsWith('meta') ? 'meta' : 'outro'),
     data: data || hojeSP(),
     fraseOriginal,
+    historico: descricao || fraseOriginal || ROTULO[tipo],
     atualizadoEm: serverTimestamp(),
     ...(extra || {}),
   };
@@ -968,7 +1180,7 @@ function guardadoCaixinha(id) {
   return somas(lancamentos.filter(l => l.caixinhaId === id)).meta;
 }
 function rendaDoMes() {
-  return Number(rendaPrevistaPorMes[mesAtual]) || rendaPrevistaPadrao || 0;
+  return Number(rendaPrevistaPorMes[mesAtual]) || rendaPrevistaPadrao || 10000;
 }
 async function salvarRendaPrevista(valor) {
   rendaPrevistaPorMes = { ...rendaPrevistaPorMes, [mesAtual]: valor };
@@ -979,10 +1191,19 @@ async function salvarRendaPrevista(valor) {
 }
 function renderizarAlertas(sm) {
   const renda = rendaDoMes();
-  $('renda-valor').textContent = renda > 0 ? reais(renda) : 'Toque para informar';
+  const prog = progressoRenda({ entrou: sm.entrada, saiu: sm.saida, meta: renda });
+  const fmtPct = v => String(v).replace('.', ',') + '%';
+  $('renda-valor').textContent = renda > 0
+    ? 'Meta ' + reais(renda) : 'Toque para informar';
+  $('renda-barra').style.width = prog.barraPct + '%';
+  $('renda-progresso').textContent = renda > 0
+    ? 'Entrou ' + reais(prog.entrou) + ' de ' + reais(renda) + ' · '
+      + fmtPct(prog.pctMeta) + ' da meta'
+      + (prog.bateu ? ' · meta batida' : ' · faltam ' + reais(prog.falta))
+    : '';
   $('renda-resumo').textContent = renda > 0
-    ? 'Usou ' + String(Math.round(sm.saida / renda * 1000) / 10).replace('.', ',')
-      + '% · guardou ' + String(Math.round(sm.meta / renda * 1000) / 10).replace('.', ',') + '%'
+    ? 'Gastou ' + fmtPct(prog.pctGasto) + ' da meta · guardou '
+      + String(Math.round(sm.meta / renda * 1000) / 10).replace('.', ',') + '%'
     : 'Para alertas de gasto e economia';
   const lista = calcularAlertas({
     rendaPrevista: renda, gasto: sm.saida, guardado: sm.meta,
@@ -1111,7 +1332,7 @@ function atualizarPrevia() {
     $('btn-salvar-fala').disabled = true;
     return;
   }
-  const r = analisarFrase(frase);   // local, instantâneo, sem rede
+  const r = analisarFrase(frase, hojeSP()); // local, instantâneo
   if (!previa || previa.frase !== frase) {
     const casada = r.caixinhaNome ? casarCaixinha(r.caixinhaNome, caixinhas) : null;
     previa = { tipo: r.tipo, categoria: r.categoria, frase,
@@ -1123,7 +1344,8 @@ function atualizarPrevia() {
     $('previa-valor').value = r.valor === null ? ''
       : String(r.valor).replace('.', ',');
     $('previa-descricao').value = r.descricao;
-    $('previa-data').value = hojeSP();
+    $('previa-data').value = r.data || hojeSP();
+    atualizarRotuloPreviaData(r.dataFalada);
   }
   // Apagar por voz: prévia do alvo, nunca apaga sem confirmar.
   if (previa.acao === 'apagar') {
@@ -1174,6 +1396,14 @@ $('btn-apagar-voz').onclick = async () => {
     $('aviso-fala').textContent = 'Não consegui apagar. Tente de novo.';
   } finally { $('btn-apagar-voz').disabled = false; }
 };
+function atualizarRotuloPreviaData(falada) {
+  const iso = $('previa-data').value;
+  $('previa-data-rotulo').textContent = iso
+    ? 'Data: ' + rotuloData(iso) + ' · vai para '
+      + rotuloMesDe(iso.slice(0, 7)) + (falada ? ' (data que você falou)' : '')
+    : '';
+}
+$('previa-data').addEventListener('change', () => atualizarRotuloPreviaData(false));
 $('frase').addEventListener('input', atualizarPrevia);
 $('previa-valor').addEventListener('input', () => {
   if (previa && previa.acao === 'criar_caixinha') return;
@@ -1228,12 +1458,13 @@ $('btn-salvar-fala').onclick = async () => {
       const c = caixinhas.find(x => x.id === previa.caixinhaId);
       if (c) extra = { caixinhaId: c.id, caixinhaNome: c.nome };
     }
+    const dataSalva = $('previa-data').value || hojeSP();
     await salvarLancamento(dadosBase(previa.tipo, valor,
       $('previa-descricao').value.trim(), previa.categoria,
-      $('previa-data').value, extra), null);
+      dataSalva, extra), null);
     fecharFolha('folha-falar');
     mostrarTela(false);
-    toast('✓ Salvo');
+    avisarMesSalvo(dataSalva);
   } catch (e) {
     console.error(e);
     $('aviso-fala').textContent = 'Não consegui salvar. Tente de novo.';
@@ -1300,11 +1531,12 @@ $('btn-salvar-manual').onclick = async () => {
     : (editandoId ? { caixinhaId: null, caixinhaNome: null } : {});
   $('btn-salvar-manual').disabled = true;
   try {
+    const dataManual = $('manual-data').value || hojeSP();
     await salvarLancamento(dadosBase(manualTipo, valor,
       $('manual-descricao').value.trim(), categoria,
-      $('manual-data').value, extra), editandoId);
+      dataManual, extra), editandoId);
     fecharFolha('folha-manual');
-    toast('✓ Salvo');
+    avisarMesSalvo(dataManual);
   } catch (e) {
     console.error(e);
     $('aviso-manual').textContent = 'Não consegui salvar. Tente de novo.';
@@ -1468,6 +1700,7 @@ $('btn-excluir-caixinha').onclick = async () => {
   }
 };
 
+$('busca-caixa').addEventListener('input', renderizar);
 renderizar();
 
 </script>
