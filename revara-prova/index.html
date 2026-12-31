@@ -7410,15 +7410,14 @@ document.addEventListener('DOMContentLoaded', function() {
      t.onclick=()=>showPatientModalTab('casa');tabs.appendChild(t);
      const content=document.createElement('div');content.id='patientTabCasa';content.className='patient-modal-content';
      content.innerHTML=
-     '<div class="rev-plus"><h3>🌻 Portal do paciente</h3><p>O REVARA <strong>gera um link só deste paciente</strong> — sem painel externo: ele vê próximos atendimentos e marca <strong>Sim, fui / Não fui / Reagendamos</strong>, vê pacote, recibos e cuidados em casa, e assina o consentimento. Todo pedido chega na Visão Geral e aqui na ficha para você aprovar — nada muda sozinho na sua agenda.</p>'+
-     '<p><strong>Não confunda:</strong> o link do portal é o que o botão abaixo gera. O campo seguinte é outra coisa — só serve se você <strong>já tiver um plano de tratamento pronto</strong> (por exemplo, o plano que você manda para o paciente) e quiser colar o link dele aqui para aparecer como extra dentro do portal. Sem plano nenhum, o portal funciona do mesmo jeito.</p>'+
-     '<div class="rev-plus-grid"><label>Link do plano de tratamento do paciente (opcional)<input id="revPortalPlanUrl" placeholder="Cole aqui somente se já tiver um plano pronto"></label></div>'+
+     '<div class="rev-plus"><h3>🌻 Portal do paciente</h3><p>Gere o link e envie ao paciente.</p>'+
+     '<div class="rev-plus-grid"><label>Link do plano de tratamento do paciente (opcional)<input id="revPortalPlanUrl" placeholder="Opcional"></label></div>'+
      '<div id="revPortalStatus"></div>'+
     '<div style="display:grid;gap:10px;margin-top:12px"><button class="rev-plus-btn gold" style="width:100%;padding:16px;font-size:16px" onclick="revEnablePortal()">🌻 Gerar link do portal</button>'+
     '<button class="rev-plus-btn soft" style="width:100%;padding:16px;font-size:16px" onclick="revCopyPortalLink()">Copiar link do portal</button>'+
     '<button class="rev-plus-btn green" style="width:100%;padding:16px;font-size:16px" onclick="revSendPortalWhatsApp()">Enviar no WhatsApp</button></div>'+
      '<div id="revPortalRequests"></div></div>'+
-     '<div class="rev-plus"><h3>🏠 Cuidados em casa</h3><p>A biblioteca muda conforme a profissão: dentista tem escovação e fio dental, psicólogo tem respiração e cuidados com a mente, nutricionista tem alimentação, fisioterapeuta tem exercícios — e assim cada área da saúde. Você escolhe da biblioteca ou cria a sua; no portal, o paciente marca o que fez e você vê a adesão aqui.</p>'+
+     '<div class="rev-plus"><h3>🏠 Cuidados em casa</h3><p>Escolha uma atividade ou crie a sua.</p>'+
      '<div class="rev-plus-grid"><label>Profissão da biblioteca<select id="revLibProfession" onchange="revRenderLibrary()"><option value="servico_social">Assistência Social</option><option value="biomedicina">Biomedicina</option><option value="ciencias_biologicas">Biologia da Saúde</option><option value="odontologia">Odontologia</option><option value="educacao_fisica">Educação Física</option><option value="enfermagem">Enfermagem</option><option value="farmacia">Farmácia</option><option value="fisioterapia">Fisioterapia</option><option value="fonoaudiologia">Fonoaudiologia</option><option value="medicina">Medicina</option><option value="medicina_veterinaria">Medicina Veterinária</option><option value="nutricao">Nutrição</option><option value="psicologia">Psicologia</option><option value="psicopedagogia">Psicopedagogia</option><option value="terapia_ocupacional">Terapia Ocupacional</option><option value="acupuntura">Acupuntura</option><option value="arteterapia">Arteterapia</option><option value="estetica">Estética</option><option value="musicoterapia">Musicoterapia</option><option value="optometria">Optometria</option><option value="osteopatia">Osteopatia</option><option value="podologia">Podologia</option><option value="quiropraxia">Quiropraxia</option><option value="outra_saude">Outra profissão da saúde</option></select></label></div>'+
      '<div id="revLibraryList"></div>'+
      '<h4>✍️ Criar atividade própria</h4>'+
@@ -8379,7 +8378,7 @@ tbody tr:hover{background:#f7f9fd}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{body{background:#fff!important}.section{box-shadow:none!important;border:none!important}}
 </style>
-<script>window.REVARA_BUILD="2026-12-31-portal-topo-30";</script>
+<script>window.REVARA_BUILD="2026-12-31-trocar-usuario-zindex-32";</script>
 <script>/* REVARA_PWA_TELA_INICIO_V1 — Andresa 31/12: REVARA na tela de inicio como aplicativo */
 (function(){
   var KEY='revara_pwa_banner_dispensado_em';
@@ -8442,5 +8441,15 @@ tbody tr:hover{background:#f7f9fd}
   else setTimeout(window.revaraMostrarInstalar,1200);
 })();
 </script>
+<style>/* REVARA_TROCAR_USUARIO_ZINDEX_V1 — menu trocar usuario acima das telas principais (celular e computador) */
+.user-bar{position:relative!important;z-index:900!important;overflow:visible!important}
+.user-dropdown{position:relative!important;z-index:901!important}
+.user-dropdown-content{z-index:1001!important;max-height:min(70dvh,560px);overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+@media(max-width:560px){.user-dropdown-content{left:0;right:auto;min-width:min(288px,calc(100vw - 48px));width:min(288px,calc(100vw - 48px))}}
+/* escala unica de camadas: nav 120 < banner 300 < user-bar 900 < menu 1001 < modal 5000 < toast 6000 */
+.modal{z-index:5000!important}
+#revaraPwaBanner{z-index:300!important}
+.rev-fin-toast{z-index:6000!important}
+</style>
 </body>
 </html>
