@@ -263,6 +263,10 @@ th{background:#f7fafc;font-weight:bold;color:#2d3748}
 .appointment.color-blue{background:#3182ce}
 .appointment.color-pink{background:#d53f8c}
 .appointment.color-red{background:#e53e3e}
+.appointment.color-purple{background:#805ad5}
+.appointment.color-teal{background:#319795}
+.appointment.color-brown{background:#975a16}
+.appointment.color-gray{background:#4a5568}
 /* Visualização semanal */
 .week-calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:20px}
 .week-day{background:#f7fafc;min-height:300px;padding:15px;border-radius:8px;border:2px solid #e2e8f0}
@@ -899,8 +903,8 @@ td{padding:13px 14px}
           <div class="form-group" id="roleConfigGroup" style="display:none">
             <label>Função *</label>
             <select id="configRole">
-              <option value="terapeuta">Terapeuta</option>
-              <option value="secretaria">Secretária</option>
+              <option value="terapeuta">Profissional</option>
+              <option value="secretaria">Secretária administrativa</option>
             </select>
           </div>
           <button class="btn btn-primary" onclick="saveConfig()">💾 Salvar Meus Dados</button>
@@ -909,7 +913,7 @@ td{padding:13px 14px}
       <div id="configUsuarios" class="tab-content">
         <div class="settings-box" style="background:#f0fff4;border-left-color:#38a169">
           <h3 style="color:#276749;margin-bottom:15px">👥 Gestão de Usuários</h3>
-          <p style="font-size:13px;color:#718096;margin-bottom:15px">Gerencie até 6 terapeutas e 1 secretária neste código de acesso (máximo 7 usuários). Cada usuário tem seus próprios dados financeiros e relatórios.</p>
+          <p style="font-size:13px;color:#718096;margin-bottom:15px">Gerencie até 10 profissionais e 2 secretárias administrativas neste código de acesso (máximo 12 usuários). Profissionais têm acesso completo; secretárias acessam agenda e pacientes, sem financeiro, relatórios, documentos ou configurações.</p>
           <div id="usersListContainer" class="users-list"></div>
           <div id="userLimitMsg" class="user-limit-msg" style="display:none">Limite máximo de usuários atingido.</div>
           <div style="margin-top:20px;padding:15px;background:#ebf8ff;border-radius:8px;font-size:13px;color:#2c5282">
@@ -923,12 +927,12 @@ td{padding:13px 14px}
             <div class="user-type-selector" id="userTypeSelector">
               <div class="user-type-option" id="typeTerapeuta" onclick="selectUserType('terapeuta')">
                 <div class="icon">👨‍⚕️</div>
-                <div class="title">Terapeuta</div>
+                <div class="title">Profissional</div>
                 <div class="desc">Profissional da saúde com acesso completo</div>
               </div>
               <div class="user-type-option" id="typeSecretaria" onclick="selectUserType('secretaria')">
                 <div class="icon">👩‍💼</div>
-                <div class="title">Secretária</div>
+                <div class="title">Secretária administrativa</div>
                 <div class="desc">Acesso apenas à agenda e pacientes</div>
               </div>
             </div>
@@ -1729,7 +1733,7 @@ let pinVerifiedTime = null;
 const PIN_VALIDITY_MINUTES = 30;
 
 // Configuração de cores para terapeutas
-const therapistColors = ['green', 'orange', 'yellow', 'blue', 'pink', 'red'];
+const therapistColors = ['green', 'orange', 'yellow', 'blue', 'pink', 'red', 'purple', 'teal', 'brown', 'gray']; // REVARA_USUARIOS_10_2_V1: 10 cores, uma por profissional
 let calendarViewMode = 'month';
 
 // Variável para filtro de terapeuta ativo na agenda
@@ -2114,7 +2118,7 @@ function applyRoleRestrictions() {
   if (currentUserRole === 'secretaria') {
     navButtons.forEach(btn => {
       const onclick = btn.getAttribute('onclick');
-      if (onclick && (onclick.includes('financeiro') || onclick.includes('carneleao') || onclick.includes('fluxo') || onclick.includes('relatorios') || onclick.includes('dashboard'))) {
+      if (onclick && (onclick.includes('financeiro') || onclick.includes('carneleao') || onclick.includes('fluxo') || onclick.includes('relatorios') || onclick.includes('dashboard') || onclick.includes('documentos') || onclick.includes('configuracoes'))) { // REVARA_USUARIOS_10_2_V1
         btn.style.display = 'none';
       }
     });
@@ -2416,26 +2420,17 @@ function showConfigTab(tab) {
 }
 
 function canAddUser() {
-  const terapeutas = clinicUsers.filter(u => (u.role || 'terapeuta') === 'terapeuta');
+  // REVARA_USUARIOS_10_2_V1: limites por funcao, dados antigos intactos.
+  const profissionais = clinicUsers.filter(u => (u.role || 'terapeuta') !== 'secretaria');
   const secretarias = clinicUsers.filter(u => u.role === 'secretaria');
-  
-  const totalUsers = clinicUsers.length;
-  
-  if (totalUsers >= 7) {
-    return { allowed: false, reason: 'total', message: 'Limite máximo de 7 usuários atingido.' };
+  const canAddTerapeuta = profissionais.length < 10;
+  const canAddSecretaria = secretarias.length < 2;
+  if (!canAddTerapeuta && !canAddSecretaria) {
+    return { allowed:false, reason:'both', message:'Limite de 10 profissionais e 2 secretárias administrativas atingido (12 usuários).',
+      terapeutasCount:profissionais.length, secretariasCount:secretarias.length, canAddTerapeuta, canAddSecretaria };
   }
-  
-  if (terapeutas.length >= 6 && secretarias.length >= 1) {
-    return { allowed: false, reason: 'both', message: 'Limite de 6 terapeutas e 1 secretária atingido.' };
-  }
-  
-  return { 
-    allowed: true, 
-    terapeutasCount: terapeutas.length, 
-    secretariasCount: secretarias.length,
-    canAddTerapeuta: terapeutas.length < 6,
-    canAddSecretaria: secretarias.length < 1
-  };
+  return { allowed:true, terapeutasCount:profissionais.length, secretariasCount:secretarias.length,
+    canAddTerapeuta, canAddSecretaria };
 }
 
 async function renderUsersList() {
@@ -2490,6 +2485,7 @@ async function renderUsersList() {
 }
 
 async function deleteUser(userId) {
+  if (currentUserRole === 'secretaria') { alert('Secretária administrativa não gerencia usuários.'); return; } // REVARA_USUARIOS_10_2_V1
   if (!confirm('Tem certeza que deseja excluir este usuário?\n\n⚠️ Todos os dados financeiros, relatórios e evoluções deste usuário serão permanentemente removidos!\n\nEsta ação não pode ser desfeita.')) {
     return;
   }
@@ -2522,12 +2518,12 @@ function selectUserType(type) {
   const canAdd = canAddUser();
   
   if (type === 'terapeuta' && !canAdd.canAddTerapeuta) {
-    alert('Limite de 6 terapeutas atingido. Você só pode cadastrar Secretária.');
+    alert('Limite de 10 profissionais atingido. Você só pode cadastrar secretária administrativa.');
     return;
   }
   
   if (type === 'secretaria' && !canAdd.canAddSecretaria) {
-    alert('Já existe uma secretária cadastrada. Limite de 1 secretária.');
+    alert('Limite de 2 secretárias administrativas atingido.');
     return;
   }
   
@@ -2588,11 +2584,11 @@ function updateUserTypeSelector() {
     limitWarning.style.display = 'none';
     let infoText = '';
     if (canAdd.canAddTerapeuta && canAdd.canAddSecretaria) {
-      infoText = `Você pode cadastrar até ${6 - canAdd.terapeutasCount} terapeuta(s) e ${1 - canAdd.secretariasCount} secretária.`;
+      infoText = `Você pode cadastrar até ${10 - canAdd.terapeutasCount} profissional(is) e ${2 - canAdd.secretariasCount} secretária(s) administrativa(s).`;
     } else if (canAdd.canAddTerapeuta) {
-      infoText = `Limite de secretária atingido. Você pode cadastrar mais ${6 - canAdd.terapeutasCount} terapeuta(s).`;
+      infoText = `Limite de secretárias administrativas atingido. Você pode cadastrar mais ${10 - canAdd.terapeutasCount} profissional(is).`;
     } else if (canAdd.canAddSecretaria) {
-      infoText = `Limite de terapeutas atingido. Você pode cadastrar ${1 - canAdd.secretariasCount} secretária.`;
+      infoText = `Limite de profissionais atingido. Você pode cadastrar ${2 - canAdd.secretariasCount} secretária(s) administrativa(s).`;
     }
     limitInfo.textContent = infoText;
     limitInfo.style.display = 'block';
@@ -2631,6 +2627,7 @@ function cancelUserForm() {
 }
 
 async function saveUser() {
+  if (currentUserRole === 'secretaria') { alert('Secretária administrativa não gerencia usuários.'); return; } // REVARA_USUARIOS_10_2_V1
   const name = document.getElementById('newUserName').value.trim();
   const role = document.getElementById('newUserRole').value;
   
@@ -2641,11 +2638,11 @@ async function saveUser() {
   
   const canAdd = canAddUser();
   if (role === 'terapeuta' && !canAdd.canAddTerapeuta) {
-    alert('Limite de 6 terapeutas atingido!');
+    alert('Limite de 10 profissionais atingido!');
     return;
   }
   if (role === 'secretaria' && !canAdd.canAddSecretaria) {
-    alert('Já existe uma secretária cadastrada!');
+    alert('Limite de 2 secretárias administrativas atingido!');
     return;
   }
   
@@ -2787,8 +2784,8 @@ function showSection(section) {
   }
   
   if (currentUserRole === 'secretaria') {
-    if (section === 'financeiro' || section === 'carneleao' || section === 'fluxo' || section === 'relatorios' || section === 'dashboard') {
-      alert('Acesso restrito. Secretária não tem permissão para acessar esta área.');
+    if (!['agenda','pacientes'].includes(section)) {
+      alert('Acesso restrito. Secretária administrativa acessa agenda e pacientes.');
       return;
     }
   }
@@ -4069,7 +4066,11 @@ function getColorHex(colorName) {
     yellow: '#d69e2e',
     blue: '#3182ce',
     pink: '#d53f8c',
-    red: '#e53e3e'
+    red: '#e53e3e',
+    purple: '#805ad5',
+    teal: '#319795',
+    brown: '#975a16',
+    gray: '#4a5568'
   };
   return colors[colorName] || '#3182ce';
 }
@@ -7158,6 +7159,38 @@ document.addEventListener('DOMContentLoaded', function() {
      }
    };wrapped._revPlus=true;window.addEvolution=wrapped;
  }
+
+ // ---------- biblioteca de cuidados em casa por profissao ----------
+ /* REVARA_BIBLIOTECA_CASA_PROFISSOES_V1 */ const REV_HOME_LIBRARY={"servico_social": {"label": "Assistência Social", "title": "Cuidados e direitos em casa", "ref": "Política Nacional de Assistência Social (PNAS/SUAS); Lei Orgânica da Assistência Social (LOAS, Lei 8.742/1993)", "items": [{"name": "Organizar documentos da família", "dose": "1 vez e revisar a cada 3 meses", "how": "Guarde RG, CPF, certidões e comprovantes numa pasta só, com cópias no celular"}, {"name": "Conferir o Cadastro Único", "dose": "a cada 2 anos ou se mudar algo", "how": "Veja se endereço, renda e moradores estão atualizados no CRAS"}, {"name": "Anotar compromissos e prazos", "dose": "toda semana", "how": "Use um caderno ou o celular para não perder datas de benefícios e consultas"}, {"name": "Montar rede de apoio", "dose": "revisar todo mês", "how": "Liste pessoas e serviços de confiança para pedir ajuda quando precisar"}, {"name": "Planejar o orçamento da casa", "dose": "1 vez por mês", "how": "Anote o que entra e o que sai; priorize moradia, comida e remédios"}, {"name": "Conhecer o CRAS do bairro", "dose": "visita quando precisar", "how": "Saiba endereço e horário; é a porta de entrada dos serviços sociais"}, {"name": "Guardar receitas e laudos", "dose": "sempre", "how": "Pasta separada para saúde facilita pedir benefício ou atendimento"}, {"name": "Conversar em família sobre cuidados", "dose": "toda semana", "how": "Combinem quem ajuda com o quê, sem sobrecarregar uma pessoa só"}, {"name": "Buscar atividades na comunidade", "dose": "2x por semana", "how": "Grupos de convivência, esporte e cultura fortalecem vínculos e saúde"}, {"name": "Saber onde pedir ajuda em emergência", "dose": "deixar anotado", "how": "Telefones úteis na geladeira: emergência, CRAS, unidade de saúde"}]}, "biomedicina": {"label": "Biomedicina", "title": "Cuidados e preparo em casa", "ref": "Sociedade Brasileira de Biomedicina; orientações de preparo para exames laboratoriais (SBPC/ML)", "items": [{"name": "Jejum certo antes do exame", "dose": "conforme pedido", "how": "Confirme as horas de jejum; água costuma ser liberada, pergunte antes"}, {"name": "Anotar remédios em uso", "dose": "levar no dia do exame", "how": "Liste nome e dose; alguns remédios mudam o resultado"}, {"name": "Não fazer esforço antes da coleta", "dose": "24h antes", "how": "Evite exercício intenso na véspera de exames de sangue"}, {"name": "Hidratar-se bem", "dose": "todo dia", "how": "Beba água ao longo do dia, salvo orientação contrária do profissional"}, {"name": "Guardar resultados antigos", "dose": "pasta ou celular", "how": "Comparar exames ao longo do tempo ajuda o profissional a decidir"}, {"name": "Conferir validade de testes em casa", "dose": "antes de usar", "how": "Teste vencido ou mal guardado pode dar resultado errado"}, {"name": "Lavar as mãos antes de coletas caseiras", "dose": "sempre", "how": "Água e sabão evitam contaminação da amostra"}, {"name": "Anotar sintomas com data", "dose": "quando aparecerem", "how": "Registre dia, hora e o que sentiu para contar na consulta"}, {"name": "Dormir bem na véspera do exame", "dose": "noite anterior", "how": "Sono ruim altera alguns hormônios e a glicemia"}, {"name": "Levar documento e pedido do exame", "dose": "no dia", "how": "Sem pedido e documento, o laboratório pode não coletar"}]}, "ciencias_biologicas": {"label": "Biologia da Saúde", "title": "Saúde e ambiente em casa", "ref": "Ministério da Saúde — vigilância em saúde e saneamento; Organização Mundial da Saúde (OMS)", "items": [{"name": "Eliminar água parada", "dose": "toda semana", "how": "Vire garrafas, limpe calhas e tampe caixas d’água contra o mosquito da dengue"}, {"name": "Lavar as mãos nos momentos certos", "dose": "sempre", "how": "Antes de comer e depois do banheiro, com água e sabão por 20 segundos"}, {"name": "Guardar alimentos com segurança", "dose": "todo dia", "how": "Geladeira organizada, validade conferida e comida cozida tampada"}, {"name": "Beber água tratada", "dose": "todo dia", "how": "Use água filtrada ou fervida se a origem não for segura"}, {"name": "Ventilar a casa", "dose": "todo dia", "how": "Abrir janelas renova o ar e reduz mofo e vírus respiratórios"}, {"name": "Descartar lixo corretamente", "dose": "toda semana", "how": "Separe reciclável e nunca jogue remédio vencido no lixo comum"}, {"name": "Cuidar de plantas sem veneno", "dose": "quando mexer", "how": "Use luvas e evite inseticida dentro de casa, perto de crianças e pets"}, {"name": "Proteger-se do sol", "dose": "todo dia", "how": "Chapéu, sombra e protetor solar nos horários de sol forte"}, {"name": "Manter vacinas em dia", "dose": "conferir a caderneta", "how": "Vacina é a forma mais segura de prevenir doenças graves"}, {"name": "Observar animais e insetos em casa", "dose": "toda semana", "how": "Telas e vedação de frestas reduzem baratas, ratos e escorpiões"}]}, "odontologia": {"label": "Odontologia", "title": "Cuidados com a boca em casa", "ref": "Conselho Federal de Odontologia (CFO); Ministério da Saúde — saúde bucal; American Dental Association (ADA)", "items": [{"name": "Escovar os dentes com flúor", "dose": "2 a 3x por dia, 2 minutos", "how": "Escova macia, movimentos suaves, sem força; cuspa e não enxágue muito"}, {"name": "Passar fio dental", "dose": "1x por dia, à noite", "how": "Deslize entre cada dente abraçando a lateral, sem machucar a gengiva"}, {"name": "Escovar a língua", "dose": "1x por dia", "how": "Movimentos suaves de trás para frente reduzem mau hálito"}, {"name": "Trocar a escova de dentes", "dose": "a cada 3 meses", "how": "Cerdas abertas não limpam direito; troque também após gripe"}, {"name": "Reduzir açúcar entre refeições", "dose": "todo dia", "how": "Doces e refrigerante fora de hora alimentam a cárie"}, {"name": "Beber água ao longo do dia", "dose": "todo dia", "how": "Água ajuda a saliva a proteger os dentes"}, {"name": "Não usar os dentes como ferramenta", "dose": "sempre", "how": "Abrir embalagem com os dentes trinca esmalte e restauração"}, {"name": "Cuidar da prótese ou aparelho", "dose": "todo dia", "how": "Retire e higienize conforme orientação do seu dentista"}, {"name": "Observar sangramento na gengiva", "dose": "toda semana", "how": "Se sangrar sempre ao escovar, avise seu dentista"}, {"name": "Protetor bucal no esporte", "dose": "em treinos e jogos", "how": "Protege dentes e boca de pancadas e quedas"}]}, "educacao_fisica": {"label": "Educação Física", "title": "Movimento em casa", "ref": "OMS — Diretrizes de atividade física (2020); Ministério da Saúde — Guia de Atividade Física para a População Brasileira (2021)", "items": [{"name": "Caminhar em ritmo confortável", "dose": "150 min por semana", "how": "Divida em dias; deve dar para conversar sem ficar sem ar"}, {"name": "Ativação antes do treino", "dose": "10 a 15 min", "how": "Mobilidade e ativação muscular preparam o corpo, melhor que só alongar"}, {"name": "Fortalecer pernas com agachamento", "dose": "2 a 3x por semana", "how": "Pés firmes, desça como sentar numa cadeira, sem dor"}, {"name": "Fortalecer braços e tronco", "dose": "2x por semana", "how": "Flexão na parede ou no chão, conforme seu nível"}, {"name": "Equilíbrio em um pé só", "dose": "todo dia, perto de apoio", "how": "Segure numa cadeira se precisar; troque o lado"}, {"name": "Subir escadas devagar", "dose": "quando puder", "how": "Use o corrimão e respeite seu fôlego e suas articulações"}, {"name": "Alongar com calma após treinar", "dose": "5 a 10 min", "how": "Sem forçar nem balançar; respiração tranquila"}, {"name": "Hidratar-se no treino", "dose": "antes, durante e depois", "how": "Água em goles pequenos; sede já é sinal de atraso"}, {"name": "Dormir para recuperar", "dose": "7 a 9h por noite", "how": "É dormindo que o corpo se recupera do esforço"}, {"name": "Anotar treinos e sensações", "dose": "toda semana", "how": "Registre o que fez e como se sentiu; dor forte é sinal para avisar"}]}, "enfermagem": {"label": "Enfermagem", "title": "Cuidados em casa", "ref": "Conselho Federal de Enfermagem (COFEN); Ministério da Saúde — atenção domiciliar", "items": [{"name": "Medir pressão do jeito certo", "dose": "conforme orientação", "how": "Sentado, costas apoiadas, 5 min de descanso, sem café antes"}, {"name": "Anotar pressão e glicemia", "dose": "caderno ou celular", "how": "Data, hora e valor ajudam a equipe a ajustar o cuidado"}, {"name": "Tomar remédio no horário", "dose": "todo dia", "how": "Use caixinha organizadora ou alarme; não dobre dose esquecida sem orientação"}, {"name": "Cuidar da pele de quem fica na cama", "dose": "todo dia", "how": "Mudar de posição a cada 2h e hidratar a pele previne feridas"}, {"name": "Observar sinais de infecção", "dose": "todo dia", "how": "Febre, vermelhidão, dor ou secreção: avise a equipe de saúde"}, {"name": "Lavar as mãos antes de cuidar", "dose": "sempre", "how": "Protege quem cuida e quem é cuidado"}, {"name": "Beber água e comer com calma", "dose": "todo dia", "how": "Pequenas porções ao longo do dia, sentado bem ereto"}, {"name": "Manter o ambiente seguro", "dose": "revisar toda semana", "how": "Retire tapetes soltos e deixe caminho livre e iluminado"}, {"name": "Conferir validade dos remédios", "dose": "todo mês", "how": "Remédio vencido não deve ser usado; devolva na farmácia ou unidade de saúde"}, {"name": "Preparar lista para a consulta", "dose": "sempre", "how": "Remédios, dúvidas e sintomas anotados não são esquecidos"}]}, "farmacia": {"label": "Farmácia", "title": "Uso seguro de medicamentos em casa", "ref": "Conselho Federal de Farmácia (CFF); ANVISA — uso racional de medicamentos", "items": [{"name": "Guardar remédio longe de calor e umidade", "dose": "sempre", "how": "Nada de banheiro; lugar seco, longe de crianças e pets"}, {"name": "Não compartilhar remédio", "dose": "nunca", "how": "O que serve para um pode fazer mal para outro"}, {"name": "Respeitar dose e horário", "dose": "todo dia", "how": "Alarme no celular ajuda; não aumente a dose por conta própria"}, {"name": "Ler a bula com calma", "dose": "ao começar um remédio", "how": "Veja para que serve, como tomar e o que evitar"}, {"name": "Anotar reações diferentes", "dose": "quando acontecer", "how": "Coceira, tontura ou mal-estar: anote e fale com farmacêutico ou médico"}, {"name": "Não misturar com álcool", "dose": "durante o tratamento", "how": "Álcool pode cortar o efeito ou aumentar o risco"}, {"name": "Completar o antibiótico", "dose": "até o fim prescrito", "how": "Parar antes pode deixar a infecção voltar mais forte"}, {"name": "Descartar remédio vencido certo", "dose": "quando vencer", "how": "Leve à farmácia ou unidade de saúde, não jogue no lixo comum"}, {"name": "Levar lista de remédios à consulta", "dose": "sempre", "how": "Inclua vitaminas e chás; tudo pode interagir"}, {"name": "Conferir nome e dose antes de tomar", "dose": "sempre", "how": "Embalagens parecidas causam troca; leia antes de abrir"}]}, "fisioterapia": {"label": "Fisioterapia", "title": "Exercícios em casa", "ref": "Conselho Federal de Fisioterapia e Terapia Ocupacional (COFFITO); diretrizes clínicas baseadas em evidências", "items": [{"name": "Caminhar todo dia", "dose": "conforme orientação", "how": "Comece curto e aumente aos poucos, sem dor forte"}, {"name": "Ativação muscular antes de correr", "dose": "10 a 15 min", "how": "Mobilidade e ativação preparam pernas e quadril para o esforço"}, {"name": "Ponte de glúteos", "dose": "3 séries, conforme dose", "how": "Deitado, eleve o quadril apertando o bumbum, desça devagar"}, {"name": "Agachamento assistido", "dose": "conforme dose", "how": "Segure numa cadeira, desça até onde não dói, suba empurrando os pés"}, {"name": "Equilíbrio em um pé", "dose": "todo dia, perto de apoio", "how": "Segure se precisar; o objetivo é firmeza, não risco"}, {"name": "Mobilidade de tornozelo", "dose": "todo dia", "how": "Joelho avança sobre o pé sem levantar o calcanhar"}, {"name": "Respiração lenta e profunda", "dose": "5 min por dia", "how": "Inspire pelo nariz, solte devagar pela boca, ombros relaxados"}, {"name": "Alongamento suave da panturrilha", "dose": "todo dia", "how": "Parede de apoio, calcanhar no chão, sem balançar"}, {"name": "Fortalecer o centro do corpo", "dose": "conforme dose", "how": "Prancha modificada ou ponte, mantendo a respiração"}, {"name": "Observar dor e anotar", "dose": "toda semana", "how": "Dor que piora ou não passa em 24h: avise seu fisioterapeuta"}]}, "fonoaudiologia": {"label": "Fonoaudiologia", "title": "Voz, fala e deglutição em casa", "ref": "Conselho Federal de Fonoaudiologia (CFFa); Sociedade Brasileira de Fonoaudiologia", "items": [{"name": "Beber água ao longo do dia", "dose": "todo dia", "how": "Voz hidratada cansa menos; goles pequenos e frequentes"}, {"name": "Não gritar nem sussurrar forçado", "dose": "sempre", "how": "Aproxime-se para falar; sussurro forçado também machuca a voz"}, {"name": "Descansar a voz", "dose": "pausas durante o dia", "how": "Silêncio curto entre períodos de fala ajuda a recuperar"}, {"name": "Falar devagar e articular", "dose": "todo dia", "how": "Abrir bem a boca e caprichar nas consoantes melhora a clareza"}, {"name": "Ler em voz alta", "dose": "10 min por dia", "how": "Texto que você gosta, sem pressa, respirando nas pausas"}, {"name": "Comer sentado e sem pressa", "dose": "sempre", "how": "Mastigar bem e engolir com calma protege a deglutição"}, {"name": "Não falar com comida na boca", "dose": "sempre", "how": "Evita engasgo e entrada de alimento na via aérea"}, {"name": "Cuidar do refluxo", "dose": "todo dia", "how": "Evite deitar logo após comer e reduza café e fritura à noite"}, {"name": "Proteger a audição de ruído alto", "dose": "sempre", "how": "Fone em volume moderado e pausas a cada hora"}, {"name": "Brincar de conversar com a criança", "dose": "todo dia", "how": "Nomear objetos, esperar a resposta e olhar nos olhos estimula a linguagem"}]}, "medicina": {"label": "Medicina", "title": "Cuidados gerais em casa", "ref": "Ministério da Saúde — atenção primária; Sociedade Brasileira de Medicina de Família e Comunidade", "items": [{"name": "Medir pressão corretamente", "dose": "conforme orientação", "how": "Descanso de 5 min, braço apoiado, anotar data e hora"}, {"name": "Manter vacinas em dia", "dose": "conferir caderneta", "how": "Adulto também vacina: gripe, tétano e outras conforme idade"}, {"name": "Não se automedicar", "dose": "nunca sem orientação", "how": "Remédio sem prescrição pode esconder doença e fazer mal"}, {"name": "Anotar sintomas e duração", "dose": "quando aparecerem", "how": "Quando começou, o que melhora e o que piora ajuda o médico"}, {"name": "Dormir bem", "dose": "7 a 9h por noite", "how": "Sono regula pressão, açúcar no sangue e humor"}, {"name": "Mover-se todo dia", "dose": "150 min por semana", "how": "Caminhada e força leve protegem coração e articulações"}, {"name": "Comer comida de verdade", "dose": "todo dia", "how": "Mais alimentos naturais, menos ultraprocessados, sal e açúcar"}, {"name": "Não fumar e evitar álcool em excesso", "dose": "sempre", "how": "São os maiores fatores de risco que dá para mudar"}, {"name": "Fazer exames de rotina", "dose": "conforme idade e risco", "how": "Prevenção descobre cedo o que tratamento tardio complica"}, {"name": "Saber sinais de urgência", "dose": "deixar anotado", "how": "Dor no peito, falta de ar, fraqueza súbita: procure emergência"}]}, "medicina_veterinaria": {"label": "Medicina Veterinária", "title": "Cuidados com o pet em casa", "ref": "Conselho Federal de Medicina Veterinária (CFMV); WSAVA — diretrizes de bem-estar animal", "items": [{"name": "Água limpa sempre disponível", "dose": "trocar todo dia", "how": "Lave o pote e deixe água fresca longe do sol"}, {"name": "Ração na medida certa", "dose": "conforme peso e idade", "how": "Excesso engorda e adoece; siga a tabela e o veterinário"}, {"name": "Passeio e brincadeira diária", "dose": "todo dia", "how": "Gasto de energia e farejar fazem bem para corpo e mente"}, {"name": "Vacinas e vermífugo em dia", "dose": "conferir carteirinha", "how": "Atraso deixa o pet desprotegido de doenças graves"}, {"name": "Escovar dentes do pet", "dose": "algumas vezes por semana", "how": "Pasta própria para animais, nunca pasta humana"}, {"name": "Observar apetite e comportamento", "dose": "todo dia", "how": "Parar de comer, vomitar ou ficar quieto demais merece atenção"}, {"name": "Ambiente seguro e sem venenos", "dose": "sempre", "how": "Chocolate, uva, remédios humanos e produtos de limpeza longe do pet"}, {"name": "Caixa de areia ou local do xixi limpo", "dose": "todo dia", "how": "Higiene evita doença e estresse, principalmente em gatos"}, {"name": "Escovar o pelo", "dose": "toda semana", "how": "Reduz nós, bola de pelo e ajuda a ver pele e parasitas"}, {"name": "Castração e identificação", "dose": "conversar com veterinário", "how": "Previne crias indesejadas e doenças; plaquinha ajuda se fugir"}]}, "nutricao": {"label": "Nutrição", "title": "Alimentação em casa", "ref": "Guia Alimentar para a População Brasileira (Ministério da Saúde, 2014); Conselho Federal de Nutricionistas (CFN)", "items": [{"name": "Comer comida de verdade", "dose": "todo dia", "how": "Base do prato: alimentos naturais ou pouco processados"}, {"name": "Montar prato colorido", "dose": "almoço e jantar", "how": "Metade vegetais, um quarto proteína, um quarto carboidrato"}, {"name": "Beber água ao longo do dia", "dose": "todo dia", "how": "Água é a bebida principal; refrigerante não mata sede de verdade"}, {"name": "Reduzir sal, açúcar e gordura", "dose": "todo dia", "how": "Temperar com ervas e alho dá sabor sem exagerar no sal"}, {"name": "Comer devagar e sem tela", "dose": "toda refeição", "how": "Mastigar bem ajuda a perceber a saciedade"}, {"name": "Planejar compras da semana", "dose": "1 vez por semana", "how": "Lista evita desperdício e compra por impulso"}, {"name": "Ler rótulos", "dose": "ao comprar", "how": "Lista de ingredientes curta e conhecida costuma ser melhor escolha"}, {"name": "Não pular refeições sem orientação", "dose": "todo dia", "how": "Ficar muitas horas sem comer aumenta a fome depois"}, {"name": "Fruta no lugar do doce", "dose": "todo dia", "how": "Doce natural com fibra, sem açúcar adicionado"}, {"name": "Cozinhar mais em casa", "dose": "toda semana", "how": "Quem cozinha controla sal, óleo e porção"}]}, "psicologia": {"label": "Psicologia", "title": "Cuidados com a mente em casa", "ref": "Conselho Federal de Psicologia (CFP); OMS — saúde mental e autocuidado", "items": [{"name": "Respiração lenta", "dose": "5 min por dia", "how": "Inspire contando 4, solte contando 6, sem forçar"}, {"name": "Rotina de sono regular", "dose": "todo dia", "how": "Mesmo horário para deitar e acordar, tela longe da cama"}, {"name": "Mover o corpo", "dose": "150 min por semana", "how": "Exercício é remédio natural para humor e ansiedade"}, {"name": "Escrever o que sente", "dose": "10 min, algumas vezes por semana", "how": "Colocar no papel organiza pensamentos e emoções"}, {"name": "Pausas sem tela", "dose": "todo dia", "how": "Olhar longe, alongar e respirar entre tarefas"}, {"name": "Manter contato com pessoas queridas", "dose": "toda semana", "how": "Vínculo protege a saúde mental"}, {"name": "Uma coisa de cada vez", "dose": "todo dia", "how": "Lista curta e prioridade clara reduzem sobrecarga"}, {"name": "Limitar notícias e redes", "dose": "tempo combinado", "how": "Excesso de informação aumenta ansiedade"}, {"name": "Atividade prazerosa na agenda", "dose": "toda semana", "how": "Prazer não é luxo: faz parte do cuidado"}, {"name": "Pedir ajuda quando precisar", "dose": "sempre", "how": "Sofrimento persistente merece acolhimento profissional, sem vergonha"}]}, "psicopedagogia": {"label": "Psicopedagogia", "title": "Aprendizagem em casa", "ref": "Associação Brasileira de Psicopedagogia (ABPp); Ministério da Educação — alfabetização", "items": [{"name": "Rotina de estudo curta e diária", "dose": "20 a 30 min", "how": "Mesmo horário e lugar calmo criam hábito"}, {"name": "Ler junto todo dia", "dose": "15 min", "how": "História escolhida pela criança, conversando sobre o enredo"}, {"name": "Brincar de rimas e sons", "dose": "algumas vezes por semana", "how": "Consciência dos sons prepara para ler e escrever"}, {"name": "Jogos de tabuleiro e memória", "dose": "toda semana", "how": "Treinam atenção, regra e espera da vez"}, {"name": "Escrever à mão", "dose": "todo dia um pouco", "how": "Lista, bilhete ou diário curto fortalecem a escrita"}, {"name": "Dividir tarefa em partes", "dose": "toda tarefa", "how": "Passo pequeno de cada vez evita trava e frustração"}, {"name": "Elogiar esforço, não só acerto", "dose": "sempre", "how": "Reconhecer tentativa mantém vontade de aprender"}, {"name": "Dormir bem para aprender", "dose": "idade conforme necessidade", "how": "Sono consolida o que foi estudado"}, {"name": "Limitar tela e variar brincadeira", "dose": "todo dia", "how": "Corpo em movimento também aprende"}, {"name": "Conversar sobre o dia na escola", "dose": "todo dia", "how": "Perguntas abertas estimulam linguagem e vínculo"}]}, "terapia_ocupacional": {"label": "Terapia Ocupacional", "title": "Autonomia em casa", "ref": "Conselho Federal de Fisioterapia e Terapia Ocupacional (COFFITO); Federação Mundial de Terapeutas Ocupacionais (WFOT)", "items": [{"name": "Rotina com horários visíveis", "dose": "todo dia", "how": "Quadro simples do dia dá segurança e autonomia"}, {"name": "Treinar vestir-se sozinho", "dose": "todo dia", "how": "Roupa fácil no começo; aumente o desafio aos poucos"}, {"name": "Comer com independência", "dose": "toda refeição", "how": "Talher adaptado e prato firme ajudam sem tirar autonomia"}, {"name": "Organizar o ambiente", "dose": "toda semana", "how": "Objetos do dia a dia sempre no mesmo lugar, ao alcance"}, {"name": "Atividade manual prazerosa", "dose": "toda semana", "how": "Desenho, massa, jardinagem: mão ativa, mente ativa"}, {"name": "Pausas sensoriais", "dose": "quando precisar", "how": "Ambiente calmo, luz suave e respiração ajudam a regular"}, {"name": "Brincar livre todo dia", "dose": "crianças, todo dia", "how": "Brincar é o trabalho da criança e desenvolve tudo"}, {"name": "Adaptar para não cair", "dose": "revisar a casa", "how": "Barras, tapete antiderrapante e boa iluminação"}, {"name": "Dividir tarefas domésticas", "dose": "toda semana", "how": "Participar da casa fortalece papel e autoestima"}, {"name": "Descansar entre atividades", "dose": "todo dia", "how": "Equilíbrio entre fazer, descansar e lazer é saúde"}]}, "acupuntura": {"label": "Acupuntura", "title": "Cuidados complementares em casa", "ref": "OMS — medicina tradicional e complementar; Colégio Médico Brasileiro de Acupuntura", "items": [{"name": "Respiração e relaxamento", "dose": "10 min por dia", "how": "Respirar lento ajuda corpo e mente a sair do alerta"}, {"name": "Dormir em horário regular", "dose": "todo dia", "how": "Sono reparador potencializa qualquer tratamento"}, {"name": "Mover-se com suavidade", "dose": "todo dia", "how": "Caminhada leve e mobilidade sem forçar a dor"}, {"name": "Calor local quando orientado", "dose": "conforme orientação", "how": "Só se o profissional indicou; cuidado para não queimar a pele"}, {"name": "Anotar dor e sono", "dose": "toda semana", "how": "Escala de 0 a 10 ajuda a ver evolução"}, {"name": "Evitar esforço no dia da sessão", "dose": "no dia", "how": "Corpo pode ficar sensível; descanse e hidrate-se"}, {"name": "Beber água ao longo do dia", "dose": "todo dia", "how": "Hidratação apoia circulação e recuperação"}, {"name": "Postura ao sentar e dormir", "dose": "todo dia", "how": "Almofada e cadeira adequadas reduzem tensão"}, {"name": "Alimentação leve à noite", "dose": "todo dia", "how": "Jantar pesado atrapalha sono e digestão"}, {"name": "Avisar se dor piorar", "dose": "sempre", "how": "Piora persistente precisa reavaliação, não insistência"}]}, "arteterapia": {"label": "Arteterapia", "title": "Expressão e cuidado em casa", "ref": "União Brasileira de Associações de Arteterapia (UBAAT); OMS — arte e saúde", "items": [{"name": "Desenhar livre", "dose": "15 min, algumas vezes por semana", "how": "Sem certo ou errado: cor e forma do que sente"}, {"name": "Diário com imagens", "dose": "toda semana", "how": "Colagem, foto ou desenho do momento vivido"}, {"name": "Pintar com as cores do dia", "dose": "quando quiser", "how": "Escolha cores pelo sentimento, não pela estética"}, {"name": "Modelar massa ou argila", "dose": "toda semana", "how": "Mão na matéria acalma e organiza"}, {"name": "Escrever carta que não será enviada", "dose": "quando precisar", "how": "Colocar para fora o que está guardado, com respeito a si"}, {"name": "Música e movimento livre", "dose": "toda semana", "how": "Dançar do seu jeito, sem plateia"}, {"name": "Guardar suas produções", "dose": "pasta própria", "how": "Rever depois mostra caminho percorrido"}, {"name": "Natureza como material", "dose": "toda semana", "how": "Folhas, pedras e galhos viram criação e presença"}, {"name": "Compartilhar se quiser", "dose": "só se quiser", "how": "Mostrar a obra é escolha sua, nunca obrigação"}, {"name": "Ritual de começo e fim", "dose": "toda prática", "how": "Respirar, preparar o material e fechar com calma"}]}, "estetica": {"label": "Estética", "title": "Cuidados com a pele em casa", "ref": "Sociedade Brasileira de Dermatologia (SBD) — fotoproteção e cuidados com a pele", "items": [{"name": "Protetor solar todo dia", "dose": "manhã e reaplicar", "how": "Mesmo nublado; é o cuidado antienvelhecimento mais comprovado"}, {"name": "Limpar a pele com suavidade", "dose": "1 a 2x por dia", "how": "Sabonete adequado, sem esfregar com força"}, {"name": "Hidratar após o banho", "dose": "todo dia", "how": "Pele hidratada coça menos e protege melhor"}, {"name": "Não espremer espinhas", "dose": "sempre", "how": "Espremer inflama, mancha e pode infeccionar"}, {"name": "Beber água e dormir bem", "dose": "todo dia", "how": "Pele reflete sono, estresse e hidratação"}, {"name": "Retirar maquiagem antes de dormir", "dose": "sempre", "how": "Dormir maquiada entope poros e irrita os olhos"}, {"name": "Cuidado com receitas caseiras", "dose": "sempre", "how": "Limão e bicarbonato queimam e mancham a pele"}, {"name": "Observar pintas que mudam", "dose": "todo mês", "how": "Pinta que cresce, coça ou sangra precisa avaliação médica"}, {"name": "Evitar sol forte sem proteção", "dose": "10h às 16h", "how": "Sombra, chapéu e roupa protegem junto com o filtro"}, {"name": "Produtos dentro da validade", "dose": "conferir todo mês", "how": "Cosmético vencido irrita e perde efeito"}]}, "musicoterapia": {"label": "Musicoterapia", "title": "Música e cuidado em casa", "ref": "União Brasileira das Associações de Musicoterapia (UBAM); OMS — arte e saúde", "items": [{"name": "Ouvir música que acalma", "dose": "15 min por dia", "how": "Playlist própria para relaxar e respirar junto"}, {"name": "Cantar junto", "dose": "toda semana", "how": "Cantar trabalha respiração, voz e humor"}, {"name": "Ritmo com palmas ou pés", "dose": "algumas vezes por semana", "how": "Acompanhar a batida treina atenção e coordenação"}, {"name": "Música da sua história", "dose": "toda semana", "how": "Canções de fases da vida despertam memória e vínculo"}, {"name": "Dançar livre em casa", "dose": "toda semana", "how": "Movimento no ritmo, respeitando seu corpo"}, {"name": "Instrumento simples", "dose": "quando puder", "how": "Chocalho, tambor ou violão: som feito por você"}, {"name": "Silêncio também é cuidado", "dose": "todo dia", "how": "Pausas de som descansam ouvido e mente"}, {"name": "Volume moderado sempre", "dose": "sempre", "how": "Som alto machuca audição de forma irreversível"}, {"name": "Compartilhar música em família", "dose": "toda semana", "how": "Ouvir junto fortalece relação"}, {"name": "Anotar como se sentiu", "dose": "após ouvir", "how": "Perceber efeito da música ajuda o profissional"}]}, "optometria": {"label": "Optometria", "title": "Cuidados com a visão em casa", "ref": "Conselho Brasileiro de Óptica e Optometria (CBOO); OMS — saúde ocular", "items": [{"name": "Regra 20-20-20 nas telas", "dose": "a cada 20 min", "how": "A cada 20 min, olhe 20 segundos para longe"}, {"name": "Iluminação boa para ler", "dose": "sempre", "how": "Luz sobre a página, sem reflexo direto nos olhos"}, {"name": "Piscar com frequência nas telas", "dose": "sempre", "how": "Piscar lubrifica e evita olho seco"}, {"name": "Óculos limpos e ajustados", "dose": "todo dia", "how": "Lente suja força a vista; ajuste evita dor de cabeça"}, {"name": "Não coçar os olhos", "dose": "sempre", "how": "Coçar irrita e pode lesionar a córnea"}, {"name": "Proteger do sol", "dose": "ao sair", "how": "Óculos de sol com proteção UV de verdade"}, {"name": "Distância certa da tela", "dose": "sempre", "how": "Tela a um braço de distância, um pouco abaixo dos olhos"}, {"name": "Descanso visual ao longo do dia", "dose": "pausas", "how": "Fechar os olhos por instantes relaxa o foco"}, {"name": "Observar mudanças na visão", "dose": "toda semana", "how": "Visão embaçada, dupla ou dor: procure avaliação"}, {"name": "Crianças: tempo ao ar livre", "dose": "todo dia", "how": "Brincar fora de casa protege contra miopia"}]}, "osteopatia": {"label": "Osteopatia", "title": "Movimento e cuidados em casa", "ref": "Registro Brasileiro dos Osteopatas (RBrO); diretrizes de dor musculoesquelética baseadas em evidências", "items": [{"name": "Caminhar todo dia", "dose": "conforme orientação", "how": "Movimento regular é o melhor remédio para coluna"}, {"name": "Mobilidade suave da coluna", "dose": "todo dia", "how": "Movimentos lentos, sem forçar nem estalar por conta própria"}, {"name": "Respiração diafragmática", "dose": "5 min por dia", "how": "Barriga sobe ao inspirar; solte o ar devagar"}, {"name": "Pausas ao trabalhar sentado", "dose": "a cada 30 a 50 min", "how": "Levantar, andar e mudar de posição"}, {"name": "Fortalecer pernas e quadril", "dose": "2 a 3x por semana", "how": "Agachamento e ponte conforme dose orientada"}, {"name": "Dormir em posição confortável", "dose": "toda noite", "how": "Travesseiro que mantém pescoço alinhado"}, {"name": "Calor ou gelo só se orientado", "dose": "conforme orientação", "how": "Cada caso pede um; pergunte antes de aplicar"}, {"name": "Hidratar-se bem", "dose": "todo dia", "how": "Discos e articulações agradecem água"}, {"name": "Anotar dor e o que melhora", "dose": "toda semana", "how": "Padrão da dor guia o tratamento"}, {"name": "Evitar repouso prolongado", "dose": "sempre", "how": "Ficar parado piora a maioria das dores de coluna"}]}, "podologia": {"label": "Podologia", "title": "Cuidados com os pés em casa", "ref": "Associação Brasileira de Podólogos; Ministério da Saúde — pé diabético e saúde dos pés", "items": [{"name": "Lavar e secar bem os pés", "dose": "todo dia", "how": "Secar entre os dedos evita micose e fissura"}, {"name": "Hidratar o calcanhar", "dose": "todo dia", "how": "Creme nos pés, mas não entre os dedos"}, {"name": "Cortar unha reta", "dose": "quando precisar", "how": "Não arredondar os cantos evita unha encravada"}, {"name": "Meia limpa e seca", "dose": "todo dia", "how": "Trocar se suar; algodão respira melhor"}, {"name": "Sapato confortável", "dose": "sempre", "how": "Bico largo, sem apertar dedos; alternar pares"}, {"name": "Não andar descalço na rua", "dose": "sempre", "how": "Protege de cortes, fungos e verrugas"}, {"name": "Observar feridas e calos", "dose": "toda semana", "how": "Quem tem diabetes: qualquer ferida merece atenção rápida"}, {"name": "Não cutucar calo ou cutícula", "dose": "sempre", "how": "Cutucar infecciona; procure podólogo"}, {"name": "Mexer dedos e tornozelo", "dose": "todo dia", "how": "Movimento ativa circulação dos pés"}, {"name": "Descansar pés elevados", "dose": "fim do dia", "how": "Pernas para cima alguns minutos aliviam inchaço"}]}, "quiropraxia": {"label": "Quiropraxia", "title": "Coluna e movimento em casa", "ref": "Associação Brasileira de Quiropraxia (ABQ); diretrizes de dor lombar baseadas em evidências", "items": [{"name": "Caminhar todo dia", "dose": "conforme orientação", "how": "Movimento é tratamento para dor nas costas"}, {"name": "Pausas ao sentar", "dose": "a cada 30 a 50 min", "how": "Levante, ande e mude de posição"}, {"name": "Fortalecer centro do corpo", "dose": "conforme dose", "how": "Ponte e prancha modificada, sem dor forte"}, {"name": "Mobilidade suave de quadril", "dose": "todo dia", "how": "Movimentos lentos e controlados"}, {"name": "Levantar peso com as pernas", "dose": "sempre", "how": "Dobre joelhos, carga perto do corpo, sem girar o tronco"}, {"name": "Dormir bem alinhado", "dose": "toda noite", "how": "Colchão firme o bastante e travesseiro adequado"}, {"name": "Respiração e relaxamento", "dose": "5 min por dia", "how": "Tensão aumenta percepção de dor"}, {"name": "Anotar dor e atividades", "dose": "toda semana", "how": "Ajuda a ajustar dose e exercícios"}, {"name": "Evitar manipular a própria coluna", "dose": "sempre", "how": "Estalar por conta própria pode machucar"}, {"name": "Sinais de alerta", "dose": "conhecer", "how": "Fraqueza na perna, perda de controle de urina ou febre: emergência"}]}, "outra_saude": {"label": "Outra profissão da saúde", "title": "Cuidados em casa", "ref": "Ministério da Saúde — promoção da saúde; Organização Mundial da Saúde (OMS)", "items": [{"name": "Mover-se todo dia", "dose": "150 min por semana", "how": "Caminhada e força leve protegem corpo e mente"}, {"name": "Dormir bem", "dose": "7 a 9h por noite", "how": "Sono regula humor, memória e metabolismo"}, {"name": "Comer comida de verdade", "dose": "todo dia", "how": "Mais naturais, menos ultraprocessados, sal e açúcar"}, {"name": "Beber água ao longo do dia", "dose": "todo dia", "how": "Água é a bebida principal da saúde"}, {"name": "Manter vacinas em dia", "dose": "conferir caderneta", "how": "Prevenção simples e muito eficaz"}, {"name": "Não fumar", "dose": "sempre", "how": "Parar de fumar é a maior ganho de saúde possível"}, {"name": "Cuidar da mente", "dose": "todo dia", "how": "Pausas, respiração e vínculo com pessoas queridas"}, {"name": "Lavar as mãos", "dose": "sempre", "how": "Antes de comer e depois do banheiro"}, {"name": "Exames de rotina", "dose": "conforme idade e risco", "how": "Descobrir cedo muda o desfecho"}, {"name": "Pedir ajuda sem vergonha", "dose": "sempre", "how": "Cuidado em saúde é direito, não favor"}]}};
+ function revHomeProfession(){const sel=$('revLibProfession');return (sel&&sel.value)||(config&&config.profession)||'outra_saude';}
+ function revHomeLib(){return REV_HOME_LIBRARY[revHomeProfession()]||REV_HOME_LIBRARY.outra_saude;}
+ window.revRenderLibrary=function(){
+   const box=$('revLibraryList');if(!box)return;
+   const lib=revHomeLib();const p=patient();const assigned=new Set(((p&&p.homeExercises)||[]).map(x=>x.name));
+   box.innerHTML='<p><strong>Biblioteca de '+esc(lib.label)+'</strong> — '+lib.items.length+' atividades baseadas em ciência. Você escolhe, adapta e edita; nada vai para o paciente sem você mandar.</p>'+
+   lib.items.map((it,i)=>'<div class="rev-plus-row"><span><strong>'+esc(it.name)+'</strong><br><small>'+esc(it.dose)+' · '+esc(it.how)+'</small><br><small>📚 '+esc(lib.ref)+'</small></span>'+
+   (assigned.has(it.name)?'<span class="rev-portal-chip sim">✅ já está com o paciente</span>':'<button class="rev-plus-btn gold" onclick="revAddFromLibrary('+i+')">Adicionar</button>')+'</div>').join('')+
+   '<p><small>⚖️ Sugestões gerais de autocuidado, com respeito e ética: não substituem sua avaliação. Adapte à pessoa, ao momento e aos limites da sua profissão; diante de sinal de alerta, oriente procurar atendimento.</small></p>';
+ };
+ window.revAddFromLibrary=async function(i){
+   const p=patient();if(!p){alert('Salve o paciente primeiro.');return;}
+   const lib=revHomeLib();const it=lib.items[i];if(!it)return;
+   p.homeExercises=p.homeExercises||[];
+   if(p.homeExercises.some(x=>x.name===it.name)){alert('Essa atividade já está com o paciente.');return;}
+   p.homeExercises.push({id:'ex_'+Date.now()+'_'+i,name:it.name,dose:it.dose,how:it.how,ref:lib.ref,profession:revHomeProfession(),source:'biblioteca',active:true});
+   audit('Atividade da biblioteca adicionada',p.name+': '+it.name+' ('+lib.label+')');
+   await saveDataToFirebase();renderPlus();
+ };
+ window.revEditHomeExercise=async function(id){
+   const p=patient();if(!p)return;const x=(p.homeExercises||[]).find(e=>e.id===id);if(!x)return;
+   const name=prompt('Nome da atividade:',x.name);if(name===null)return;
+   const dose=prompt('Dose / frequência:',x.dose||'');if(dose===null)return;
+   const how=prompt('Como fazer (linguagem simples):',x.how||'');if(how===null)return;
+   const ref=prompt('Referência (ciência):',x.ref||'');if(ref===null)return;
+   x.name=name.trim()||x.name;x.dose=dose.trim();x.how=how.trim();x.ref=ref.trim();x.editedAt=new Date().toISOString();
+   audit('Atividade em casa editada',p.name+': '+x.name);
+   await saveDataToFirebase();renderPlus();
+ };
  // ---------- exercícios em casa + portal (aba do paciente) ----------
  function ensureHomePortalUI(){
    const tabs=document.querySelector('.patient-modal-tabs');const modal=$('patientModal');
@@ -7168,10 +7201,13 @@ document.addEventListener('DOMContentLoaded', function() {
      t.onclick=()=>showPatientModalTab('casa');tabs.appendChild(t);
      const content=document.createElement('div');content.id='patientTabCasa';content.className='patient-modal-content';
      content.innerHTML=
-     '<div class="rev-plus"><h3>🏠 Exercícios em casa</h3><p>Cadastre o que o paciente faz em casa. No portal, ele marca o que fez e você vê a adesão aqui.</p>'+
-     '<div class="rev-plus-grid"><label>Exercício<input id="revHomeName" placeholder="Ex.: ponte"></label><label>Dose<input id="revHomeDose" placeholder="Ex.: 3x de 10, todo dia"></label></div>'+
-     '<button class="rev-plus-btn gold" onclick="revAddHomeExercise()">Adicionar exercício</button><div id="revHomeList"></div></div>'+
-     '<div class="rev-plus"><h3>🌻 Portal do paciente</h3><p>Um link só dele, aqui dentro do REVARA — sem painel externo: vê próximos atendimentos e marca <strong>Sim, fui / Não fui / Reagendamos</strong>, vê pacote, recibos e exercícios, e assina o consentimento. Se você colar o link de um plano de tratamento, ele aparece como extra. Todo pedido chega na Visão Geral e aqui na ficha para você aprovar — nada muda sozinho na sua agenda.</p>'+
+     '<div class="rev-plus"><h3>🏠 Cuidados em casa</h3><p>A biblioteca muda conforme a profissão: dentista tem escovação e fio dental, psicólogo tem respiração e cuidados com a mente, nutricionista tem alimentação, fisioterapeuta tem exercícios — e assim cada área da saúde. Você escolhe da biblioteca ou cria a sua; no portal, o paciente marca o que fez e você vê a adesão aqui.</p>'+
+     '<div class="rev-plus-grid"><label>Profissão da biblioteca<select id="revLibProfession" onchange="revRenderLibrary()"><option value="servico_social">Assistência Social</option><option value="biomedicina">Biomedicina</option><option value="ciencias_biologicas">Biologia da Saúde</option><option value="odontologia">Odontologia</option><option value="educacao_fisica">Educação Física</option><option value="enfermagem">Enfermagem</option><option value="farmacia">Farmácia</option><option value="fisioterapia">Fisioterapia</option><option value="fonoaudiologia">Fonoaudiologia</option><option value="medicina">Medicina</option><option value="medicina_veterinaria">Medicina Veterinária</option><option value="nutricao">Nutrição</option><option value="psicologia">Psicologia</option><option value="psicopedagogia">Psicopedagogia</option><option value="terapia_ocupacional">Terapia Ocupacional</option><option value="acupuntura">Acupuntura</option><option value="arteterapia">Arteterapia</option><option value="estetica">Estética</option><option value="musicoterapia">Musicoterapia</option><option value="optometria">Optometria</option><option value="osteopatia">Osteopatia</option><option value="podologia">Podologia</option><option value="quiropraxia">Quiropraxia</option><option value="outra_saude">Outra profissão da saúde</option></select></label></div>'+
+     '<div id="revLibraryList"></div>'+
+     '<h4>✍️ Criar atividade própria</h4>'+
+     '<div class="rev-plus-grid"><label>Atividade<input id="revHomeName" placeholder="Ex.: ponte"></label><label>Dose / frequência<input id="revHomeDose" placeholder="Ex.: 3x de 10, todo dia"></label><label>Como fazer<input id="revHomeHow" placeholder="Linguagem simples para o paciente"></label><label>Referência (ciência)<input id="revHomeRef" placeholder="Ex.: diretriz, guia, estudo"></label></div>'+
+     '<button class="rev-plus-btn gold" onclick="revAddHomeExercise()">Adicionar atividade</button><div id="revHomeList"></div></div>'+
+     '<div class="rev-plus"><h3>🌻 Portal do paciente</h3><p>Um link só dele, aqui dentro do REVARA — sem painel externo: vê próximos atendimentos e marca <strong>Sim, fui / Não fui / Reagendamos</strong>, vê pacote, recibos e cuidados em casa, e assina o consentimento. Se você colar o link de um plano de tratamento, ele aparece como extra. Todo pedido chega na Visão Geral e aqui na ficha para você aprovar — nada muda sozinho na sua agenda.</p>'+
      '<div class="rev-plus-grid"><label>Link do plano de tratamento (opcional, extra)<input id="revPortalPlanUrl" placeholder="Se tiver um plano, cole o link — o portal funciona sem ele"></label></div>'+
      '<div id="revPortalStatus"></div>'+
      '<button class="rev-plus-btn gold" onclick="revEnablePortal()">Criar / atualizar portal</button>'+
@@ -7183,11 +7219,11 @@ document.addEventListener('DOMContentLoaded', function() {
  }
  window.revAddHomeExercise=async function(){
    const p=patient();if(!p){alert('Salve o paciente primeiro.');return;}
-   const name=$('revHomeName').value.trim();if(!name){alert('Escreva o exercício.');return;}
+   const name=$('revHomeName').value.trim();if(!name){alert('Escreva a atividade.');return;}
    p.homeExercises=p.homeExercises||[];
-   p.homeExercises.push({id:'ex_'+Date.now(),name,dose:$('revHomeDose').value.trim(),active:true});
-   $('revHomeName').value='';$('revHomeDose').value='';
-   audit('Exercício em casa adicionado',p.name+': '+name);
+   p.homeExercises.push({id:'ex_'+Date.now(),name,dose:$('revHomeDose').value.trim(),how:($('revHomeHow')?$('revHomeHow').value.trim():''),ref:($('revHomeRef')?$('revHomeRef').value.trim():''),profession:revHomeProfession(),source:'manual',active:true});
+   $('revHomeName').value='';$('revHomeDose').value='';if($('revHomeHow'))$('revHomeHow').value='';if($('revHomeRef'))$('revHomeRef').value='';
+   audit('Atividade em casa adicionada',p.name+': '+name);
    await saveDataToFirebase();renderPlus();
  };
  window.revRemoveHomeExercise=async function(id){
@@ -7203,8 +7239,12 @@ document.addEventListener('DOMContentLoaded', function() {
  }
  function renderHome(){
    ensureHomePortalUI();const p=patient();if(!p||!$('revHomeList'))return;
+   const sel=$('revLibProfession');
+   if(sel&&document.activeElement!==sel&&!sel.dataset.touched&&config&&config.profession&&REV_HOME_LIBRARY[config.profession])sel.value=config.profession;
+   if(sel&&!sel.dataset.hooked){sel.dataset.hooked='1';sel.addEventListener('change',()=>{sel.dataset.touched='1';});}
+   revRenderLibrary();
    const list=p.homeExercises||[];const ad=adherence(p);
-   $('revHomeList').innerHTML=(list.length?list.map(x=>'<div class="rev-plus-row"><span><strong>'+esc(x.name)+'</strong><br><small>'+esc(x.dose||'')+'</small></span><button class="rev-plus-btn red" onclick="revRemoveHomeExercise(\''+x.id+'\')">Tirar</button></div>').join(''):'<p>Nenhum exercício cadastrado ainda.</p>')+
+   $('revHomeList').innerHTML='<h4>✅ Com este paciente ('+list.length+')</h4>'+(list.length?list.map(x=>'<div class="rev-plus-row"><span><strong>'+esc(x.name)+'</strong><br><small>'+esc(x.dose||'')+(x.how?' · '+esc(x.how):'')+'</small>'+(x.ref?'<br><small>📚 '+esc(x.ref)+'</small>':'')+'</span><span><button class="rev-plus-btn soft" onclick="revEditHomeExercise(\''+x.id+'\')">Editar</button><button class="rev-plus-btn red" onclick="revRemoveHomeExercise(\''+x.id+'\')">Tirar</button></span></div>').join(''):'<p>Nenhuma atividade com este paciente ainda. Escolha na biblioteca acima ou crie a sua.</p>')+
    '<p><strong>Adesão últimos 7 dias:</strong> '+ad.done+' de 7 dias ('+ad.pct+'%)</p><div class="rev-bar"><i style="width:'+ad.pct+'%"></i></div>';
  }
  function portalLink(p){
@@ -7216,7 +7256,7 @@ document.addEventListener('DOMContentLoaded', function() {
    return {
      patientName:p.name,clinic:(clinicConfig&&clinicConfig.clinicName)||(config&&config.clinic)||'',
      professional:(config&&config.name)||'',planUrl:(p.portal&&p.portal.planUrl)||'',
-     package:info,homeExercises:p.homeExercises||[],adherenceLogs:p.adherenceLogs||[],
+     package:info,homeExercises:p.homeExercises||[],adherenceLogs:p.adherenceLogs||[],profession:(config&&config.profession)||'',homeTitle:((REV_HOME_LIBRARY[(config&&config.profession)||'']||{}).title)||'Cuidados em casa',
      consent:p.consent||null,updatedAt:new Date().toISOString(),
      appointments:(appointments||[]).filter(a=>String(a.patientId)===String(p.id)&&!a.cancelled).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(a=>({id:a.id,date:a.date,time:a.time,type:a.typeName||a.type||'',value:Number(a.value||0),paid:!!a.paid,attendanceStatus:a.attendanceStatus||'',confirmationStatus:a.confirmationStatus||'',portalMark:a.portalMark||null}))
    };
@@ -7243,7 +7283,7 @@ document.addEventListener('DOMContentLoaded', function() {
  window.revSendPortalWhatsApp=async function(){
    const p=patient();if(!p||!portalLink(p)){alert('Crie o portal primeiro.');return;}
    await syncPortal(p);
-   const msg='Olá, '+p.name.split(' ')[0]+'! 🌻 Criei seu portal de acompanhamento: lá você vê seus atendimentos, marca Sim, fui / Não fui / Reagendamos, e vê seu pacote, recibos e exercícios de casa. Guarde este link: '+portalLink(p);
+   const msg='Olá, '+p.name.split(' ')[0]+'! 🌻 Criei seu portal de acompanhamento: lá você vê seus atendimentos, marca Sim, fui / Não fui / Reagendamos, e vê seu pacote, recibos e cuidados em casa. Guarde este link: '+portalLink(p);
    window.open('https://wa.me/55'+String(p.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank');
  };
  async function renderPortalRequests(){
@@ -7409,7 +7449,7 @@ document.addEventListener('DOMContentLoaded', function() {
        (data.planUrl?'<div class="rev-portal-card"><h3>📋 Meu plano de tratamento</h3><a href="'+esc(data.planUrl)+'" target="_blank"><button class="rev-plus-btn gold" style="width:100%;padding:16px;font-size:17px">Abrir meu plano 🌻</button></a></div>':'')+
        '<div class="rev-portal-card"><h3>📅 Meus atendimentos</h3><p>Marque como foi ou como vai ser. Sua marcação vira um pedido para sua profissional aprovar — nada muda sozinho.</p>'+(future.length?future.map(a=>{const pend=pendingMarks[a.id];const mk=a.portalMark&&a.portalMark.mark;const chip=pend?'<span class="rev-portal-chip pend">⏳ Pedido enviado, aguardando aprovação</span>':mk==='sim'?'<span class="rev-portal-chip sim">✅ Sim, fui</span>':mk==='nao'?'<span class="rev-portal-chip nao">❌ Não fui</span>':mk==='reagendamos'?'<span class="rev-portal-chip reag">🔁 Reagendamos</span>':'';const dis=pend?' disabled':'';return '<div style="background:#f7fafc;border:1px solid #e3ebf3;border-radius:16px;padding:13px;margin-top:10px"><strong>'+fmt(a.date)+' às '+esc(a.time)+'</strong>'+(a.date>=today()?' <small>(próximo)</small>':'')+'<br><small>'+esc(a.type||'')+'</small>'+(chip?'<br>'+chip:'')+'<div class="rev-portal-mark"><button class="sim"'+dis+' onclick="revPortalMark(\''+a.id+'\',\''+a.date+'\',\''+a.time+'\',\'sim\',this)">Sim, fui</button><button class="nao"'+dis+' onclick="revPortalMark(\''+a.id+'\',\''+a.date+'\',\''+a.time+'\',\'nao\',this)">Não fui</button><button class="reag"'+dis+' onclick="revPortalMark(\''+a.id+'\',\''+a.date+'\',\''+a.time+'\',\'reagendamos\',this)">Reagendamos</button></div></div>';}).join(''):'<p>Nenhum atendimento marcado.</p>')+'</div>'+
        (pack.total?'<div class="rev-portal-card"><h3>📦 Meu pacote</h3><div class="rev-plus-grid"><div class="rev-plus-stat"><b>'+pack.used+'/'+pack.total+'</b><span>feitas</span></div><div class="rev-plus-stat"><b>'+pack.remaining+'</b><span>faltam</span></div></div></div>':'')+
-       '<div class="rev-portal-card"><h3>🏠 Exercícios de casa</h3>'+((data.homeExercises||[]).length?data.homeExercises.map(x=>'<label class="rev-plus-row"><span><strong>'+esc(x.name)+'</strong><br><small>'+esc(x.dose||'')+'</small></span><input type="checkbox" class="revPortalEx" value="'+esc(x.name)+'" style="width:26px;height:26px"></label>').join('')+'<button class="rev-plus-btn gold" style="width:100%;padding:15px" onclick="revPortalDoneExercises()">Fiz hoje ✓</button>':'<p>Nenhum exercício cadastrado.</p>')+'</div>'+
+       '<div class="rev-portal-card"><h3>🏠 '+esc(data.homeTitle||'Cuidados em casa')+'</h3><p>Marque o que você fez hoje. Sem culpa se não der: constância vale mais que perfeição, e sua profissional acompanha com você.</p>'+((data.homeExercises||[]).length?data.homeExercises.map(x=>'<label class="rev-plus-row"><span><strong>'+esc(x.name)+'</strong><br><small>'+esc(x.dose||'')+(x.how?' · '+esc(x.how):'')+'</small>'+(x.ref?'<br><small>📚 '+esc(x.ref)+'</small>':'')+'</span><input type="checkbox" class="revPortalEx" value="'+esc(x.name)+'" style="width:26px;height:26px"></label>').join('')+'<button class="rev-plus-btn gold" style="width:100%;padding:15px" onclick="revPortalDoneExercises()">Fiz hoje ✓</button>':'<p>Nenhum cuidado cadastrado ainda.</p>')+'</div>'+
        '<div class="rev-portal-card"><h3>🧾 Meus recibos</h3>'+(paid.length?paid.slice(-12).reverse().map(a=>'<div class="rev-plus-row"><span>'+fmt(a.date)+' · '+esc(a.type||'Atendimento')+'</span><strong>'+money(a.value)+'</strong></div>').join(''):'<p>Nenhum pagamento registrado ainda.</p>')+'</div>'+
        '<div class="rev-portal-card"><h3>✍️ Consentimento</h3>'+(data.consent?'<p>✅ Assinado em '+new Date(data.consent.at).toLocaleString('pt-BR')+'</p>':'<p>Leia com sua profissional e assine com o dedo:</p><input id="revPortalConsentName" placeholder="Seu nome completo" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #d7e1ec;border-radius:13px;margin-bottom:10px"><canvas id="revPortalSign" class="rev-sign" width="600" height="150"></canvas><button class="rev-plus-btn gold" style="width:100%;padding:15px;margin-top:10px" onclick="revPortalConsent()">Assinar consentimento</button>')+'</div>';
        const canvas=$('revPortalSign');
@@ -7623,7 +7663,7 @@ document.addEventListener('DOMContentLoaded', function() {
   financeiro:'O que já pagou, o que está pendente, pacote de sessões e recibo em PDF.',
   exames:'Anexar e abrir exames e laudos deste paciente.',
   relatorio:'Relatório do mês deste paciente, em texto, WhatsApp ou PDF.',
-  casa:'Exercícios em casa, adesão e o link do portal do paciente.',
+  casa:'Biblioteca de cuidados em casa por profissão, adesão e o link do portal do paciente.',
   documentos:'Atestado de comparecimento ou relatório em PDF no papel timbrado da clínica, já com este paciente selecionado.'
  };
  function ensure(){
@@ -8002,5 +8042,5 @@ input,select,textarea{max-width:100%}
  setInterval(()=>{const d=$('dashboard');if(d&&d.classList.contains('active')&&$('mainSystem')&&$('mainSystem').style.display!=='none')refreshInbox();},60000);
 })();
 </script>
-<script>window.REVARA_BUILD="2026-12-31-portal-presenca-21";</script></body>
+<script>window.REVARA_BUILD="2026-12-31-usuarios-10-2-23";</script></body>
 </html>
