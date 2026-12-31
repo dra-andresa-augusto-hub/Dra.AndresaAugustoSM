@@ -6939,5 +6939,413 @@ document.addEventListener('DOMContentLoaded', function() {
   window.revMonthMove=move;
 })();
 </script>
-<script>window.REVARA_BUILD="2026-12-31-painel-usuario-meses-13";</script></body>
+
+<style>/* REVARA_MELHORIAS_TODAS_V1 */
+.rev-plus{background:#fff;border:1.5px solid #e3ebf3;border-radius:22px;padding:18px;margin:16px 0;box-shadow:0 8px 22px rgba(10,35,66,.06)}
+.rev-plus h3{color:#173a5e;margin:0 0 6px}.rev-plus p{color:#5b6f84;line-height:1.5}
+.rev-plus-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.rev-plus label{font-size:13px;font-weight:700;color:#40566c;display:block}
+.rev-plus input,.rev-plus select,.rev-plus textarea{width:100%;box-sizing:border-box;margin-top:5px;padding:11px;border:1.5px solid #d7e1ec;border-radius:13px;font-size:15px;background:#fff}
+.rev-plus-btn{border:none;border-radius:999px;padding:11px 17px;font-weight:800;cursor:pointer;background:#173a5e;color:#fff;margin:4px 4px 4px 0}
+.rev-plus-btn.gold{background:linear-gradient(135deg,#f2c14e,#e8a93d);color:#173a5e}.rev-plus-btn.soft{background:#eef3f8;color:#173a5e;border:1.5px solid #d7e1ec}
+.rev-plus-btn.green{background:#16794c}.rev-plus-btn.red{background:#fff5f4;color:#b42318;border:1.5px solid #f3d2cf}
+.rev-plus-stat{background:#f7fafc;border:1px solid #e3ebf3;border-top:3px solid #c9a227;border-radius:18px;padding:13px;text-align:center}
+.rev-plus-stat b{display:block;font-size:24px;color:#173a5e}.rev-plus-stat span{font-size:12px;color:#7a8a9c;font-weight:700}
+.rev-plus-row{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#f7fafc;border:1px solid #e3ebf3;border-radius:16px;padding:12px;margin-top:9px;flex-wrap:wrap}
+.rev-bar{height:12px;background:#e8eef5;border-radius:999px;overflow:hidden}.rev-bar i{display:block;height:100%;background:linear-gradient(90deg,#173a5e,#c9a227)}
+#revPortalScreen{display:none;min-height:100vh;background:linear-gradient(180deg,#102f4d 0 230px,#f3f6fa 230px);padding:24px 14px 50px;box-sizing:border-box}
+.rev-portal-wrap{max-width:680px;margin:0 auto}.rev-portal-head{color:#fff;text-align:center;padding:12px 8px 26px}
+.rev-portal-head h1{margin:6px 0;font-size:30px}.rev-portal-card{background:#fff;border-radius:24px;padding:20px;margin:14px 0;box-shadow:0 14px 34px rgba(10,35,66,.13)}
+.rev-portal-card h3{color:#173a5e;margin-top:0}.rev-sign{width:100%;height:150px;border:2px dashed #c9a227;border-radius:16px;touch-action:none;background:#fffdf4}
+</style>
+<div id="revPortalScreen"><div class="rev-portal-wrap"><div class="rev-portal-head"><div style="font-size:44px">🌻</div><h1 id="revPortalTitle">Meu acompanhamento</h1><p id="revPortalSub">Carregando suas informações…</p></div><div id="revPortalBody"></div></div></div>
+<script>/* REVARA_MELHORIAS_TODAS_V1 — pacote, evolução com medidas, casa, portal, backup/trilha, WhatsApp preparado */
+(function(){
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const money=v=>'R$ '+(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+ const fmt=d=>d?d.split('-').reverse().join('/'):'';
+ const patient=()=> (patients||[]).find(p=>String(p.id)===String(currentPatientId));
+ function audit(action,detail){
+   try{
+     const key='revara_audit_'+(currentActivationCode||'local');
+     const list=JSON.parse(localStorage.getItem(key)||'[]');
+     list.unshift({at:new Date().toISOString(),user:(typeof config!=='undefined'&&config.name)||'',userId:currentUserId||'',action,detail:detail||''});
+     localStorage.setItem(key,JSON.stringify(list.slice(0,200)));
+     window.__revaraAudit=list.slice(0,200);
+   }catch(e){}
+ }
+ function snapshotData(){
+   return {exportedAt:new Date().toISOString(),build:window.REVARA_BUILD||'',patients:patients||[],appointments:appointments||[],evolutions:evolutions||[],expenses:expenses||[],consultationTypes:consultationTypes||[],signatures:window.__revaraSignatures||[],clinicConfig:clinicConfig||{},budgets:window.__revaraBudgets||{}};
+ }
+ function localBackup(reason){
+   try{
+     if(!(patients||[]).length&&!(appointments||[]).length)return;
+     const key='revara_backups_'+(currentActivationCode||'local');
+     const list=JSON.parse(localStorage.getItem(key)||'[]');
+     const snap=snapshotData();snap.reason=reason||'antes de salvar';
+     list.unshift(snap);
+     while(list.length>3)list.pop();
+     try{localStorage.setItem(key,JSON.stringify(list));}catch(e){localStorage.setItem(key,JSON.stringify(list.slice(0,1)));}
+   }catch(e){}
+ }
+ // ---------- pacote ----------
+ function packageInfo(p){
+   const pack=p.package||{};
+   const total=Number(pack.total||0);
+   const mine=(appointments||[]).filter(a=>String(a.patientId)===String(p.id)&&!a.cancelled);
+   const used=mine.filter(a=>a.date<=today()&&a.attendanceStatus!=='absent_justified'&&a.attendanceStatus!=='absent_unjustified').length;
+   const future=mine.filter(a=>a.date>today()).length;
+   return {total,used,future,remaining:Math.max(0,total-used),value:Number(pack.value||0),paid:Number(pack.paid||0),toPay:Math.max(0,Number(pack.value||0)-Number(pack.paid||0))};
+ }
+ function ensurePackageUI(){
+   const tab=$('patientTabFinanceiro');if(!tab||$('revPackageBox'))return;
+   const box=document.createElement('div');box.className='rev-plus';box.id='revPackageBox';
+   box.innerHTML='<h3>📦 Pacote de sessões</h3><p>Exemplo: pacote de 10 sessões. O sistema conta as que já aconteceram e mostra quantas faltam.</p>'+
+   '<div class="rev-plus-grid"><label>Total de sessões<input type="number" id="revPackTotal" min="0"></label><label>Valor do pacote (R$)<input type="number" id="revPackValue" step="0.01" min="0"></label><label>Já pago do pacote (R$)<input type="number" id="revPackPaid" step="0.01" min="0"></label></div>'+
+   '<div id="revPackStats"></div><button class="rev-plus-btn gold" onclick="revSavePackage()">Salvar pacote</button>';
+   tab.insertBefore(box,tab.firstChild);
+ }
+ window.revSavePackage=async function(){
+   const p=patient();if(!p){alert('Salve o paciente primeiro.');return;}
+   p.package={total:Number($('revPackTotal').value)||0,value:Number($('revPackValue').value)||0,paid:Number($('revPackPaid').value)||0,updatedAt:new Date().toISOString()};
+   audit('Pacote atualizado',p.name);await saveDataToFirebase();renderPlus();alert('Pacote salvo 🌻');
+ };
+ function renderPackage(){
+   ensurePackageUI();const p=patient();if(!p||!$('revPackStats'))return;
+   const info=packageInfo(p);
+   if(document.activeElement!==$('revPackTotal'))$('revPackTotal').value=info.total||'';
+   if(document.activeElement!==$('revPackValue'))$('revPackValue').value=info.value||'';
+   if(document.activeElement!==$('revPackPaid'))$('revPackPaid').value=info.paid||'';
+   const pct=info.total?Math.min(100,Math.round(info.used/info.total*100)):0;
+   $('revPackStats').innerHTML='<div class="rev-plus-grid"><div class="rev-plus-stat"><b>'+info.used+'/'+info.total+'</b><span>sessões feitas</span></div><div class="rev-plus-stat"><b>'+info.remaining+'</b><span>faltam</span></div><div class="rev-plus-stat"><b>'+info.future+'</b><span>já marcadas</span></div><div class="rev-plus-stat"><b>'+money(info.toPay)+'</b><span>falta pagar do pacote</span></div></div><div class="rev-bar"><i style="width:'+pct+'%"></i></div><p>'+pct+'% do pacote feito.</p>';
+ }
+ // ---------- evolução com medidas ----------
+ let evolutionPhoto='';
+ function ensureEvolutionUI(){
+   const tab=$('patientTabEvolucao');if(!tab||$('revEvoMetrics'))return;
+   const box=document.createElement('div');box.className='rev-plus';box.id='revEvoMetrics';
+   box.innerHTML='<h3>📏 Medidas desta sessão</h3><p>Preencha só o que você mediu. Fica guardado junto da evolução para comparar o começo com hoje.</p>'+
+   '<div class="rev-plus-grid"><label>Dor de 0 a 10<input type="number" id="revEvoPain" min="0" max="10" step="0.5"></label><label>Amplitude / ADM (graus)<input type="number" id="revEvoAdm" min="0" max="360"></label><label>Teste funcional<input type="text" id="revEvoTest" placeholder="Ex.: sentar e levantar"></label><label>Resultado do teste<input type="text" id="revEvoTestResult" placeholder="Ex.: 12 repetições"></label></div>'+
+   '<label>Foto de evolução (opcional)<input type="file" id="revEvoPhoto" accept="image/*"></label><div id="revEvoCompare" style="margin-top:12px"></div>';
+   const actions=tab.querySelector('.evolution-actions');tab.insertBefore(box,actions);
+   $('revEvoPhoto').addEventListener('change',function(){
+     const f=this.files[0];if(!f)return;
+     const img=new Image();img.onload=function(){
+       const scale=Math.min(1,900/Math.max(img.width,img.height));
+       const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+       c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+       evolutionPhoto=c.toDataURL('image/jpeg',0.72);
+     };img.src=URL.createObjectURL(f);
+   });
+ }
+ function renderEvolutionCompare(){
+   ensureEvolutionUI();const box=$('revEvoCompare');if(!box)return;
+   const list=(evolutions||[]).filter(e=>String(e.patientId)===String(currentPatientId)&&e.metrics&&(e.metrics.pain!==''&&e.metrics.pain!=null||e.metrics.adm)).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+   if(list.length<2){box.innerHTML=list.length?'<p>Primeira medida guardada. Na próxima, aparece a comparação.</p>':'';return;}
+   const first=list[0],last=list[list.length-1];
+   box.innerHTML='<strong>Começo × hoje</strong><div class="rev-plus-grid"><div class="rev-plus-stat"><b>'+esc(first.metrics.pain??'—')+' → '+esc(last.metrics.pain??'—')+'</b><span>dor</span></div><div class="rev-plus-stat"><b>'+esc(first.metrics.adm??'—')+'° → '+esc(last.metrics.adm??'—')+'°</b><span>amplitude</span></div></div>';
+ }
+ const oldAddEvolution=window.addEvolution;
+ if(typeof oldAddEvolution==='function'&&!oldAddEvolution._revPlus){
+   const wrapped=async function(){
+     ensureEvolutionUI();
+     const metrics={pain:$('revEvoPain')?$('revEvoPain').value:'',adm:$('revEvoAdm')?$('revEvoAdm').value:'',test:$('revEvoTest')?$('revEvoTest').value.trim():'',testResult:$('revEvoTestResult')?$('revEvoTestResult').value.trim():''};
+     const session=currentEvolutionSession;
+     await oldAddEvolution();
+     const evo=(evolutions||[]).find(e=>String(e.patientId)===String(currentPatientId)&&Number(e.session||0)===Number(session));
+     if(evo&&(metrics.pain!==''||metrics.adm!==''||metrics.test||evolutionPhoto)){
+       evo.metrics=metrics;if(evolutionPhoto)evo.photo=evolutionPhoto;
+       audit('Evolução com medidas',(patient()||{}).name||'');
+       await saveDataToFirebase();evolutionPhoto='';renderEvolutionCompare();
+     }
+   };wrapped._revPlus=true;window.addEvolution=wrapped;
+ }
+ // ---------- exercícios em casa + portal (aba do paciente) ----------
+ function ensureHomePortalUI(){
+   const tabs=document.querySelector('.patient-modal-tabs');const modal=$('patientModal');
+   if(!tabs||!modal)return;
+   if(!$('tabBtnCasa')){
+     const t=document.createElement('div');t.className='patient-modal-tab';t.id='tabBtnCasa';
+     t.innerHTML='<span class="icon">🏠</span><span class="title">Casa e portal</span>';
+     t.onclick=()=>showPatientModalTab('casa');tabs.appendChild(t);
+     const content=document.createElement('div');content.id='patientTabCasa';content.className='patient-modal-content';
+     content.innerHTML=
+     '<div class="rev-plus"><h3>🏠 Exercícios em casa</h3><p>Cadastre o que o paciente faz em casa. No portal, ele marca o que fez e você vê a adesão aqui.</p>'+
+     '<div class="rev-plus-grid"><label>Exercício<input id="revHomeName" placeholder="Ex.: ponte"></label><label>Dose<input id="revHomeDose" placeholder="Ex.: 3x de 10, todo dia"></label></div>'+
+     '<button class="rev-plus-btn gold" onclick="revAddHomeExercise()">Adicionar exercício</button><div id="revHomeList"></div></div>'+
+     '<div class="rev-plus"><h3>🌻 Portal do paciente</h3><p>Um link só dele: vê próximos atendimentos, pacote, recibos, exercícios e o plano de tratamento. Pode pedir remarcar/cancelar e assinar o consentimento. O pedido chega aqui para você aprovar — nada muda sozinho na sua agenda.</p>'+
+     '<div class="rev-plus-grid"><label>Link do plano de tratamento<input id="revPortalPlanUrl" placeholder="Cole o link do plano dele"></label></div>'+
+     '<div id="revPortalStatus"></div>'+
+     '<button class="rev-plus-btn gold" onclick="revEnablePortal()">Criar / atualizar portal</button>'+
+     '<button class="rev-plus-btn soft" onclick="revCopyPortalLink()">Copiar link</button>'+
+     '<button class="rev-plus-btn green" onclick="revSendPortalWhatsApp()">Enviar no WhatsApp</button>'+
+     '<div id="revPortalRequests"></div></div>';
+     const footer=modal.querySelector('.modal-footer-actions');footer.parentNode.insertBefore(content,footer);
+   }
+ }
+ window.revAddHomeExercise=async function(){
+   const p=patient();if(!p){alert('Salve o paciente primeiro.');return;}
+   const name=$('revHomeName').value.trim();if(!name){alert('Escreva o exercício.');return;}
+   p.homeExercises=p.homeExercises||[];
+   p.homeExercises.push({id:'ex_'+Date.now(),name,dose:$('revHomeDose').value.trim(),active:true});
+   $('revHomeName').value='';$('revHomeDose').value='';
+   audit('Exercício em casa adicionado',p.name+': '+name);
+   await saveDataToFirebase();renderPlus();
+ };
+ window.revRemoveHomeExercise=async function(id){
+   const p=patient();if(!p)return;
+   p.homeExercises=(p.homeExercises||[]).filter(x=>x.id!==id);
+   await saveDataToFirebase();renderPlus();
+ };
+ function adherence(p){
+   const logs=p.adherenceLogs||[];const days=[];
+   for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));}
+   const done=days.filter(d=>logs.some(l=>l.date===d)).length;
+   return {done,total:7,pct:Math.round(done/7*100)};
+ }
+ function renderHome(){
+   ensureHomePortalUI();const p=patient();if(!p||!$('revHomeList'))return;
+   const list=p.homeExercises||[];const ad=adherence(p);
+   $('revHomeList').innerHTML=(list.length?list.map(x=>'<div class="rev-plus-row"><span><strong>'+esc(x.name)+'</strong><br><small>'+esc(x.dose||'')+'</small></span><button class="rev-plus-btn red" onclick="revRemoveHomeExercise(\''+x.id+'\')">Tirar</button></div>').join(''):'<p>Nenhum exercício cadastrado ainda.</p>')+
+   '<p><strong>Adesão últimos 7 dias:</strong> '+ad.done+' de 7 dias ('+ad.pct+'%)</p><div class="rev-bar"><i style="width:'+ad.pct+'%"></i></div>';
+ }
+ function portalLink(p){
+   if(!p.portal||!p.portal.token)return '';
+   return location.origin+location.pathname+'?portal='+encodeURIComponent(currentActivationCode)+'.'+encodeURIComponent(p.portal.token);
+ }
+ function portalSnapshot(p){
+   const info=packageInfo(p);
+   return {
+     patientName:p.name,clinic:(clinicConfig&&clinicConfig.clinicName)||(config&&config.clinic)||'',
+     professional:(config&&config.name)||'',planUrl:(p.portal&&p.portal.planUrl)||'',
+     package:info,homeExercises:p.homeExercises||[],adherenceLogs:p.adherenceLogs||[],
+     consent:p.consent||null,updatedAt:new Date().toISOString(),
+     appointments:(appointments||[]).filter(a=>String(a.patientId)===String(p.id)&&!a.cancelled).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(a=>({id:a.id,date:a.date,time:a.time,type:a.typeName||a.type||'',value:Number(a.value||0),paid:!!a.paid}))
+   };
+ }
+ async function syncPortal(p){
+   if(!p.portal||!p.portal.token||!userDataPath)return false;
+   try{await database.ref(userDataPath+'/portal/'+p.portal.token+'/snapshot').set(portalSnapshot(p));return true;}catch(e){return false;}
+ }
+ window.__revSyncAllPortals=async function(){for(const p of (patients||[])){if(p.portal&&p.portal.token)await syncPortal(p);}};
+ window.revEnablePortal=async function(){
+   const p=patient();if(!p){alert('Salve o paciente primeiro.');return;}
+   p.portal=p.portal||{};
+   if(!p.portal.token)p.portal.token='pt_'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+   p.portal.enabled=true;p.portal.planUrl=$('revPortalPlanUrl').value.trim();
+   audit('Portal criado/atualizado',p.name);
+   await saveDataToFirebase();await syncPortal(p);renderPlus();
+   alert('Portal pronto 🌻 Copie o link ou envie no WhatsApp.');
+ };
+ window.revCopyPortalLink=async function(){
+   const p=patient();const link=p?portalLink(p):'';
+   if(!link){alert('Crie o portal primeiro.');return;}
+   try{await navigator.clipboard.writeText(link);alert('Link copiado 🌻');}catch(e){prompt('Copie o link do portal:',link);}
+ };
+ window.revSendPortalWhatsApp=async function(){
+   const p=patient();if(!p||!portalLink(p)){alert('Crie o portal primeiro.');return;}
+   await syncPortal(p);
+   const msg='Olá, '+p.name.split(' ')[0]+'! 🌻 Criei seu portal de acompanhamento: lá você vê seus atendimentos, seu pacote, recibos, exercícios de casa e seu plano de tratamento. Guarde este link: '+portalLink(p);
+   window.open('https://wa.me/55'+String(p.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank');
+ };
+ async function renderPortalRequests(){
+   const p=patient();const box=$('revPortalRequests');if(!p||!box)return;
+   if(!p.portal||!p.portal.token){box.innerHTML='';return;}
+   try{
+     const snap=await database.ref(userDataPath+'/portal/'+p.portal.token+'/requests').once('value');
+     const reqs=Object.entries(snap.val()||{}).map(([id,r])=>({id,...r})).filter(r=>r.status==='pendente').sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+     box.innerHTML=reqs.length?'<h4>Pedidos do portal esperando você</h4>'+reqs.map(r=>{
+       let txt=r.type==='cancelar'?'Cancelar '+fmt(r.date)+' às '+r.time:r.type==='remarcar'?'Remarcar '+fmt(r.date)+' '+r.time+' para '+fmt(r.newDate)+' às '+r.newTime:r.type==='consentimento'?'Consentimento assinado por '+esc(r.name||''):r.type==='exercicio'?'Fez exercício em '+fmt(r.date):esc(r.type);
+       return '<div class="rev-plus-row"><span>'+txt+'<br><small>'+new Date(r.at).toLocaleString('pt-BR')+'</small></span><span><button class="rev-plus-btn green" onclick="revApprovePortalRequest(\''+r.id+'\')">Aprovar</button><button class="rev-plus-btn red" onclick="revRejectPortalRequest(\''+r.id+'\')">Recusar</button></span></div>';
+     }).join(''):'<p>Nenhum pedido pendente do portal.</p>';
+     window.__revPortalReqs=reqs;
+   }catch(e){box.innerHTML='<p>Não consegui ler os pedidos agora.</p>';}
+ }
+ window.revApprovePortalRequest=async function(id){
+   const p=patient();const r=(window.__revPortalReqs||[]).find(x=>x.id===id);if(!p||!r)return;
+   if(r.type==='cancelar'){const a=(appointments||[]).find(x=>String(x.id)===String(r.appointmentId));if(a)a.cancelled=true;}
+   if(r.type==='remarcar'){const a=(appointments||[]).find(x=>String(x.id)===String(r.appointmentId));if(a){a.date=r.newDate;a.time=r.newTime;}}
+   if(r.type==='consentimento'){p.consent={name:r.name,at:r.at,signature:r.signature||''};}
+   if(r.type==='exercicio'){p.adherenceLogs=p.adherenceLogs||[];if(!p.adherenceLogs.some(l=>l.date===r.date))p.adherenceLogs.push({date:r.date,exercises:r.exercises||[]});}
+   audit('Pedido do portal aprovado',p.name+': '+r.type);
+   await saveDataToFirebase();
+   try{await database.ref(userDataPath+'/portal/'+p.portal.token+'/requests/'+id).update({status:'aprovado'});}catch(e){}
+   await syncPortal(p);renderPlus();if(typeof renderCalendar==='function')renderCalendar();
+   alert('Pedido aprovado e aplicado 🌻');
+ };
+ window.revRejectPortalRequest=async function(id){
+   const p=patient();if(!p)return;
+   try{await database.ref(userDataPath+'/portal/'+p.portal.token+'/requests/'+id).update({status:'recusado'});}catch(e){}
+   renderPortalRequests();
+ };
+ function renderPortalStatus(){
+   ensureHomePortalUI();const p=patient();if(!p||!$('revPortalStatus'))return;
+   if(document.activeElement!==$('revPortalPlanUrl'))$('revPortalPlanUrl').value=(p.portal&&p.portal.planUrl)||'';
+   $('revPortalStatus').innerHTML=p.portal&&p.portal.token?'<p><strong>Portal ativo.</strong><br><small>'+esc(portalLink(p))+'</small></p>'+(p.consent?'<p>✅ Consentimento assinado em '+new Date(p.consent.at).toLocaleString('pt-BR')+'</p>':'<p>Consentimento ainda não assinado no portal.</p>'):'<p>Portal ainda não criado para este paciente.</p>';
+   renderPortalRequests();
+ }
+ // ---------- configurações: backup, trilha, WhatsApp preparado ----------
+ function ensureConfigUI(){
+   const sec=$('configuracoes');if(!sec||$('revPlusConfig'))return;
+   const box=document.createElement('div');box.id='revPlusConfig';
+   box.innerHTML=
+   '<div class="rev-plus"><h3>🛡️ Segurança e backup</h3><p>Antes de cada salvamento, o sistema guarda uma cópia neste aparelho. Você também pode baixar um backup completo e restaurar quando precisar. Nada é restaurado sem você confirmar.</p>'+
+   '<button class="rev-plus-btn gold" onclick="revExportBackup()">Baixar backup completo</button>'+
+   '<label style="display:inline-block">Restaurar de arquivo<input type="file" id="revImportBackup" accept="application/json" style="display:none"></label>'+
+   '<button class="rev-plus-btn soft" onclick="document.getElementById(\'revImportBackup\').click()">Restaurar backup</button>'+
+   '<button class="rev-plus-btn soft" onclick="revRestoreLocalBackup()">Restaurar cópia deste aparelho</button>'+
+   '<button class="rev-plus-btn red" onclick="revLockNow()">Travar áreas com PIN agora</button>'+
+   '<div id="revAuditList"></div></div>'+
+   '<div class="rev-plus"><h3>💬 WhatsApp automático (preparado)</h3><p>Estrutura pronta, <strong>sem enviar nada e sem custo</strong>. Para ligar de verdade precisa da API oficial do WhatsApp, um número aprovado e modelos de mensagem aprovados — isso tem custo por mensagem e só liga com sua aprovação. Enquanto isso, a fila de amanhã aparece aqui para enviar na mão.</p>'+
+   '<div class="rev-plus-grid"><label>Horas antes<select id="revWaHours"><option>24</option><option>12</option><option>48</option></select></label><label>Modelo da mensagem<textarea id="revWaTemplate" rows="3">Olá, {nome}! 🌻 Passando para confirmar seu atendimento {data} às {hora}. Responda SIM para confirmar ou me avise se precisar remarcar.</textarea></label></div>'+
+   '<button class="rev-plus-btn soft" onclick="revSaveWaPrep()">Salvar preparação</button><div id="revWaQueue"></div></div>';
+   sec.appendChild(box);
+   $('revImportBackup').addEventListener('change',revImportBackupFile);
+   renderAudit();renderWaQueue();
+ }
+ function renderAudit(){
+   const box=$('revAuditList');if(!box)return;
+   let list=[];try{list=JSON.parse(localStorage.getItem('revara_audit_'+(currentActivationCode||'local'))||'[]');}catch(e){}
+   box.innerHTML='<h4>Trilha de alterações (neste aparelho)</h4>'+(list.length?list.slice(0,12).map(a=>'<div class="rev-plus-row"><span><strong>'+esc(a.action)+'</strong> '+esc(a.detail||'')+'</span><small>'+new Date(a.at).toLocaleString('pt-BR')+(a.user?' · '+esc(a.user):'')+'</small></div>').join(''):'<p>Nenhuma alteração registrada ainda.</p>');
+ }
+ window.revExportBackup=function(){
+   const blob=new Blob([JSON.stringify(snapshotData(),null,2)],{type:'application/json'});
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-revara-'+today()+'.json';a.click();
+   audit('Backup baixado','');renderAudit();
+ };
+ async function applyBackup(data,label){
+   if(!data||!Array.isArray(data.patients)||!Array.isArray(data.appointments)){alert('Arquivo de backup inválido.');return;}
+   if(!confirm('Restaurar '+label+'?\n\nPacientes: '+data.patients.length+'\nAgendamentos: '+data.appointments.length+'\n\nUma cópia do estado atual será guardada antes.'))return;
+   localBackup('antes de restaurar');
+   patients=data.patients;appointments=data.appointments;evolutions=data.evolutions||[];expenses=data.expenses||[];
+   if(data.consultationTypes)consultationTypes=data.consultationTypes;
+   window.__revaraSignatures=data.signatures||[];clinicConfig=data.clinicConfig||clinicConfig;window.__revaraBudgets=data.budgets||{};
+   audit('Backup restaurado',label);
+   await saveDataToFirebase();alert('Backup restaurado 🌻');location.reload();
+ }
+ async function revImportBackupFile(ev){
+   const f=ev.target.files[0];if(!f)return;
+   try{applyBackup(JSON.parse(await f.text()),'o arquivo '+f.name);}catch(e){alert('Não consegui ler esse arquivo.');}
+   ev.target.value='';
+ }
+ window.revRestoreLocalBackup=function(){
+   let list=[];try{list=JSON.parse(localStorage.getItem('revara_backups_'+(currentActivationCode||'local'))||'[]');}catch(e){}
+   if(!list.length){alert('Ainda não há cópia guardada neste aparelho.');return;}
+   applyBackup(list[0],'a cópia de '+new Date(list[0].exportedAt).toLocaleString('pt-BR'));
+ };
+ window.revLockNow=function(){try{pinVerified=false;pinVerifiedTime=null;}catch(e){}alert('Áreas com PIN travadas. Na próxima abertura, pede o PIN.');};
+ window.revSaveWaPrep=function(){
+   clinicConfig.whatsappPrep={hours:$('revWaHours').value,template:$('revWaTemplate').value,enabled:false};
+   audit('WhatsApp automático preparado','sem envio, aguardando API oficial');
+   saveDataToFirebase();alert('Preparação salva. Nada será enviado automaticamente sem API oficial e sua aprovação.');
+ };
+ function renderWaQueue(){
+   const box=$('revWaQueue');if(!box)return;
+   const d=new Date();d.setDate(d.getDate()+1);
+   const tomorrow=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+   const list=(appointments||[]).filter(a=>a.date===tomorrow&&!a.cancelled).sort((a,b)=>a.time.localeCompare(b.time));
+   box.innerHTML='<h4>Fila de confirmação de amanhã ('+fmt(tomorrow)+')</h4>'+(list.length?list.map(a=>{
+     const p=(patients||[]).find(x=>String(x.id)===String(a.patientId));
+     return '<div class="rev-plus-row"><span><strong>'+esc(p?p.name:'Paciente')+'</strong> às '+esc(a.time)+'</span>'+(p&&p.phone?'<button class="rev-plus-btn green" onclick="revWaManual(\''+a.id+'\')">Enviar na mão</button>':'')+'</div>';
+   }).join(''):'<p>Nenhum atendimento amanhã.</p>');
+ }
+ window.revWaManual=function(id){
+   const a=(appointments||[]).find(x=>String(x.id)===String(id));const p=a&&(patients||[]).find(x=>String(x.id)===String(a.patientId));if(!a||!p)return;
+   const tpl=($('revWaTemplate')?$('revWaTemplate').value:'')||'Olá, {nome}! Confirmando {data} às {hora}.';
+   const msg=tpl.replace('{nome}',p.name.split(' ')[0]).replace('{data}',fmt(a.date)).replace('{hora}',a.time);
+   window.open('https://wa.me/55'+String(p.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank');
+ };
+ // ---------- salvamento seguro ----------
+ const oldSave=window.saveDataToFirebase;
+ if(typeof oldSave==='function'&&!oldSave._revPlus){
+   const wrapped=async function(){
+     localBackup('antes de salvar');
+     const result=await oldSave();
+     if(result!==false){audit('Dados salvos','');if(window.__revSyncAllPortals)window.__revSyncAllPortals();}
+     return result;
+   };wrapped._revPlus=true;window.saveDataToFirebase=wrapped;
+ }
+ // ---------- abas ----------
+ const oldTab=window.showPatientModalTab;
+ if(typeof oldTab==='function'&&!oldTab._revPlus){
+   const wrapped=function(tab){
+     if(tab==='casa'){
+       document.querySelectorAll('.patient-modal-content').forEach(x=>x.classList.remove('active'));
+       document.querySelectorAll('.patient-modal-tab').forEach(x=>x.classList.remove('active'));
+       ensureHomePortalUI();$('patientTabCasa').classList.add('active');$('tabBtnCasa').classList.add('active');
+       renderPlus();return;
+     }
+     oldTab(tab);setTimeout(renderPlus,50);
+   };wrapped._revPlus=true;window.showPatientModalTab=wrapped;
+ }
+ const oldOpen=window.openPatientModal;
+ if(typeof oldOpen==='function'&&!oldOpen._revPlus){
+   const wrapped=function(id){oldOpen(id);setTimeout(renderPlus,80);};
+   wrapped._revPlus=true;window.openPatientModal=wrapped;
+ }
+ function renderPlus(){ensurePackageUI();ensureEvolutionUI();ensureHomePortalUI();ensureConfigUI();renderPackage();renderEvolutionCompare();renderHome();renderPortalStatus();renderAudit();renderWaQueue();}
+ window.__revRenderPlus=renderPlus;
+ document.addEventListener('DOMContentLoaded',()=>setTimeout(renderPlus,600));
+ setInterval(()=>{if($('patientModal')&&$('patientModal').classList.contains('active'))renderPlus();},2500);
+ // ---------- portal do paciente (link dele) ----------
+ const params=new URLSearchParams(location.search);
+ const portalParam=params.get('portal');
+ if(portalParam&&portalParam.includes('.')){
+   const code=portalParam.split('.')[0],token=portalParam.slice(code.length+1);
+   document.addEventListener('DOMContentLoaded',async()=>{
+     $('revPortalScreen').style.display='block';
+     const welcome=$('welcomeScreen');if(welcome)welcome.style.display='none';
+     const main=$('mainSystem');if(main)main.style.display='none';
+     try{
+       const snap=await database.ref('clinics/'+code+'/portal/'+token+'/snapshot').once('value');
+       const data=snap.val();
+       if(!data){$('revPortalSub').textContent='Link não encontrado. Peça um link novo para sua profissional.';return;}
+       $('revPortalTitle').textContent='Olá, '+data.patientName.split(' ')[0]+'! 🌻';
+       $('revPortalSub').textContent=(data.clinic||'')+(data.professional?' · '+data.professional:'');
+       const future=data.appointments.filter(a=>a.date>=today());
+       const paid=data.appointments.filter(a=>a.paid);
+       const pack=data.package||{};
+       $('revPortalBody').innerHTML=
+       (data.planUrl?'<div class="rev-portal-card"><h3>📋 Meu plano de tratamento</h3><a href="'+esc(data.planUrl)+'" target="_blank"><button class="rev-plus-btn gold" style="width:100%;padding:16px;font-size:17px">Abrir meu plano 🌻</button></a></div>':'')+
+       '<div class="rev-portal-card"><h3>📅 Meus próximos atendimentos</h3>'+(future.length?future.map(a=>'<div class="rev-plus-row"><span><strong>'+fmt(a.date)+' às '+esc(a.time)+'</strong><br><small>'+esc(a.type||'')+'</small></span><span><button class="rev-plus-btn soft" onclick="revPortalReschedule(\''+a.id+'\',\''+a.date+'\',\''+a.time+'\')">Remarcar</button><button class="rev-plus-btn red" onclick="revPortalCancel(\''+a.id+'\',\''+a.date+'\',\''+a.time+'\')">Cancelar</button></span></div>').join(''):'<p>Nenhum atendimento marcado.</p>')+'<p><small>Remarcar e cancelar viram um pedido para sua profissional aprovar.</small></p></div>'+
+       (pack.total?'<div class="rev-portal-card"><h3>📦 Meu pacote</h3><div class="rev-plus-grid"><div class="rev-plus-stat"><b>'+pack.used+'/'+pack.total+'</b><span>feitas</span></div><div class="rev-plus-stat"><b>'+pack.remaining+'</b><span>faltam</span></div></div></div>':'')+
+       '<div class="rev-portal-card"><h3>🏠 Exercícios de casa</h3>'+((data.homeExercises||[]).length?data.homeExercises.map(x=>'<label class="rev-plus-row"><span><strong>'+esc(x.name)+'</strong><br><small>'+esc(x.dose||'')+'</small></span><input type="checkbox" class="revPortalEx" value="'+esc(x.name)+'" style="width:26px;height:26px"></label>').join('')+'<button class="rev-plus-btn gold" style="width:100%;padding:15px" onclick="revPortalDoneExercises()">Fiz hoje ✓</button>':'<p>Nenhum exercício cadastrado.</p>')+'</div>'+
+       '<div class="rev-portal-card"><h3>🧾 Meus recibos</h3>'+(paid.length?paid.slice(-12).reverse().map(a=>'<div class="rev-plus-row"><span>'+fmt(a.date)+' · '+esc(a.type||'Atendimento')+'</span><strong>'+money(a.value)+'</strong></div>').join(''):'<p>Nenhum pagamento registrado ainda.</p>')+'</div>'+
+       '<div class="rev-portal-card"><h3>✍️ Consentimento</h3>'+(data.consent?'<p>✅ Assinado em '+new Date(data.consent.at).toLocaleString('pt-BR')+'</p>':'<p>Leia com sua profissional e assine com o dedo:</p><input id="revPortalConsentName" placeholder="Seu nome completo" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #d7e1ec;border-radius:13px;margin-bottom:10px"><canvas id="revPortalSign" class="rev-sign" width="600" height="150"></canvas><button class="rev-plus-btn gold" style="width:100%;padding:15px;margin-top:10px" onclick="revPortalConsent()">Assinar consentimento</button>')+'</div>';
+       const canvas=$('revPortalSign');
+       if(canvas){
+         const ctx=canvas.getContext('2d');ctx.lineWidth=3;ctx.lineCap='round';ctx.strokeStyle='#173a5e';let drawing=false;
+         const pos=e=>{const r=canvas.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*canvas.width/r.width,y:(t.clientY-r.top)*canvas.height/r.height};};
+         canvas.addEventListener('pointerdown',e=>{drawing=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
+         canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();});
+         canvas.addEventListener('pointerup',()=>drawing=false);
+       }
+       async function sendRequest(req){
+         req.at=new Date().toISOString();req.status='pendente';
+         await database.ref('clinics/'+code+'/portal/'+token+'/requests').push(req);
+         alert('Pedido enviado 🌻 Sua profissional vai confirmar.');
+       }
+       window.revPortalCancel=(id,date,time)=>{if(confirm('Pedir cancelamento de '+fmt(date)+' às '+time+'?'))sendRequest({type:'cancelar',appointmentId:id,date,time});};
+       window.revPortalReschedule=(id,date,time)=>{
+         const newDate=prompt('Nova data (AAAA-MM-DD):',date);if(!newDate)return;
+         const newTime=prompt('Novo horário (HH:MM):',time);if(!newTime)return;
+         sendRequest({type:'remarcar',appointmentId:id,date,time,newDate,newTime});
+       };
+       window.revPortalDoneExercises=()=>{
+         const done=[...document.querySelectorAll('.revPortalEx:checked')].map(x=>x.value);
+         if(!done.length){alert('Marque o que você fez.');return;}
+         sendRequest({type:'exercicio',date:today(),exercises:done});
+       };
+       window.revPortalConsent=()=>{
+         const name=$('revPortalConsentName').value.trim();if(!name){alert('Escreva seu nome completo.');return;}
+         sendRequest({type:'consentimento',name,signature:canvas?canvas.toDataURL('image/png'):''});
+       };
+     }catch(e){$('revPortalSub').textContent='Não consegui carregar agora. Tente de novo em instantes.';}
+   });
+ }
+})();
+</script>
+<script>window.REVARA_BUILD="2026-12-31-melhorias-todas-14";</script></body>
 </html>
