@@ -7626,5 +7626,86 @@ document.addEventListener('DOMContentLoaded', function() {
  setInterval(ensure,2000);
 })();
 </script>
-<script>window.REVARA_BUILD="2026-12-31-paciente-caixa-suspensa-16";</script></body>
+
+<style>/* REVARA_PADRAO_RESPONSIVO_V1 — Andresa 31/12: padrao unico todas as paginas; celular abas embaixo, computador lateral */
+html,body{overflow-x:clip;max-width:100%}
+*,*:before,*:after{box-sizing:border-box}
+img,video,canvas,svg{max-width:100%}
+.section,.dashboard-card,.card,.patient-card-item,.user-card,.settings-box,.info-box,.summary-card{min-width:0}
+.section>h2{overflow-wrap:break-word}
+.rev-table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:22px;max-width:100%}
+.rev-table-scroll table{min-width:620px;width:100%}
+input,select,textarea{max-width:100%}
+.nav{scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nav::-webkit-scrollbar{display:none}
+.nav button{min-height:48px}
+.nav button:focus-visible,.btn:focus-visible,button:focus-visible{outline:3px solid rgba(201,162,39,.55);outline-offset:2px}
+/* Computador: navegacao lateral fixa, conteudo ao lado, sem quebrar */
+@media(min-width:1024px){
+  #mainSystem{padding-left:272px}
+  .nav{position:fixed;left:18px;top:18px;bottom:18px;width:232px;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+  .nav button{width:100%;text-align:left;white-space:normal}
+  .container{max-width:1280px}
+  .modal{align-items:center}
+  .modal-content{max-width:min(760px,calc(100vw - 48px));max-height:calc(100dvh - 48px);overflow-y:auto}
+}
+/* Tablet: abas embaixo, conteudo respirando */
+@media(min-width:768px) and (max-width:1023px){
+  .container{max-width:920px;margin-left:auto;margin-right:auto}
+  .summary-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* Celular: abas embaixo sempre, mesmo padrao em todas as telas */
+@media(max-width:1023px){
+  .nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));top:auto;z-index:120;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scroll-behavior:smooth}
+  .nav button{flex:0 0 auto;white-space:nowrap}
+  .container{margin-bottom:calc(116px + env(safe-area-inset-bottom))}
+  .footer{margin-bottom:calc(104px + env(safe-area-inset-bottom))}
+  .section{padding:22px 16px}
+  .modal{align-items:flex-end;padding:0}
+  .modal-content{width:100%;max-width:100%;max-height:calc(100dvh - 12px);overflow-y:auto;border-radius:32px 32px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  .header h1,.header p{overflow-wrap:break-word}
+  .btn{min-height:44px}
+}
+@media(max-width:560px){
+  .section{padding:20px 14px;border-radius:26px}
+  .section>h2{font-size:23px}
+  .summary-cards{grid-template-columns:1fr 1fr;gap:10px}
+  .dashboard-grid{grid-template-columns:minmax(0,1fr)}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;white-space:nowrap}
+}
+@media print{.nav,.user-bar{display:none!important}#mainSystem{padding-left:0!important}.container{margin-bottom:0}}
+</style>
+<script>/* REVARA_PADRAO_RESPONSIVO_V1 */
+(function(){
+ function wrapTables(){
+  document.querySelectorAll('.section table,.modal-content table').forEach(function(t){
+   if(t.parentElement&&t.parentElement.classList.contains('rev-table-scroll'))return;
+   var w=document.createElement('div');w.className='rev-table-scroll';
+   t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+ }
+ function navActiveVisible(){
+  var nav=document.querySelector('.nav');if(!nav)return;
+  var active=nav.querySelector('button.active');if(!active)return;
+  if(window.innerWidth<1024){
+   var target=active.offsetLeft-(nav.clientWidth-active.offsetWidth)/2;
+   nav.scrollTo({left:Math.max(0,target),behavior:'smooth'});
+  }else{
+   active.scrollIntoView({block:'nearest'});
+  }
+ }
+ var _show=window.showSection;
+ if(typeof _show==='function'&&!_show.__revPadrao){
+  var wrapped=function(section){var r=_show(section);setTimeout(function(){wrapTables();navActiveVisible();},60);return r;};
+  wrapped.__revPadrao=true;window.showSection=wrapped;
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){wrapTables();navActiveVisible();});
+ else{wrapTables();navActiveVisible();}
+ setInterval(wrapTables,2500);
+ window.addEventListener('resize',navActiveVisible);
+})();
+</script>
+<script>window.REVARA_BUILD="2026-12-31-padrao-responsivo-17";</script></body>
 </html>
