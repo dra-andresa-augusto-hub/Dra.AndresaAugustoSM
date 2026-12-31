@@ -1447,7 +1447,7 @@ button:disabled,.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
       <div class="whatsapp-actions" id="whatsappActionsContainer" style="display:none">
         <button class="btn btn-whatsapp" onclick="sendWhatsAppCharge()">📱 Cobrança</button>
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px">
+      <div class="rev-appt-actions">
         <button class="btn btn-whatsapp" id="btnWhatsAppt" onclick="sendAppointmentWhatsApp()" style="display:none">📱 WhatsApp</button>
         <button class="btn btn-danger" id="btnDeleteAppt" onclick="deleteAppointment()" style="display:none">🗑 Excluir</button>
         <button class="btn btn-primary" onclick="saveAppointment()" style="margin-left:auto">💾 Salvar</button>
@@ -6729,9 +6729,9 @@ document.addEventListener('DOMContentLoaded', function() {
   const d=document.createElement('div');d.className='modal';d.id='revVoiceModal';
   d.innerHTML=`<div class="modal-content" style="max-width:680px">
    <div class="modal-header"><h3>🎙️ Falar agenda</h3><button class="close-btn" onclick="closeModal('revVoiceModal')">&times;</button></div>
-   <p style="color:#52657a;line-height:1.5">Fale ou digite, por exemplo: <strong>“Renata toda segunda-feira às 18h durante 8 semanas”</strong>, <strong>“excluir atendimento da Renata do dia 12/01”</strong>, <strong>“mudar Renata do dia 12/01 para o dia 14/01 às 19h”</strong> ou <strong>“encaixar Renata dia 09/01 às 10h”</strong>. Nada muda antes de você conferir a prévia e confirmar.</p>
+   <p style="color:#52657a;line-height:1.5">Fale ou digite, por exemplo: <strong>“Renata toda segunda-feira às 18h durante 8 semanas”</strong>, <strong>“excluir atendimento da Renata do dia 12/01”</strong>, <strong>“mudar Renata do dia 12/01 para o dia 14/01 às 19h”</strong> ou <strong>“encaixar Renata dia 09/01 às 10h”</strong>, <strong>“excluir todos os agendamentos da Pollyana de 2027”</strong>, <strong>“excluir os atendimentos de janeiro da Pollyana”</strong> ou <strong>“excluir todos os agendamentos da minha agenda sem exceção”</strong>. Nada muda antes de você conferir a prévia e confirmar.</p>
    <div class="form-group"><label>O que você quer fazer na agenda?</label>
-   <textarea id="revVoiceText" rows="3" style="width:100%;font-size:18px;padding:14px;border-radius:16px" placeholder="Ex.: Renata toda segunda às 18h por 8 semanas · excluir Renata dia 12/01 · mudar Renata dia 12/01 para 14/01 · encaixar Renata dia 09/01 às 10h"></textarea>
+   <textarea id="revVoiceText" rows="3" style="width:100%;font-size:18px;padding:14px;border-radius:16px" placeholder="Ex.: excluir todos os agendamentos da Pollyana de 2027 · excluir atendimentos de janeiro da Pollyana · excluir todos da minha agenda sem exceção"></textarea>
    <p id="revVoiceHint" style="font-size:13px;color:#718096;margin-top:7px">No iPhone, se o botão Falar não abrir o microfone, toque no campo e use o microfone 🎤 do teclado.</p></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
      <button class="btn btn-primary" id="revVoiceMic" onclick="revVoiceListen()">🎙️ Falar</button>
@@ -6762,7 +6762,10 @@ document.addEventListener('DOMContentLoaded', function() {
   const t=' '+norm(text)+' ';
   const matches=(patients||[]).filter(p=>!p.archived).map(p=>{
     const full=norm(p.name), first=full.split(' ')[0];
+    const sound=x=>x.replace(/y/g,'i').replace(/h/g,'').replace(/(.)\1+/g,'$1');
+    const ts=' '+sound(t)+' ', firstSound=sound(first);
     let score=0;if(full&&t.includes(' '+full+' '))score=100+full.length;else if(first&&first.length>2&&!['paciente','dona','senhor','senhora','doutor','doutora'].includes(first)&&t.includes(' '+first+' '))score=first.length;
+    else if(firstSound.length>3&&ts.includes(' '+firstSound+' '))score=first.length-0.5;
     return {p,score};
   }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
   if(!matches.length)return {error:'Não encontrei esse paciente no cadastro. Confira o nome ou cadastre o paciente antes.'};
@@ -6888,10 +6891,54 @@ document.addEventListener('DOMContentLoaded', function() {
    dates:list.map(a=>{const nt=targetTime||a.time;return {date:targetDate,time:nt,fromDate:a.date,fromTime:a.time,apptId:a.id,paid:!!a.paid,
     conflict:conflictFor(patient.id,a.userId||currentUserId,targetDate,nt,a.id)};})};
  }
+
+ /* REVARA_FALAR_AGENDA_EXCLUIR_MASSA_V1 — paciente/ano/mes/todos, previa + EXCLUIR */
+ function spokenYear(t){
+  const units={zero:0,um:1,dois:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90};
+  const m=t.match(/\bdois mil(?: e (vinte|trinta)(?: e (um|dois|tres|quatro|cinco|seis|sete|oito|nove))?)?\b/);
+  if(m)return 2000+(units[m[1]]||0)+(units[m[2]]||0);
+  const y=t.match(/\b(20\d{2})\b/);return y?+y[1]:null;
+ }
+ function parseBulkDelete(t,patient,nowOverride){
+  const now=nowOverride?new Date(nowOverride):new Date();
+  const months={janeiro:0,fevereiro:1,marco:2,abril:3,maio:4,junho:5,julho:6,agosto:7,setembro:8,outubro:9,novembro:10,dezembro:11};
+  const monthNames=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  let month=null,monthLabel='';
+  for(const k in months){if(new RegExp('\\b'+k+'\\b').test(t)){month=months[k];monthLabel=monthNames[month];break;}}
+  if(month===null){const mm=t.match(/\bmes\s+(?:de\s+)?(0?[1-9]|1[0-2])\b/);if(mm){month=+mm[1]-1;monthLabel=monthNames[month];}}
+  let year=spokenYear(t);
+  const allPatients=/\b(todos|todas)\b[^.]*\bpacientes\b/.test(t)||/\bsem excecao\b/.test(t)||/\bagenda inteira\b/.test(t)||/\btoda (a )?minha agenda\b/.test(t)||(!patient&&/\b(todos|todas)\b/.test(t));
+  const bulk=/\b(todos|todas)\b/.test(t)||/\bsem excecao\b/.test(t)||month!==null||year!==null;
+  if(!bulk)return null;
+  if(!patient&&!allPatients&&month===null&&year===null)return null;
+  if(month!==null&&year===null){
+   year=now.getFullYear();
+   /* mes ja passado sem ano falado: entende o proximo desse mes */
+   if(month<now.getMonth())year++;
+  }
+  const who=allPatients?null:patient;
+  let list=(appointments||[]).filter(a=>{
+   if(who&&String(a.patientId)!==String(who.id))return false;
+   const parts=String(a.date||'').split('-');if(parts.length!==3)return false;
+   if(year!==null&&+parts[0]!==year)return false;
+   if(month!==null&&(+parts[1]-1)!==month)return false;
+   return true;
+  }).slice().sort((a,b)=>(String(a.date)+String(a.time)).localeCompare(String(b.date)+String(b.time)));
+  const scope=(who?('de '+who.name):'de todos os pacientes')+(month!==null?(' em '+monthLabel+(year?' de '+year:'')):(year!==null?(' em '+year):' (agenda inteira, sem exceção)'));
+  if(!list.length)return {error:'Não achei agendamento '+scope+'. Nada foi excluído.'};
+  const type=(consultationTypes||[])[0]||{id:'consulta',name:'Consulta',value:0};
+  return {action:'delete',bulk:true,strong:true,scopeLabel:scope,
+   patient:who||{id:'__todos__',name:'todos os pacientes'},
+   typeId:type.id,typeName:type.name,time:list[0].time,weeks:list.length,value:0,
+   dates:list.map(a=>{const p=(patients||[]).find(x=>String(x.id)===String(a.patientId));
+    return {date:a.date,time:a.time,apptId:a.id,paid:!!a.paid,cancelled:!!a.cancelled,patientName:p?p.name:'paciente',conflict:''};})};
+ }
  window.revVoiceParse=function(text,nowOverride){
   const original=String(text||'').trim(), t=norm(original).replace(/(\d)\s*h\s*(\d{2})/g,'$1:$2');
-  const found=findPatient(original);if(found.error)return {error:found.error};
+  const found=findPatient(original);
   const action=/\bencaix/.test(t)?'encaixe':/\b(mudar|muda|transferir|transfere|remarcar|remarca|passar|passa|trocar|troca)\b/.test(t)?'move':/\b(excluir|exclui|apagar|apaga|cancelar|cancela|limpar|limpa|remover|remove|tirar|tira)\b/.test(t)?'delete':'create';
+  if(action==='delete'){const bulk=parseBulkDelete(t,found.patient||null,nowOverride);if(bulk)return bulk;}
+  if(found.error)return {error:found.error};
   if(action!=='create')return parseAction(action,t,found.patient,nowOverride);
   let weekday=null;for(const k in weekdays){if(new RegExp('\\b'+k+'(?:-feira)?\\b').test(t)){weekday=weekdays[k];break;}}
   if(weekday===null)return {error:'Não entendi o dia da semana. Fale, por exemplo: toda segunda-feira.'};
@@ -6923,12 +6970,12 @@ document.addEventListener('DOMContentLoaded', function() {
   const titles={create:'Confira antes de marcar',delete:'Confira antes de excluir',move:'Confira antes de mudar',encaixe:'Confira o encaixe'};
   const summaries={
    create:'<strong>'+esc(parsed.patient.name)+'</strong> · toda '+weekdayNames[parsed.weekday]+' às <strong>'+parsed.time+'</strong> · <strong>'+parsed.weeks+' semana(s)</strong>'+(parsed.value?' · R$ '+parsed.value.toFixed(2).replace('.',','):''),
-   delete:'Excluir atendimento(s) de <strong>'+esc(parsed.patient.name)+'</strong>. Só exclui os que ficarem marcados, depois da confirmação.',
+   delete:'Excluir <strong>'+parsed.dates.length+' agendamento(s) '+esc(parsed.scopeLabel||('de '+parsed.patient.name))+'</strong>. Confira a lista: só exclui os marcados, depois da confirmação forte.',
    move:'Mudar atendimento(s) de <strong>'+esc(parsed.patient.name)+'</strong>. Só muda os que ficarem marcados, depois da confirmação.',
    encaixe:'Encaixar <strong>'+esc(parsed.patient.name)+'</strong> em <strong>'+formatDate(parsed.dates[0].date)+' às '+parsed.dates[0].time+'</strong>'+(parsed.value?' · R$ '+parsed.value.toFixed(2).replace('.',','):'')+'.'};
   const buttons={create:'✅ Confirmar e marcar selecionadas',delete:'🗑️ Confirmar e excluir selecionados',move:'🔁 Confirmar e mudar selecionados',encaixe:'📌 Confirmar encaixe'};
   const rowMain=d=>{
-   if(act==='delete')return '❌ <strong>'+formatDate(d.date)+' às '+d.time+'</strong>'+(d.paid?'<br><small style="color:#b42318">💰 Já está como pago — confira o financeiro antes de excluir</small>':'');
+   if(act==='delete')return '❌ <strong>'+formatDate(d.date)+' às '+d.time+'</strong>'+(d.patientName?' · '+esc(d.patientName):'')+(d.cancelled?'<br><small>Já estava cancelado</small>':'')+(d.paid?'<br><small style="color:#b42318">💰 Já está como pago — confira o financeiro antes de excluir</small>':'');
    if(act==='move')return '🔁 <strong>'+formatDate(d.fromDate)+' às '+d.fromTime+'</strong> → <strong>'+formatDate(d.date)+' às '+d.time+'</strong>'+(d.conflict?'<br><small style="color:#9a5b00">⚠️ Conflito no novo horário: já existe '+esc(d.conflict)+'</small>':'');
    if(act==='encaixe')return '📌 <strong>'+formatDate(d.date)+' às '+d.time+'</strong>'+(d.conflict?'<br><small style="color:#9a5b00">⚠️ Esse horário já tem '+esc(d.conflict)+' — é encaixe por cima, só confirme se for isso mesmo</small>':'<br><small style="color:#16794c">Horário livre</small>');
    return '<strong>'+formatDate(d.date)+' às '+d.time+'</strong>'+(d.conflict?'<br><small style="color:#9a5b00">⚠️ Conflito: já existe '+esc(d.conflict)+' nesse horário</small>':'');
@@ -6937,10 +6984,12 @@ document.addEventListener('DOMContentLoaded', function() {
    <h4 style="margin:0 0 6px;color:var(--navy)">${titles[act]}</h4>
    <p style="margin:0 0 12px;line-height:1.5">${summaries[act]}</p>
    ${conflicts&&act!=='encaixe'?`<p style="background:#fff4e5;border:1px solid #f2c879;border-radius:14px;padding:11px;line-height:1.45">⚠️ <strong>${conflicts} data(s) com conflito</strong> nesse horário. Elas já vêm desmarcadas; marque só se quiser fazer mesmo assim.</p>`:''}
-   <div>${parsed.dates.map((d,i)=>`<label style="display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid ${d.conflict?'#f2c879':'#e6edf4'};border-radius:16px;padding:12px;margin-top:9px">
+   ${act==='delete'&&parsed.dates.length>1?`<div style="display:flex;gap:10px;margin:10px 0"><button type="button" class="btn" style="flex:1" onclick="document.querySelectorAll('.rev-voice-date').forEach(x=>x.checked=true)">Marcar todos</button><button type="button" class="btn" style="flex:1" onclick="document.querySelectorAll('.rev-voice-date').forEach(x=>x.checked=false)">Desmarcar todos</button></div>`:''}
+   <div style="max-height:46vh;overflow:auto;padding-right:2px">${parsed.dates.map((d,i)=>`<label style="display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid ${d.conflict?'#f2c879':'#e6edf4'};border-radius:16px;padding:12px;margin-top:9px">
      <input type="checkbox" class="rev-voice-date" data-i="${i}" ${(d.conflict&&act!=='encaixe')?'':'checked'} style="width:22px;height:22px">
      <span>${rowMain(d)}</span></label>`).join('')}</div>
-   <button class="btn ${act==='delete'?'btn-danger':'btn-success'}" style="width:100%;margin-top:16px;padding:15px" onclick="revVoiceConfirm()">${buttons[act]}</button>
+   ${parsed.strong?`<div style="background:#fff5f4;border:1.5px solid #f3d2cf;border-radius:16px;padding:14px;margin-top:14px"><label style="font-weight:800;color:#b42318">Confirmação forte: digite EXCLUIR para liberar</label><input id="revVoiceStrong" autocomplete="off" autocapitalize="characters" placeholder="EXCLUIR" style="width:100%;box-sizing:border-box;margin-top:9px;padding:14px;border-radius:14px;border:1.5px solid #e6b8b3;font-size:18px;font-weight:800;letter-spacing:.08em" oninput="document.getElementById('revVoiceConfirmBtn').disabled=this.value.trim().toUpperCase()!=='EXCLUIR'"></div>`:''}
+   <button id="revVoiceConfirmBtn" ${parsed.strong?'disabled':''} class="btn ${act==='delete'?'btn-danger':'btn-success'}" style="width:100%;margin-top:16px;padding:15px" onclick="revVoiceConfirm()">${buttons[act]}</button>
    <p style="font-size:13px;color:#718096;text-align:center">Só faz depois deste toque. Desmarque o que não quiser.</p></div>`;
  };
  window.revVoiceConfirm=async function(){
@@ -6948,9 +6997,10 @@ document.addEventListener('DOMContentLoaded', function() {
   const act=parsed.action||'create';
   const chosen=[...document.querySelectorAll('.rev-voice-date:checked')].map(x=>parsed.dates[+x.dataset.i]);
   if(!chosen.length){alert('Nada selecionado. Marque pelo menos um ou feche sem fazer.');return;}
+  if(parsed.strong){const strong=document.getElementById('revVoiceStrong');if(!strong||strong.value.trim().toUpperCase()!=='EXCLUIR'){alert('Para excluir em massa, digite EXCLUIR na confirmação forte. Nada foi excluído.');return;}}
   const asks={
    create:'Marcar '+chosen.length+' atendimento(s) de '+parsed.patient.name+' às '+parsed.time+'?',
-   delete:'Excluir de vez '+chosen.length+' atendimento(s) de '+parsed.patient.name+'? Não tem desfazer.',
+   delete:'Excluir de vez '+chosen.length+' agendamento(s) '+(parsed.scopeLabel||('de '+parsed.patient.name))+'? Não tem desfazer.',
    move:'Mudar '+chosen.length+' atendimento(s) de '+parsed.patient.name+' para '+chosen.map(d=>formatDate(d.date)+' às '+d.time).join(', ')+'?',
    encaixe:'Encaixar '+parsed.patient.name+' em '+formatDate(chosen[0].date)+' às '+chosen[0].time+(chosen[0].conflict?' mesmo já tendo '+chosen[0].conflict+' nesse horário':'')+'?'};
   if(!confirm(asks[act]))return;
@@ -6958,7 +7008,7 @@ document.addEventListener('DOMContentLoaded', function() {
   if(act==='delete'){
    const ids=new Set(chosen.map(d=>String(d.apptId)));
    appointments=(appointments||[]).filter(a=>!ids.has(String(a.id)));
-   doneMsg=chosen.length+' atendimento(s) de '+parsed.patient.name+' excluído(s) da agenda.';
+   doneMsg=chosen.length+' agendamento(s) '+(parsed.scopeLabel||('de '+parsed.patient.name))+' excluído(s) da agenda.';
   }else if(act==='move'){
    for(const d of chosen){const a=(appointments||[]).find(x=>String(x.id)===String(d.apptId));if(a){a.date=d.date;a.time=d.time;a.notes=((a.notes||'')+' · remarcado por voz').replace(/^ · /,'');}}
    doneMsg=chosen.length+' atendimento(s) de '+parsed.patient.name+' mudado(s): '+chosen.map(d=>formatDate(d.date)+' às '+d.time).join(', ')+'.';
@@ -8501,5 +8551,20 @@ tbody tr:hover{background:#f7f9fd}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fixLoginClinic);
 })();
 </script>
+
+<style>
+/* REVARA_AGENDA_BOTOES_PADRAO_V2 — agendamento aberto: um padrao so */
+#appointmentModal .whatsapp-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+#appointmentModal .whatsapp-actions .btn{width:100%;min-height:52px;border-radius:16px!important;font-size:15px}
+#appointmentModal .rev-appt-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#appointmentModal .rev-appt-actions .btn{width:100%;min-height:52px;border-radius:16px!important;font-size:16px;margin:0!important}
+#appointmentModal .rev-appt-actions .btn-primary{grid-column:1/-1;background:linear-gradient(180deg,#14335f,#0a2144)!important;color:#fff!important;border:1px solid rgba(201,162,39,.65)!important}
+#appointmentModal .btn-whatsapp{background:#eaf7f0!important;color:#12663f!important;border:1.5px solid #bfe3cf!important;box-shadow:none!important}
+#appointmentModal .btn-whatsapp:hover{background:#dff2e7!important;color:#12663f!important}
+#appointmentModal #btnDeleteAppt{background:#fff5f4!important;color:#b42318!important;border:1.5px solid #f3d2cf!important;box-shadow:none!important}
+#appointmentModal #btnDeleteAppt:hover{background:#fdecea!important;color:#b42318!important}
+@media(max-width:520px){#appointmentModal .whatsapp-actions,#appointmentModal .rev-appt-actions{grid-template-columns:1fr 1fr}}
+</style>
+<!-- build 2026-12-31-falar-agenda-excluir-massa-38 -->
 </body>
 </html>
