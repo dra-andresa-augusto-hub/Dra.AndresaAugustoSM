@@ -526,12 +526,18 @@ td{padding:13px 14px}
 
 
 
+
+
+
+
+
+
 /* MELHORIAS-REVARA-START */
-#agenda .btn,#agenda .view-toggle button,.appointment button{background:#fff!important;color:var(--navy)!important;border:1.5px solid var(--gold)!important;box-shadow:0 5px 14px rgba(10,35,66,.08)!important;transition:.18s}
+#agenda .btn,#agenda .view-toggle button,.appointment button,#cancelRecurrenceModal .btn{background:#fff!important;color:var(--navy)!important;border:1.5px solid var(--gold)!important;box-shadow:0 5px 14px rgba(10,35,66,.08)!important;transition:.18s}
 #agenda .btn:hover,#agenda .btn:focus-visible,#agenda .view-toggle button:hover{background:#f7ecd0!important;color:var(--navy)!important;transform:translateY(-1px)}
 #agenda .btn:active,#agenda .btn-primary:active,#agenda .btn-pdf:active,#agenda .btn-excel:active{background:var(--navy)!important;color:#fff!important}
-#agenda .btn-success:active{background:#1f7a4d!important;color:#fff!important}
-#agenda .btn-danger:active{background:#b42318!important;color:#fff!important}
+#cancelRecurrenceModal .btn-success:active,#agenda .btn-success:active{background:#1f7a4d!important;color:#fff!important}
+#cancelRecurrenceModal .btn-danger:active,#agenda .btn-danger:active{background:#b42318!important;color:#fff!important}
 #agenda .view-toggle button.active{background:var(--navy)!important;color:#fff!important;border-color:var(--gold)!important}
 .clinic-logo-preview{width:96px;height:96px;border-radius:28px;border:1.5px solid var(--gold);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--navy);font-family:Georgia,serif;font-weight:700}
 .clinic-logo-preview img{width:100%;height:100%;object-fit:contain}
@@ -541,6 +547,7 @@ td{padding:13px 14px}
 .exam-thumb img{width:100%;height:100%;object-fit:cover}.exam-meta{flex:1;min-width:0}.exam-meta strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.exam-meta small{color:#66788c}
 .exam-actions{display:flex;gap:8px;flex-wrap:wrap}.exam-actions button{border:1.5px solid var(--gold);background:#fff;color:var(--navy);border-radius:999px;padding:8px 13px;font-weight:700;cursor:pointer}.exam-actions button:active{background:var(--navy);color:#fff}.exam-actions .exam-del:active{background:#b42318}
 #configClinica .settings-box>.form-group:first-of-type{display:none}
+.patient-modal-tabs{flex-wrap:wrap;gap:10px}.patient-modal-tab{border:1.5px solid #e6edf4!important;border-radius:22px!important;background:#fff!important;color:var(--navy)!important;padding:14px!important}.patient-modal-tab.active{background:var(--navy)!important;color:#fff!important;border-color:var(--gold)!important}.patient-modal-content{padding-top:18px}
 .patient-modal-tabs{flex-wrap:wrap}.patient-modal-tab{min-width:105px;flex:1}
 @media(max-width:640px){.exam-item{align-items:flex-start}.exam-actions{flex-direction:column}}
 /* MELHORIAS-REVARA-END */
@@ -841,6 +848,8 @@ td{padding:13px 14px}
             <label>Nome da Clínica</label>
             <input type="text" id="configClinic" placeholder="ASM Saúde">
           </div>
+          
+          
           
           
           <!-- MELHORIAS-CLINICA-START -->
@@ -1208,6 +1217,8 @@ td{padding:13px 14px}
         </div>
         
         
+        
+        
         <!-- MELHORIAS-EXAMES-TAB-START --><div class="patient-modal-tab" onclick="showPatientModalTab('exames')" id="tabBtnExames"><span class="icon">🩻</span><span class="title">Exames</span></div><!-- MELHORIAS-EXAMES-TAB-END -->
         <div class="patient-modal-tab" onclick="showPatientModalTab('relatorio')" id="tabBtnRelatorio">
           <span class="icon">📄</span>
@@ -1287,6 +1298,8 @@ td{padding:13px 14px}
         </div>
         <div id="evolutionsList" class="evolution-list"></div>
       </div>
+      
+      
       
       
       
@@ -5681,6 +5694,12 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
 
 
 
+
+
+
+
+
+
 <!-- MELHORIAS-REVARA-JS-START -->
 <script>
 (function(){
@@ -5713,6 +5732,21 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
  window.openPatientExam=async function(id){const x=await tx('readonly',s=>s.get(id));if(x)window.open(URL.createObjectURL(x.blob),'_blank');};
  window.deletePatientExam=async function(id){if(confirm('Excluir este exame do teste?')){await tx('readwrite',s=>s.delete(id));renderPatientExams();}};
  const oldShowTab=window.showPatientModalTab;window.showPatientModalTab=function(tab){oldShowTab(tab);if(tab==='exames')renderPatientExams();};
+
+ // Recorrência: identificar terapeuta e apagar só dele
+ function therapistName(id){const u=(window.clinicUsers||clinicUsers||[]).find(x=>x.id===id);return u?u.name:'Terapeuta não identificado';}
+ function ensureTherapistSelect(){let sel=document.getElementById('cancelRecTherapist');if(!sel){const g=document.createElement('div');g.className='form-group';g.innerHTML='<label>Terapeuta da recorrência *</label><select id="cancelRecTherapist" onchange="showRecurrentAppointments()"></select><p style="font-size:12px;color:#66788c">Só aparecem e só são apagadas as datas deste terapeuta.</p>';const patient=document.getElementById('cancelRecPatient');patient.closest('.form-group').insertAdjacentElement('afterend',g);sel=document.getElementById('cancelRecTherapist');}const users=(clinicUsers||[]).filter(u=>u.role!=='secretaria');sel.innerHTML=users.map(u=>'<option value="'+u.id+'">'+u.name.replace(/</g,'&lt;')+'</option>').join('');if(users.some(u=>u.id===currentUserId))sel.value=currentUserId;return sel;}
+ const oldOpenCancel=window.openCancelRecurrenceModal;window.openCancelRecurrenceModal=function(){oldOpenCancel();ensureTherapistSelect();};
+ window.showRecurrentAppointments=function(){const patientId=document.getElementById('cancelRecPatient').value;const sel=ensureTherapistSelect();const therapistId=sel.value;const list=document.getElementById('recurrentAppointmentsList'),no=document.getElementById('noRecurrentMsg'),btn=document.getElementById('btnCancelRecurrence'),content=document.getElementById('recurrentListContent');selectedRecurrentAppointments.clear();if(!patientId||!therapistId){list.style.display='none';no.style.display='none';btn.style.display='none';return;}const today=new Date().toISOString().split('T')[0];const future=appointments.filter(a=>a.patientId===patientId&&a.userId===therapistId&&!a.cancelled&&a.date>=today&&(a.isRecurrent===true||isPartOfRecurrenceSeries(a,patientId))).sort((a,b)=>a.date.localeCompare(b.date));window.currentRecurrentPatientId=patientId;window.currentRecurrentTherapistId=therapistId;window.currentRecurrentAppointments=future;if(!future.length){list.style.display='none';no.textContent='Nenhuma recorrência futura de '+therapistName(therapistId)+' para este paciente.';no.style.display='block';btn.style.display='none';return;}list.style.display='block';no.style.display='none';btn.style.display='block';content.innerHTML='<div style="background:#f7fafc;padding:15px;border-radius:18px"><p style="font-weight:800;color:var(--navy)">'+future.length+' data(s) de '+therapistName(therapistId)+':</p>'+future.map(a=>'<label class="recurrence-checkbox-item" style="display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid #e6edf4;border-radius:16px;padding:12px;margin-top:9px"><input type="checkbox" id="rec_'+a.id+'" onchange="toggleRecurrentAppointment(\''+a.id+'\')"><span><strong>'+formatDate(a.date)+' às '+a.time+'</strong><br><small>'+therapistName(a.userId)+' · '+(a.typeName||a.type||'')+'</small></span></label>').join('')+'</div>';updateCancelButtonText();};
+ const oldCancelRec=window.cancelSelectedRecurrences;window.cancelSelectedRecurrences=async function(){const tid=window.currentRecurrentTherapistId;window.currentRecurrentAppointments=(window.currentRecurrentAppointments||[]).filter(a=>a.userId===tid);selectedRecurrentAppointments.forEach(id=>{const a=appointments.find(x=>x.id===id);if(!a||a.userId!==tid)selectedRecurrentAppointments.delete(id);});return oldCancelRec();};
+ // Relatório bonito + PDF WhatsApp
+ function buildPatientReportPDF(){const {jsPDF}=window.jspdf;const doc=new jsPDF();const sig=getProfessionalSignature();const patient=patients.find(p=>p.id===currentPatientId);const month=document.getElementById('reportMonthPatient').value||new Date().toISOString().slice(0,7);const include=document.getElementById('includeEvolution').checked;const [year,mon]=month.split('-').map(Number);const monthName=new Date(year,mon-1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});const evos=evolutions.filter(e=>e.patientId===currentPatientId&&e.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));const appts=appointments.filter(a=>a.patientId===currentPatientId&&!a.cancelled&&a.date.startsWith(month)&&a.userId===currentUserId).sort((a,b)=>a.date.localeCompare(b.date));
+ doc.setFillColor(10,35,66);doc.rect(0,0,210,42,'F');doc.setFillColor(201,162,39);doc.rect(0,42,210,2,'F');doc.setTextColor(255,255,255);doc.setFont('times','bold');doc.setFontSize(20);doc.text((sig.clinic||clinicName()).toUpperCase(),105,18,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('REVARA Pro · '+(sig.name||'Profissional')+(sig.registry?' · '+sig.registry:''),105,29,{align:'center'});doc.setTextColor(10,35,66);doc.setFont('times','bold');doc.setFontSize(19);doc.text('Relatório do paciente',105,58,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('Paciente: '+patient.name,16,72);doc.text('Período: '+monthName,16,80);doc.setFillColor(247,250,252);doc.roundedRect(16,88,178,24,4,4,'F');doc.setFontSize(12);doc.text(appts.length+' atendimento(s) no período',24,103);let y=126;doc.setFont('times','bold');doc.setFontSize(15);doc.text('Datas',16,y);y+=9;doc.setFont('helvetica','normal');doc.setFontSize(10);appts.forEach(a=>{doc.text('• '+formatDate(a.date)+' às '+a.time+' — '+(a.typeName||a.type||''),20,y);y+=6;});if(include){y+=6;doc.setFont('times','bold');doc.setFontSize(15);doc.text('Evolução clínica',16,y);y+=10;doc.setFont('helvetica','normal');doc.setFontSize(10);if(!evos.length){doc.text('Nenhuma evolução registrada neste período.',16,y);y+=8;}evos.forEach((e,i)=>{if(y>258){doc.addPage();y=22;}doc.setFont('helvetica','bold');doc.text('Atendimento '+(i+1)+' · '+formatDate(e.date),16,y);y+=6;doc.setFont('helvetica','normal');const lines=doc.splitTextToSize(e.text||'',178);doc.text(lines,16,y);y+=lines.length*5+9;});}
+ const pages=doc.internal.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(100,116,139);doc.text((sig.clinic||clinicName())+' · REVARA Pro · página '+i+'/'+pages,105,290,{align:'center'});}return {doc,patient,month};}
+ window.generatePDFReport=function(){const r=buildPatientReportPDF();r.doc.save('Relatorio_'+r.patient.name.replace(/\s+/g,'_')+'_'+r.month+'.pdf');};
+ window.sendPatientReportPDFWhatsApp=async function(){const r=buildPatientReportPDF();const filename='Relatorio_'+r.patient.name.replace(/\s+/g,'_')+'_'+r.month+'.pdf';const blob=r.doc.output('blob');const file=new File([blob],filename,{type:'application/pdf'});const text='Olá '+r.patient.name+', segue seu relatório em PDF. '+(config.name||'');if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Relatório do paciente',text});}else{r.doc.save(filename);window.open('https://wa.me/55'+r.patient.phone.replace(/\D/g,'')+'?text='+encodeURIComponent(text+'\n\nO PDF foi baixado neste aparelho para anexar aqui.'),'_blank');}};
+ function ensureReportButton(){const c=document.getElementById('reportContainer');if(c&&!document.getElementById('btnReportPdfWhats')){const b=document.createElement('button');b.id='btnReportPdfWhats';b.className='btn btn-whatsapp';b.textContent='Enviar PDF no WhatsApp';b.onclick=sendPatientReportPDFWhatsApp;c.appendChild(b);}}
+ setInterval(ensureReportButton,1000);
  document.addEventListener('DOMContentLoaded',applyClinicIdentity);setTimeout(applyClinicIdentity,500);setInterval(applyClinicIdentity,2500);
 })();
 </script>
