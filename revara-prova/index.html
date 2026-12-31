@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ASM Gestão Clínica – REVARA Pro</title>
+<title>ASM Gestão Clínica – REVARA Pro®</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -414,7 +414,7 @@ tbody tr:hover{background:#f6f9fc}
 @media(min-width:1024px){
   #mainSystem{padding-left:238px}
   .nav{position:fixed;left:0;top:0;bottom:0;width:238px;z-index:120;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;padding:118px 16px 22px;background:linear-gradient(180deg,#061831,var(--navy) 55%,#0d2c52);box-shadow:8px 0 30px rgba(10,35,66,.18);border:none;overflow-y:auto}
-  .nav:before{content:"REVARA Pro";position:absolute;top:30px;left:22px;font-family:Georgia,serif;font-size:23px;color:#fff}
+  .nav:before{content:"REVARA Pro®";position:absolute;top:30px;left:22px;font-family:Georgia,serif;font-size:23px;color:#fff}
   .nav:after{content:"Gestão Clínica";position:absolute;top:62px;left:22px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700}
   .nav button{width:100%;text-align:left;background:transparent;color:#d7e3f0;border:1px solid transparent;border-radius:12px;padding:13px 15px;font-size:14.5px;font-weight:600}
   .nav button:hover{background:rgba(255,255,255,.09);color:#fff}
@@ -657,7 +657,7 @@ td{padding:13px 14px}
       <div class="asm-logo-circle">
         <span class="asm-logo-text">ASM</span>
       </div>
-      <div class="asm-logo-subtitle" id="loginClinicName">Sua clínica</div><div style="color:#66788c;font-weight:700;letter-spacing:.12em;font-size:12px;margin-top:4px">REVARA PRO</div>
+      <div class="asm-logo-subtitle" id="loginClinicName">Sua clínica</div><div style="color:#66788c;font-weight:700;letter-spacing:.12em;font-size:12px;margin-top:4px">REVARA Pro<sup>®</sup></div>
     </div>
     
     <div class="form-group" style="text-align:left;margin-top:30px">
@@ -676,7 +676,7 @@ td{padding:13px 14px}
     <div class="activation-success" id="activationSuccess">Acesso autorizado! Redirecionando...</div>
     <div id="activationLoading" style="display:none;margin-top:15px"><div class="loading"></div><p style="margin-top:10px;color:#4a5568">Verificando...</p></div>
     
-    <p style="margin-top:20px;font-size:11px;color:#a0aec0">© 2024 ASM Gestão Clínica – REVARA Pro<br>Dra. Andresa Augusto<br>Proibida reprodução sem autorização</p>
+    <p style="margin-top:20px;font-size:11px;color:#a0aec0">REVARA Pro® – sistema de gestão desenvolvido pela Dra. Andresa Augusto<br>© 2026 Dra. Andresa Augusto – Todos os direitos reservados<br>Proibida reprodução sem autorização</p>
   </div>
 </div>
 
@@ -725,7 +725,7 @@ td{padding:13px 14px}
       </div>
       <div style="text-align:left">
         <h1 id="clinicMainName" style="margin:0;font-size:24px">Sua clínica</h1>
-        <p id="headerSubtitle" style="margin:0;font-size:14px;opacity:0.9">Sistema de Gestão para Profissionais da Saúde</p>
+        <p id="headerSubtitle" style="margin:2px 0 0;font-size:12px;opacity:0.92"><span style="font-size:11px;letter-spacing:.14em;font-weight:700">REVARA Pro<sup>®</sup></span></p>
       </div>
     </div>
   </div>
@@ -1676,8 +1676,9 @@ td{padding:13px 14px}
   </div>
   
   <div class="footer">
-    <p><strong>ASM Gestão Clínica – REVARA Pro</strong></p>
-    <p>© 2024 Dra. Andresa Augusto - Todos os direitos reservados</p>
+    <p><strong>REVARA Pro<sup>®</sup></strong></p>
+    <p>Sistema de gestão desenvolvido pela Dra. Andresa Augusto</p>
+    <p>© 2026 Dra. Andresa Augusto – Todos os direitos reservados</p>
     <p>Proibida reprodução sem autorização</p>
   </div>
 </div>
@@ -3330,8 +3331,8 @@ function generateReceiptPDF() {
     doc.setPage(i);
     doc.setFontSize(8);
     doc.setTextColor(128, 128, 128);
-    doc.text('Documento gerado em ' + new Date().toLocaleDateString('pt-BR') + ' - ASM Gestão Clínica – REVARA Pro', 105, 290, { align: 'center' });
-    doc.text('© 2024 Dra. Andresa Augusto - Proibida reprodução sem autorização', 105, 295, { align: 'center' });
+    doc.text('Documento gerado em ' + new Date().toLocaleDateString('pt-BR'), 105, 290, { align: 'center' });
+    /* copyright: carimbo central REVARA_COPYRIGHT_V1 */
   }
   
   doc.save('Recibo_' + patient.name.replace(/\s+/g, '_') + '_' + new Date().toISOString().slice(0, 10) + '.pdf');
@@ -3557,7 +3558,7 @@ doc.line(10, 35, 200, 35);
   }
   doc.setFontSize(9);
   doc.text('Relatório gerado em: ' + new Date().toLocaleDateString('pt-BR'), 14, y); y += 5;
-  doc.text('Sistema: ASM Gestão Clínica', 14, y); y += 5;
+  doc.text('Sistema: REVARA Pro® – sistema de gestão desenvolvido pela Dra. Andresa Augusto', 14, y); y += 5;
   doc.text('Profissional responsável: ' + (config.name || '') + ' - ' + (config.registry || '-'), 14, y);
 
   doc.save('Evolucoes_' + (patient.name || 'Paciente').replace(/\s+/g, '_') + '.pdf');
@@ -3732,8 +3733,8 @@ function generatePDFReport() {
     doc.setPage(i);
     doc.setFontSize(8);
     doc.setTextColor(128, 128, 128);
-    doc.text('Documento gerado em ' + new Date().toLocaleDateString('pt-BR') + ' - ASM Gestão Clínica – REVARA Pro', 105, 290, { align: 'center' });
-    doc.text('© 2024 Dra. Andresa Augusto - Proibida reprodução sem autorização', 105, 295, { align: 'center' });
+    doc.text('Documento gerado em ' + new Date().toLocaleDateString('pt-BR'), 105, 290, { align: 'center' });
+    /* copyright: carimbo central REVARA_COPYRIGHT_V1 */
   }
   
   doc.save('Relatorio_' + patient.name.replace(/\s+/g, '_') + '_' + month + '.pdf');
@@ -3810,8 +3811,8 @@ function generatePatientAppointmentsPDF() {
     doc.setPage(i);
     doc.setFontSize(8);
     doc.setTextColor(128, 128, 128);
-    doc.text('Documento gerado em ' + new Date().toLocaleDateString('pt-BR') + ' - ASM Gestão Clínica – REVARA Pro', 105, 290, { align: 'center' });
-    doc.text('© 2024 Dra. Andresa Augusto - Proibida reprodução sem autorização', 105, 295, { align: 'center' });
+    doc.text('Documento gerado em ' + new Date().toLocaleDateString('pt-BR'), 105, 290, { align: 'center' });
+    /* copyright: carimbo central REVARA_COPYRIGHT_V1 */
   }
   
   const fileName = 'Agendamentos_' + patient.name.replace(/\s+/g, '_') + '.pdf';
@@ -5250,8 +5251,8 @@ function generateProductivityReportPDF() {
     doc.setPage(i);
     doc.setFontSize(8);
     doc.setTextColor(128, 128, 128);
-    doc.text('Documento gerado em ' + new Date().toLocaleDateString('pt-BR') + ' - ASM Gestão Clínica – REVARA Pro', 105, 285, { align: 'center' });
-    doc.text('© 2024 Dra. Andresa Augusto - Proibida reprodução sem autorização', 105, 290, { align: 'center' });
+    doc.text('Documento gerado em ' + new Date().toLocaleDateString('pt-BR'), 105, 285, { align: 'center' });
+    /* copyright: carimbo central REVARA_COPYRIGHT_V1 */
   }
 
   const fileName = 'Produtividade_' + month + '_' + (sig.name ? sig.name.split(' ')[0] : 'Terapeuta') + '.pdf';
@@ -5441,8 +5442,8 @@ function generatePatientAppointmentsReportPDF() {
     doc.setPage(i);
     doc.setFontSize(8);
     doc.setTextColor(128, 128, 128);
-    doc.text('Documento gerado em ' + new Date().toLocaleDateString('pt-BR') + ' - ASM Gestão Clínica – REVARA Pro', 105, 285, { align: 'center' });
-    doc.text('© 2024 Dra. Andresa Augusto - Proibida reprodução sem autorização', 105, 290, { align: 'center' });
+    doc.text('Documento gerado em ' + new Date().toLocaleDateString('pt-BR'), 105, 285, { align: 'center' });
+    /* copyright: carimbo central REVARA_COPYRIGHT_V1 */
   }
 
   const fileName = 'Atendimentos_Por_Paciente_' + month + '.pdf';
@@ -5509,8 +5510,8 @@ function generateDashboardPDF() {
     doc.setPage(i);
     doc.setFontSize(8);
     doc.setTextColor(128, 128, 128);
-    doc.text('Documento gerado em ' + new Date().toLocaleDateString('pt-BR') + ' - ASM Gestão Clínica – REVARA Pro', 105, 290, { align: 'center' });
-    doc.text('© 2024 Dra. Andresa Augusto - Proibida reprodução sem autorização', 105, 295, { align: 'center' });
+    doc.text('Documento gerado em ' + new Date().toLocaleDateString('pt-BR'), 105, 290, { align: 'center' });
+    /* copyright: carimbo central REVARA_COPYRIGHT_V1 */
   }
 
   doc.save('Visao-Geral_' + currentMonth + '.pdf');
@@ -5589,8 +5590,8 @@ function generateMonthlyReportPDF() {
     doc.setPage(i);
     doc.setFontSize(8);
     doc.setTextColor(128, 128, 128);
-    doc.text('Documento gerado em ' + new Date().toLocaleDateString('pt-BR') + ' - ASM Gestão Clínica – REVARA Pro', 105, 290, { align: 'center' });
-    doc.text('© 2024 Dra. Andresa Augusto - Proibida reprodução sem autorização', 105, 295, { align: 'center' });
+    doc.text('Documento gerado em ' + new Date().toLocaleDateString('pt-BR'), 105, 290, { align: 'center' });
+    /* copyright: carimbo central REVARA_COPYRIGHT_V1 */
   }
   const fileName = 'Relatorio_Mensal_' + month + '.pdf';
   doc.save(fileName);
@@ -5724,7 +5725,7 @@ function generateAbsenteeReportPDF() {
   doc.setFontSize(9);
   doc.setTextColor(120, 120, 120);
   const now = new Date().toLocaleString('pt-BR');
-  doc.text('Gerado em: ' + now, 10, 292);
+  doc.text('Gerado em: ' + now, 10, 288);
 
   doc.save('Absenteismo_' + monthKey + (selectedUser ? '_' + selectedUser : '') + '.pdf');
   closeModal('absenteeModal');
@@ -5854,8 +5855,8 @@ function exportAgendaPDF() {
     doc.setPage(i);
     doc.setFontSize(8);
     doc.setTextColor(128, 128, 128);
-    doc.text('Documento gerado em ' + new Date().toLocaleDateString('pt-BR') + ' - ASM Gestão Clínica – REVARA Pro', 105, 290, { align: 'center' });
-    doc.text('© 2024 Dra. Andresa Augusto - Proibida reprodução sem autorização', 105, 295, { align: 'center' });
+    doc.text('Documento gerado em ' + new Date().toLocaleDateString('pt-BR'), 105, 290, { align: 'center' });
+    /* copyright: carimbo central REVARA_COPYRIGHT_V1 */
   }
   
   const therapistSuffix = activeTherapistFilter ? '_Filtrado' : '';
@@ -6026,7 +6027,7 @@ document.addEventListener('DOMContentLoaded', function() {
    if(el.dataset.identityLogo===logo)return;el.dataset.identityLogo=logo;
    el.innerHTML=logo?'<img alt="Logo da clínica" src="'+logo+'">':'<span class="asm-logo-text">ASM</span>';
   });
-  const sub=document.getElementById('headerSubtitle');if(sub){const prof=(typeof config!=='undefined'&&config.name)?' · '+config.name:'';sub.textContent='REVARA Pro'+prof;}
+  const sub=document.getElementById('headerSubtitle');if(sub){const prof=(typeof config!=='undefined'&&config.name)?' · '+config.name:'';sub.innerHTML='<span style="font-size:11px;letter-spacing:.14em;font-weight:700">REVARA Pro<sup>®</sup></span>';if(prof)sub.appendChild(document.createTextNode(prof));}
   if(inp&&!identityListenersReady){identityListenersReady=true;
    inp.addEventListener('input',()=>{clearTimeout(identitySaveTimer);identityStatus('Alteração detectada, salvando…',true);identitySaveTimer=setTimeout(()=>persistClinicIdentity(false),900);});
    inp.addEventListener('change',()=>persistClinicIdentity(false));
@@ -6039,8 +6040,11 @@ document.addEventListener('DOMContentLoaded', function() {
  window.saveClinicConfig=async function(){return persistClinicIdentity(true);};
  const oldUpdateHeader=window.updateHeader;window.updateHeader=function(){if(oldUpdateHeader)oldUpdateHeader();applyClinicIdentity();};
  const oldLoadConfig=window.loadConfig;window.loadConfig=function(){if(oldLoadConfig)oldLoadConfig();applyClinicIdentity();};
- // Logo/nome nos PDFs gerados pelo jsPDF
- function patchPDF(){try{const J=window.jspdf&&window.jspdf.jsPDF;if(!J||J.prototype.__revaraPatched)return;const oldSave=J.prototype.save;J.prototype.save=function(){try{const logo=clinicLogo();if(logo)this.addImage(logo,'PNG',178,8,22,22);this.setFontSize(8);this.setTextColor(10,35,66);this.text(clinicName()+' · REVARA Pro',14,287);}catch(e){}return oldSave.apply(this,arguments);};J.prototype.__revaraPatched=true;}catch(e){}}
+ // REVARA_COPYRIGHT_V1 — Andresa 31/12: copyright em TODOS os PDFs gerados, todas as paginas
+ const REVARA_COPYRIGHT='REVARA Pro® – sistema de gestão desenvolvido pela Dra. Andresa Augusto · © '+new Date().getFullYear()+' Todos os direitos reservados';
+ window.REVARA_COPYRIGHT=REVARA_COPYRIGHT;
+ function stampCopyrightPDF(doc){try{if(!doc||doc.__revaraCopyright)return;doc.__revaraCopyright=true;const pages=doc.internal.getNumberOfPages();const cur=(doc.internal.getCurrentPageInfo&&doc.internal.getCurrentPageInfo().pageNumber)||pages;for(let i=1;i<=pages;i++){doc.setPage(i);const w=doc.internal.pageSize.getWidth(),h=doc.internal.pageSize.getHeight();doc.setFont('helvetica','normal');doc.setFontSize(6.2);doc.setTextColor(100,116,139);doc.text(REVARA_COPYRIGHT,w/2,h-3.4,{align:'center',maxWidth:w-16});}doc.setPage(cur);try{doc.setProperties({author:'Dra. Andresa Augusto',creator:'REVARA Pro® – sistema de gestão desenvolvido pela Dra. Andresa Augusto',keywords:'REVARA Pro, Dra. Andresa Augusto'});}catch(e){}}catch(e){}}
+ function patchPDF(){try{const J=window.jspdf&&window.jspdf.jsPDF;if(!J||J.__revaraPatched)return;function Wrapped(){const doc=new J(...arguments);const oldSave=doc.save,oldOutput=doc.output;doc.save=function(){stampCopyrightPDF(doc);return oldSave.apply(doc,arguments);};doc.output=function(){stampCopyrightPDF(doc);return oldOutput.apply(doc,arguments);};return doc;}Wrapped.prototype=J.prototype;Wrapped.__revaraPatched=true;window.jspdf.jsPDF=Wrapped;}catch(e){}}
  setInterval(patchPDF,1000);patchPDF();
  // Exames locais isolados (IndexedDB)
  function db(){return new Promise((res,rej)=>{const r=indexedDB.open('asm-revara-exames-'+(currentActivationCode||'sem-codigo'),1);r.onupgradeneeded=()=>r.result.createObjectStore('exames',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
@@ -6059,8 +6063,8 @@ document.addEventListener('DOMContentLoaded', function() {
  const oldCancelRec=window.cancelSelectedRecurrences;window.cancelSelectedRecurrences=async function(){const tid=window.currentRecurrentTherapistId;window.currentRecurrentAppointments=(window.currentRecurrentAppointments||[]).filter(a=>a.userId===tid);selectedRecurrentAppointments.forEach(id=>{const a=appointments.find(x=>x.id===id);if(!a||a.userId!==tid)selectedRecurrentAppointments.delete(id);});return oldCancelRec();};
  // Relatório bonito + PDF WhatsApp
  function buildPatientReportPDF(){const {jsPDF}=window.jspdf;const doc=new jsPDF();const sig=getProfessionalSignature();const patient=patients.find(p=>p.id===currentPatientId);const month=document.getElementById('reportMonthPatient').value||new Date().toISOString().slice(0,7);const include=document.getElementById('includeEvolution').checked;const [year,mon]=month.split('-').map(Number);const monthName=new Date(year,mon-1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});const evos=evolutions.filter(e=>e.patientId===currentPatientId&&e.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));const appts=appointments.filter(a=>a.patientId===currentPatientId&&!a.cancelled&&a.date.startsWith(month)&&a.userId===currentUserId).sort((a,b)=>a.date.localeCompare(b.date));
- doc.setFillColor(10,35,66);doc.rect(0,0,210,42,'F');doc.setFillColor(201,162,39);doc.rect(0,42,210,2,'F');doc.setTextColor(255,255,255);doc.setFont('times','bold');doc.setFontSize(20);doc.text((sig.clinic||clinicName()).toUpperCase(),105,18,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('REVARA Pro · '+(sig.name||'Profissional')+(sig.registry?' · '+sig.registry:''),105,29,{align:'center'});doc.setTextColor(10,35,66);doc.setFont('times','bold');doc.setFontSize(19);doc.text('Relatório do paciente',105,58,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('Paciente: '+patient.name,16,72);doc.text('Período: '+monthName,16,80);doc.setFillColor(247,250,252);doc.roundedRect(16,88,178,24,4,4,'F');doc.setFontSize(12);doc.text(appts.length+' atendimento(s) no período',24,103);let y=126;doc.setFont('times','bold');doc.setFontSize(15);doc.text('Datas',16,y);y+=9;doc.setFont('helvetica','normal');doc.setFontSize(10);appts.forEach(a=>{doc.text('• '+formatDate(a.date)+' às '+a.time+' — '+(a.typeName||a.type||''),20,y);y+=6;});if(include){y+=6;doc.setFont('times','bold');doc.setFontSize(15);doc.text('Evolução clínica',16,y);y+=10;doc.setFont('helvetica','normal');doc.setFontSize(10);if(!evos.length){doc.text('Nenhuma evolução registrada neste período.',16,y);y+=8;}evos.forEach((e,i)=>{if(y>258){doc.addPage();y=22;}doc.setFont('helvetica','bold');doc.text('Atendimento '+(i+1)+' · '+formatDate(e.date),16,y);y+=6;doc.setFont('helvetica','normal');const lines=doc.splitTextToSize(e.text||'',178);doc.text(lines,16,y);y+=lines.length*5+9;});}
- const pages=doc.internal.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(100,116,139);doc.text((sig.clinic||clinicName())+' · REVARA Pro · página '+i+'/'+pages,105,290,{align:'center'});}return {doc,patient,month};}
+ doc.setFillColor(10,35,66);doc.rect(0,0,210,42,'F');doc.setFillColor(201,162,39);doc.rect(0,42,210,2,'F');doc.setTextColor(255,255,255);doc.setFont('times','bold');doc.setFontSize(20);doc.text((sig.clinic||clinicName()).toUpperCase(),105,18,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('REVARA Pro® · '+(sig.name||'Profissional')+(sig.registry?' · '+sig.registry:''),105,29,{align:'center'});doc.setTextColor(10,35,66);doc.setFont('times','bold');doc.setFontSize(19);doc.text('Relatório do paciente',105,58,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('Paciente: '+patient.name,16,72);doc.text('Período: '+monthName,16,80);doc.setFillColor(247,250,252);doc.roundedRect(16,88,178,24,4,4,'F');doc.setFontSize(12);doc.text(appts.length+' atendimento(s) no período',24,103);let y=126;doc.setFont('times','bold');doc.setFontSize(15);doc.text('Datas',16,y);y+=9;doc.setFont('helvetica','normal');doc.setFontSize(10);appts.forEach(a=>{doc.text('• '+formatDate(a.date)+' às '+a.time+' — '+(a.typeName||a.type||''),20,y);y+=6;});if(include){y+=6;doc.setFont('times','bold');doc.setFontSize(15);doc.text('Evolução clínica',16,y);y+=10;doc.setFont('helvetica','normal');doc.setFontSize(10);if(!evos.length){doc.text('Nenhuma evolução registrada neste período.',16,y);y+=8;}evos.forEach((e,i)=>{if(y>258){doc.addPage();y=22;}doc.setFont('helvetica','bold');doc.text('Atendimento '+(i+1)+' · '+formatDate(e.date),16,y);y+=6;doc.setFont('helvetica','normal');const lines=doc.splitTextToSize(e.text||'',178);doc.text(lines,16,y);y+=lines.length*5+9;});}
+ const pages=doc.internal.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(100,116,139);doc.text((sig.clinic||clinicName())+' · REVARA Pro® · página '+i+'/'+pages,105,290,{align:'center'});}return {doc,patient,month};}
  window.generatePDFReport=function(){const r=buildPatientReportPDF();r.doc.save('Relatorio_'+r.patient.name.replace(/\s+/g,'_')+'_'+r.month+'.pdf');};
  window.sendPatientReportPDFWhatsApp=async function(){const r=buildPatientReportPDF();const filename='Relatorio_'+r.patient.name.replace(/\s+/g,'_')+'_'+r.month+'.pdf';const blob=r.doc.output('blob');const file=new File([blob],filename,{type:'application/pdf'});const text='Olá '+r.patient.name+', segue seu relatório em PDF. '+(config.name||'');if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Relatório do paciente',text});}else{r.doc.save(filename);window.open('https://wa.me/55'+r.patient.phone.replace(/\D/g,'')+'?text='+encodeURIComponent(text+'\n\nO PDF foi baixado neste aparelho para anexar aqui.'),'_blank');}};
  function ensureReportButton(){const c=document.getElementById('reportContainer');if(c&&!document.getElementById('btnReportPdfWhats')){const b=document.createElement('button');b.id='btnReportPdfWhats';b.className='btn btn-whatsapp';b.textContent='Enviar PDF no WhatsApp';b.onclick=sendPatientReportPDFWhatsApp;c.appendChild(b);}}
@@ -6356,7 +6360,7 @@ document.addEventListener('DOMContentLoaded', function() {
    doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(17);
    doc.text('Comprovação de presença',logo?48:14,19);
    doc.setFont('helvetica','normal');doc.setFontSize(12);doc.text(clinic,logo?48:14,28);
-   doc.setFontSize(10);doc.text('REVARA Pro',logo?48:14,35);
+   doc.setFontSize(9);doc.text('REVARA Pro®',logo?48:14,35);
   };
   header();
   doc.setTextColor(20,35,55);doc.setFont('helvetica','bold');doc.setFontSize(13);
@@ -7544,7 +7548,8 @@ document.addEventListener('DOMContentLoaded', function() {
    function rodape(pagina,total){
      doc.setFillColor(10,35,66);doc.rect(0,284,210,13,'F');
      doc.setTextColor(255,255,255);doc.setFont('helvetica','normal');doc.setFontSize(8.5);
-     doc.text(clinic+' · REVARA Pro',105,292,{align:'center'});
+     doc.text(clinic+' · REVARA Pro®',105,290.2,{align:'center'});
+     doc.setFontSize(6.2);doc.text(window.REVARA_COPYRIGHT||'REVARA Pro® – sistema de gestão desenvolvido pela Dra. Andresa Augusto',105,294.6,{align:'center',maxWidth:194});
      if(total>1)doc.text(pagina+'/'+total,196,292,{align:'right'});
    }
    cabecalho();
@@ -7577,6 +7582,7 @@ document.addEventListener('DOMContentLoaded', function() {
    doc.text(clinic,105,sy+19,{align:'center'});
    const total=doc.internal.getNumberOfPages();
    for(let i=1;i<=total;i++){doc.setPage(i);rodape(i,total);}
+   doc.__revaraCopyright=true;try{doc.setProperties({author:'Dra. Andresa Augusto',creator:'REVARA Pro® – sistema de gestão desenvolvido pela Dra. Andresa Augusto'});}catch(e){}
    const nomeArq=arquivos[tipo]+'-'+String(p.name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-')+'.pdf';
    doc.save(nomeArq);
    window.__revaraLastDoc={tipo:tipo,paciente:p.name,arquivo:nomeArq,paginas:total,logo:!!logo,clinica:clinic};
@@ -7870,5 +7876,5 @@ input,select,textarea{max-width:100%}
  setInterval(bindAgenda,3000);
 })();
 </script>
-<script>window.REVARA_BUILD="2026-12-31-profissoes-saude-19";</script></body>
+<script>window.REVARA_BUILD="2026-12-31-copyright-revara-20";</script></body>
 </html>
