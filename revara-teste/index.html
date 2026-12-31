@@ -587,6 +587,9 @@ td{padding:13px 14px}
 
 
 
+
+
+
 /* VENDA-START */
 .rev-venda{margin:18px 0 24px;display:grid;gap:16px}
 .rev-venda-hero{background:linear-gradient(145deg,var(--navy),#16406f);color:#fff;border-radius:32px;padding:24px;border:1px solid rgba(201,162,39,.6);box-shadow:0 18px 38px rgba(10,35,66,.18)}
@@ -754,6 +757,7 @@ td{padding:13px 14px}
         </div>
       </div>
       <!-- VENDA-PANEL-END -->
+
 
 
     <div style="max-width:200px">
@@ -5925,6 +5929,9 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
 
 
 
+
+
+
 <!-- VENDA-JS-START -->
 <script>
 (function(){
@@ -5966,7 +5973,7 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
   return list.map(a=>{const p=patientOf(a);
    const status=a.confirmationStatus==='confirmado'?'<br><strong style="color:#1f7a4d">Confirmado</strong>':'<br>Aguardando confirmação';
    return item(p.name,fmt(a.date)+' às '+esc(a.time)+' · '+esc(a.typeName||a.type||'Atendimento')+' · '+esc(therapistOf(a))+status,
-   '<button class="rev-venda-btn wa" onclick="revVendaAppointmentWhatsApp(\''+a.id+'\')">📱 WhatsApp</button><button class="rev-venda-btn" onclick="revVendaConfirm(\''+a.id+'\')">Marcar confirmado</button>');}).join('');
+   '<button class="rev-venda-btn wa" onclick="revVendaSendCard(\''+a.id+'\')">🌻 Enviar card</button><button class="rev-venda-btn" onclick="revVendaAppointmentWhatsApp(\''+a.id+'\')">📱 Texto original</button><button class="rev-venda-btn" onclick="revVendaConfirm(\''+a.id+'\')">Marcar confirmado</button>');}).join('');
  }
  window.revVendaConfirm=async function(id){const a=appointments.find(x=>x.id===id);if(!a)return;a.confirmationStatus='confirmado';if(typeof saveDataToFirebase==='function')await saveDataToFirebase();if(typeof renderCalendar==='function')renderCalendar();revVendaRefresh();if(typeof revFinToast==='function')revFinToast('Presença confirmada na agenda.');};
  // Atalho do dashboard usando a função e o texto originais do agendamento, sem reescrever a mensagem.
@@ -6092,13 +6099,63 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
   if(typeof saveDataToFirebase==='function')await saveDataToFirebase();
   revVendaRefresh();if(typeof revFinToast==='function')revFinToast('Evolução salva na ficha, no plano e no relatório.');
  };
+
+ // Card de confirmação no padrão Andresa: ondas azul-marinho, logo, girassóis, dia/hora e local da clínica.
+ function revCardOriginalText(id){const oldId=currentApptId,oldOpen=window.open;let url='';currentApptId=id;window.open=u=>{url=u;return null;};try{sendAppointmentWhatsApp();}finally{currentApptId=oldId;window.open=oldOpen;}try{return decodeURIComponent(new URL(url).searchParams.get('text')||'');}catch(e){return '';}}
+ function revDrawSunflower(ctx,x,y,r){ctx.save();ctx.translate(x,y);for(let i=0;i<18;i++){ctx.save();ctx.rotate(i*Math.PI/9);ctx.beginPath();ctx.ellipse(0,-r*.72,r*.22,r*.48,0,0,Math.PI*2);ctx.fillStyle=i%2?'#f2b705':'#ffc928';ctx.fill();ctx.restore();}ctx.beginPath();ctx.arc(0,0,r*.42,0,Math.PI*2);ctx.fillStyle='#6b3f16';ctx.fill();ctx.beginPath();ctx.arc(0,0,r*.3,0,Math.PI*2);ctx.fillStyle='#8a5520';ctx.fill();ctx.restore();}
+ function revRoundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+ async function revVendaCardCanvas(id){
+  const a=(appointments||[]).find(x=>x.id===id);if(!a)throw new Error('Atendimento não encontrado');
+  const patient=patientOf(a),sig=(typeof getProfessionalSignature==='function')?getProfessionalSignature():{name:therapistOf(a),registry:'',clinic:clinicName()};
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const ctx=c.getContext('2d');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,1080,1350);
+  // ondas azul-marinho topo e rodapé, filete dourado
+  ctx.fillStyle='#0a2342';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(1080,0);ctx.lineTo(1080,150);ctx.bezierCurveTo(760,330,360,250,0,430);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#c9a227';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,430);ctx.bezierCurveTo(360,250,760,330,1080,150);ctx.stroke();
+  ctx.fillStyle='#0a2342';ctx.beginPath();ctx.moveTo(0,1120);ctx.bezierCurveTo(330,1035,760,1055,1080,1145);ctx.lineTo(1080,1350);ctx.lineTo(0,1350);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#c9a227';ctx.beginPath();ctx.moveTo(0,1120);ctx.bezierCurveTo(330,1035,760,1055,1080,1145);ctx.stroke();
+  // folhagem discreta
+  ctx.save();ctx.globalAlpha=.28;ctx.fillStyle='#7fa08a';[[70,760,-.7],[105,830,-.4],[975,650,.7],[1010,730,.4]].forEach(([x,y,r])=>{ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.beginPath();ctx.ellipse(0,0,28,95,0,0,Math.PI*2);ctx.fill();ctx.restore();});ctx.restore();
+  // logo da clínica ou logo oficial já exibida no sistema
+  const logoSrc=(typeof clinicConfig!=='undefined'&&clinicConfig.logoDataUrl)||localStorage.getItem('asm_teste_clinic_logo')||document.querySelector('.asm-logo-circle img')?.src||'';
+  if(logoSrc){await new Promise(resolve=>{const img=new Image();img.onload=()=>{ctx.save();ctx.beginPath();ctx.arc(540,145,105,0,Math.PI*2);ctx.clip();ctx.fillStyle='#0a2342';ctx.fillRect(435,40,210,210);const scale=Math.max(210/img.width,210/img.height);ctx.drawImage(img,540-img.width*scale/2,145-img.height*scale/2,img.width*scale,img.height*scale);ctx.restore();ctx.beginPath();ctx.arc(540,145,105,0,Math.PI*2);ctx.strokeStyle='#c9a227';ctx.lineWidth=5;ctx.stroke();resolve();};img.onerror=resolve;img.src=logoSrc;});}
+  revDrawSunflower(ctx,170,405,62);revDrawSunflower(ctx,965,1010,105);revDrawSunflower(ctx,850,610,48);
+  // check verde
+  ctx.beginPath();ctx.arc(540,365,48,0,Math.PI*2);ctx.fillStyle='#22a06b';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=13;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(512,366);ctx.lineTo(535,389);ctx.lineTo(572,342);ctx.stroke();
+  ctx.textAlign='center';ctx.fillStyle='#0a2342';
+  ctx.font='italic 700 86px Georgia,serif';ctx.fillText('Olá, '+firstName(patient.name)+'!',540,500,900);
+  ctx.font='42px Arial,sans-serif';ctx.fillText('Seu atendimento está',540,565);
+  ctx.font='700 68px Georgia,serif';ctx.fillText('confirmado',540,640);
+  const d=parseDate(a.date),weekday=d.toLocaleDateString('pt-BR',{weekday:'long'}),dateText=weekday.charAt(0).toUpperCase()+weekday.slice(1)+', '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+', às '+a.time;
+  const box=(y,icon,title,sub)=>{revRoundRect(ctx,130,y,820,128,34);ctx.fillStyle='#ffffff';ctx.fill();ctx.strokeStyle='#d9e3ee';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(225,y+64,47,0,Math.PI*2);ctx.fillStyle='#0a2342';ctx.fill();ctx.fillStyle='#fff';ctx.font='44px Arial';ctx.fillText(icon,225,y+79);ctx.textAlign='left';ctx.fillStyle='#0a2342';ctx.font='700 43px Arial';ctx.fillText(title,305,y+58,610);ctx.font='34px Arial';ctx.fillStyle='#42566c';ctx.fillText(sub,305,y+102,610);ctx.textAlign='center';};
+  box(690,'▦',dateText,therapistOf(a));
+  box(845,'⌖',sig.clinic||clinicName(),'Local do atendimento');
+  ctx.fillStyle='#ffffff';ctx.font='italic 700 48px Georgia,serif';ctx.fillText(sig.name||therapistOf(a),540,1195,900);
+  ctx.font='32px Arial';ctx.fillText((sig.registry?sig.registry+' · ':'')+(sig.clinic||clinicName()),540,1245,900);
+  ctx.font='italic 34px Georgia,serif';ctx.fillStyle='#e8c766';ctx.fillText('A vida acontece em movimento',540,1305);
+  return {canvas:c,patient,appt:a};
+ }
+ window.revVendaCardDataUrl=async function(id){const {canvas}=await revVendaCardCanvas(id);return canvas.toDataURL('image/png');};
+ window.revVendaSendCard=async function(id){
+  try{
+   const {canvas,patient}=await revVendaCardCanvas(id);
+   const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+   const file=new File([blob],'confirmacao-atendimento.png',{type:'image/png'});
+   const text=revCardOriginalText(id);
+   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Confirmação de atendimento',text});return;}
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='confirmacao-atendimento.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+   alert('Card baixado. Anexe a imagem na conversa do WhatsApp de '+patient.name+'. O texto original continua no botão Texto original.');
+  }catch(e){if(e&&e.name!=='AbortError')alert('Não consegui gerar o card agora. Use o botão Texto original.');}
+ };
+ // Botão também dentro do agendamento aberto, ao lado do WhatsApp original.
+ function revAddCardButtonToAppointment(){const box=document.getElementById('whatsappActionsContainer');if(!box||document.getElementById('btnWhatsCard'))return;const b=document.createElement('button');b.className='btn btn-whatsapp';b.id='btnWhatsCard';b.textContent='🌻 Enviar card';b.onclick=()=>revVendaSendCard(currentApptId);box.appendChild(b);}
  window.revVendaRefresh=function(){
   if(typeof currentUserId==='undefined'||!currentUserId||!(patients||[]).length)return;
   fillSelects();sigInit();
   const set=(id,html)=>{const e=document.getElementById(id);if(e)e.innerHTML=html;};
   set('revVendaUpcoming',upcomingHTML());set('revVendaMissed',missedHTML());set('revVendaGone',goneHTML());
   set('revVendaBirthdays',birthdaysHTML());set('revVendaDebt',debtHTML());set('revVendaForecast',forecastHTML());
-  set('revVendaSignatures',signaturesHTML());revVendaPlanRefresh();
+  set('revVendaSignatures',signaturesHTML());revVendaPlanRefresh();revAddCardButtonToAppointment();
  };
  let started=false;
  async function start(){if(started)return;started=true;await seedDemo();revVendaRefresh();}
