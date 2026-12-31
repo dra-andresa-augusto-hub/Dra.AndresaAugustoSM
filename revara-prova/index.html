@@ -6639,9 +6639,9 @@ document.addEventListener('DOMContentLoaded', function() {
   const d=document.createElement('div');d.className='modal';d.id='revVoiceModal';
   d.innerHTML=`<div class="modal-content" style="max-width:680px">
    <div class="modal-header"><h3>🎙️ Falar agenda</h3><button class="close-btn" onclick="closeModal('revVoiceModal')">&times;</button></div>
-   <p style="color:#52657a;line-height:1.5">Fale ou digite, por exemplo: <strong>“Renata toda segunda-feira às 18h durante 8 semanas”</strong>. Nada é marcado antes de você conferir a prévia e confirmar.</p>
-   <div class="form-group"><label>O que você quer marcar?</label>
-   <textarea id="revVoiceText" rows="3" style="width:100%;font-size:18px;padding:14px;border-radius:16px" placeholder="Ex.: Renata toda segunda às 18h por 8 semanas"></textarea>
+   <p style="color:#52657a;line-height:1.5">Fale ou digite, por exemplo: <strong>“Renata toda segunda-feira às 18h durante 8 semanas”</strong>, <strong>“excluir atendimento da Renata do dia 12/01”</strong>, <strong>“mudar Renata do dia 12/01 para o dia 14/01 às 19h”</strong> ou <strong>“encaixar Renata dia 09/01 às 10h”</strong>. Nada muda antes de você conferir a prévia e confirmar.</p>
+   <div class="form-group"><label>O que você quer fazer na agenda?</label>
+   <textarea id="revVoiceText" rows="3" style="width:100%;font-size:18px;padding:14px;border-radius:16px" placeholder="Ex.: Renata toda segunda às 18h por 8 semanas · excluir Renata dia 12/01 · mudar Renata dia 12/01 para 14/01 · encaixar Renata dia 09/01 às 10h"></textarea>
    <p id="revVoiceHint" style="font-size:13px;color:#718096;margin-top:7px">No iPhone, se o botão Falar não abrir o microfone, toque no campo e use o microfone 🎤 do teclado.</p></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
      <button class="btn btn-primary" id="revVoiceMic" onclick="revVoiceListen()">🎙️ Falar</button>
@@ -6709,9 +6709,100 @@ document.addEventListener('DOMContentLoaded', function() {
   base.setDate(base.getDate()+add);
   return base;
  }
+
+ /* REVARA_FALAR_AGENDA_ACOES_V1 — excluir, mudar de dia e encaixar por voz */
+ const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const dateOfIso=iso=>new Date(iso+'T12:00:00');
+ function explicitDates(t,now){
+  const out=[],months={janeiro:0,fevereiro:1,marco:2,abril:3,maio:4,junho:5,julho:6,agosto:7,setembro:8,outubro:9,novembro:10,dezembro:11};
+  let m;const re1=/\b(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?\b/g;
+  while((m=re1.exec(t))){let y=m[3]?+m[3]:now.getFullYear();if(y<100)y+=2000;let d=new Date(y,+m[2]-1,+m[1]);if(!m[3]&&d<new Date(now.getFullYear(),now.getMonth(),now.getDate()-30))d=new Date(y+1,+m[2]-1,+m[1]);if(d.getDate()===+m[1]&&d.getMonth()===+m[2]-1)out.push({date:isoOf(d),index:m.index});}
+  const re2=/\bdia\s+(\d{1,2})\s+de\s+(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)(?:\s+de\s+(\d{4}))?\b/g;
+  while((m=re2.exec(t))){let d=new Date(m[3]?+m[3]:now.getFullYear(),months[m[2]],+m[1]);if(!m[3]&&d<new Date(now.getFullYear(),now.getMonth(),now.getDate()-30))d=new Date(now.getFullYear()+1,months[m[2]],+m[1]);if(d.getDate()===+m[1])out.push({date:isoOf(d),index:m.index});}
+  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const rel=[[/\bdepois de amanha\b/,2],[/\bamanha\b/,1],[/\bhoje\b/,0]];
+  for(const [re,add] of rel){const mm=t.match(re);if(mm){const d=new Date(today);d.setDate(d.getDate()+add);out.push({date:isoOf(d),index:mm.index});break;}}
+  return out.sort((a,b)=>a.index-b.index);
+ }
+ function weekdayOccurrences(t){
+  const out=[];for(const k in weekdays){const re=new RegExp('\\b'+k+'(?:-feira)?\\b','g');let m;while((m=re.exec(t)))out.push({weekday:weekdays[k],index:m.index});}
+  return out.sort((a,b)=>a.index-b.index);
+ }
+ function allTimes(t){
+  const out=[];let m;const re=/\b([01]?\d|2[0-3])\s*[:h]\s*([0-5]\d)?\b/g;
+  while((m=re.exec(t)))out.push({time:String(+m[1]).padStart(2,'0')+':'+String(m[2]||'00').padStart(2,'0'),index:m.index});
+  const re2=/\b(?:as|a)\s+(\d{1,2})\s*horas?\b/g;
+  while((m=re2.exec(t))){if(+m[1]<=23&&!out.some(x=>Math.abs(x.index-m.index)<4))out.push({time:String(+m[1]).padStart(2,'0')+':00',index:m.index});}
+  const re3=/\b(vinte_e_[a-z]+|dezesseis|dezessete|dezoito|dezenove|quinze|catorze|quatorze|treze|doze|onze|dez|nove|oito|sete|seis|cinco|quatro|tres|duas|dois|uma|um)(?:\s+e\s+(meia|quinze|trinta))?\s+horas?\b/g;
+  while((m=re3.exec(t))){const h=num(m[1]);if(h!=null&&h<=23&&!out.some(x=>Math.abs(x.index-m.index)<4))out.push({time:String(h).padStart(2,'0')+':'+(m[2]==='meia'||m[2]==='trinta'?'30':m[2]==='quinze'?'15':'00'),index:m.index});}
+  return out.sort((a,b)=>a.index-b.index);
+ }
+ function nextWeekdayIso(now,weekday){
+  const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  d.setDate(d.getDate()+((weekday-d.getDay()+7)%7));return isoOf(d);
+ }
+ function conflictFor(patientId,userId,date,time,excludeId){
+  const cs=(appointments||[]).filter(a=>!a.cancelled&&a.date===date&&a.time===time&&String(a.id)!==String(excludeId||'')&&(String(a.patientId)===String(patientId)||String(a.userId)===String(userId)));
+  return cs.length?cs.map(a=>{const p=(patients||[]).find(x=>String(x.id)===String(a.patientId));return p?p.name:'outro paciente';}).join(', '):'';
+ }
+ function findAppts(patient,date,time){
+  return (appointments||[]).filter(a=>!a.cancelled&&String(a.patientId)===String(patient.id)&&a.date===date&&(!time||a.time===time))
+   .slice().sort((a,b)=>String(a.time).localeCompare(String(b.time)));
+ }
+ function futureAppts(patient,now){
+  const today=isoOf(new Date(now.getFullYear(),now.getMonth(),now.getDate()));
+  return (appointments||[]).filter(a=>!a.cancelled&&String(a.patientId)===String(patient.id)&&a.date>=today)
+   .slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ }
+ function parseAction(action,t,patient,nowOverride){
+  const now=nowOverride?new Date(nowOverride):new Date();
+  const dates=explicitDates(t,now),wds=weekdayOccurrences(t),times=allTimes(t);
+  const type=(consultationTypes||[])[0]||{id:'consulta',name:'Consulta',value:0};
+  const base={action,patient,typeId:type.id,typeName:type.name};
+  if(action==='encaixe'){
+   const date=dates.length?dates[0].date:(wds.length?nextWeekdayIso(now,wds[0].weekday):null);
+   if(!date)return {error:'Não entendi o dia do encaixe. Fale, por exemplo: encaixar '+patient.name.split(' ')[0]+' dia 09/01 às 10h.'};
+   if(!times.length)return {error:'Não entendi o horário do encaixe. Fale, por exemplo: encaixar '+patient.name.split(' ')[0]+' dia 09/01 às 10h.'};
+   const time=times[0].time;
+   const valueMatch=t.match(/r\$\s*(\d+(?:[.,]\d{1,2})?)/);
+   return {...base,time,weeks:1,value:valueMatch?parseFloat(valueMatch[1].replace(',','.')):(parseFloat(type.value)||0),
+    dates:[{date,time,encaixe:true,conflict:conflictFor(patient.id,currentUserId,date,time,null)}]};
+  }
+  if(action==='delete'){
+   let date=dates.length?dates[0].date:null;const time=times.length?times[0].time:null;let list=[];
+   if(date)list=findAppts(patient,date,time);
+   else if(wds.length){date=nextWeekdayIso(now,wds[0].weekday);list=findAppts(patient,date,time);
+    if(!list.length)list=futureAppts(patient,now).filter(a=>dateOfIso(a.date).getDay()===wds[0].weekday&&(!time||a.time===time)).slice(0,5);}
+   else list=futureAppts(patient,now).slice(0,8);
+   if(!list.length)return {error:'Não achei atendimento de '+patient.name+(date?' em '+formatDate(date):'')+(time?' às '+time:'')+'. Nada foi excluído. Confira o dia e tente de novo.'};
+   return {...base,time:time||list[0].time,weeks:list.length,value:0,
+    dates:list.map(a=>({date:a.date,time:a.time,apptId:a.id,paid:!!a.paid,conflict:''}))};
+  }
+  /* move */
+  const paraIdx=t.lastIndexOf(' para ');
+  let sourceDate=dates.length?dates[0].date:null,targetDate=dates.length>1?dates[1].date:null;
+  let sourceTime=null,targetTime=null;
+  for(const tm of times){if(paraIdx>=0&&tm.index>paraIdx){if(!targetTime)targetTime=tm.time;}else if(!sourceTime)sourceTime=tm.time;}
+  let list=[];
+  if(!sourceDate&&wds.length){
+   const cand=futureAppts(patient,now).filter(a=>dateOfIso(a.date).getDay()===wds[0].weekday&&(!sourceTime||a.time===sourceTime));
+   if(cand.length){sourceDate=cand[0].date;list=[cand[0]];}
+  }
+  if(!targetDate&&sourceDate&&wds.length>1){
+   const src=dateOfIso(sourceDate);const d=new Date(src);d.setDate(d.getDate()+(wds[1].weekday-src.getDay()));targetDate=isoOf(d);
+  }
+  if(!sourceDate||!targetDate)return {error:'Não entendi de qual dia para qual dia. Fale, por exemplo: mudar '+patient.name.split(' ')[0]+' do dia 12/01 para o dia 14/01 às 19h.'};
+  if(!list.length)list=findAppts(patient,sourceDate,sourceTime);
+  if(!list.length)return {error:'Não achei atendimento de '+patient.name+' em '+formatDate(sourceDate)+(sourceTime?' às '+sourceTime:'')+'. Nada foi mudado. Confira o dia e tente de novo.'};
+  return {...base,time:targetTime||list[0].time,weeks:list.length,value:0,
+   dates:list.map(a=>{const nt=targetTime||a.time;return {date:targetDate,time:nt,fromDate:a.date,fromTime:a.time,apptId:a.id,paid:!!a.paid,
+    conflict:conflictFor(patient.id,a.userId||currentUserId,targetDate,nt,a.id)};})};
+ }
  window.revVoiceParse=function(text,nowOverride){
   const original=String(text||'').trim(), t=norm(original).replace(/(\d)\s*h\s*(\d{2})/g,'$1:$2');
   const found=findPatient(original);if(found.error)return {error:found.error};
+  const action=/\bencaix/.test(t)?'encaixe':/\b(mudar|muda|transferir|transfere|remarcar|remarca|passar|passa|trocar|troca)\b/.test(t)?'move':/\b(excluir|exclui|apagar|apaga|cancelar|cancela|limpar|limpa|remover|remove|tirar|tira)\b/.test(t)?'delete':'create';
+  if(action!=='create')return parseAction(action,t,found.patient,nowOverride);
   let weekday=null;for(const k in weekdays){if(new RegExp('\\b'+k+'(?:-feira)?\\b').test(t)){weekday=weekdays[k];break;}}
   if(weekday===null)return {error:'Não entendi o dia da semana. Fale, por exemplo: toda segunda-feira.'};
   const time=parseTime(t);if(!time)return {error:'Não entendi o horário. Fale, por exemplo: às 18h ou às 18:30.'};
@@ -6737,30 +6828,66 @@ document.addEventListener('DOMContentLoaded', function() {
   if(!text){box.innerHTML='<p style="color:#b42318"><strong>Fale ou digite primeiro.</strong></p>';return;}
   parsed=revVoiceParse(text);
   if(parsed.error){box.innerHTML='<p style="color:#b42318;line-height:1.5"><strong>'+esc(parsed.error)+'</strong></p>';return;}
+  const act=parsed.action||'create';
   const conflicts=parsed.dates.filter(d=>d.conflict).length;
+  const titles={create:'Confira antes de marcar',delete:'Confira antes de excluir',move:'Confira antes de mudar',encaixe:'Confira o encaixe'};
+  const summaries={
+   create:'<strong>'+esc(parsed.patient.name)+'</strong> · toda '+weekdayNames[parsed.weekday]+' às <strong>'+parsed.time+'</strong> · <strong>'+parsed.weeks+' semana(s)</strong>'+(parsed.value?' · R$ '+parsed.value.toFixed(2).replace('.',','):''),
+   delete:'Excluir atendimento(s) de <strong>'+esc(parsed.patient.name)+'</strong>. Só exclui os que ficarem marcados, depois da confirmação.',
+   move:'Mudar atendimento(s) de <strong>'+esc(parsed.patient.name)+'</strong>. Só muda os que ficarem marcados, depois da confirmação.',
+   encaixe:'Encaixar <strong>'+esc(parsed.patient.name)+'</strong> em <strong>'+formatDate(parsed.dates[0].date)+' às '+parsed.dates[0].time+'</strong>'+(parsed.value?' · R$ '+parsed.value.toFixed(2).replace('.',','):'')+'.'};
+  const buttons={create:'✅ Confirmar e marcar selecionadas',delete:'🗑️ Confirmar e excluir selecionados',move:'🔁 Confirmar e mudar selecionados',encaixe:'📌 Confirmar encaixe'};
+  const rowMain=d=>{
+   if(act==='delete')return '❌ <strong>'+formatDate(d.date)+' às '+d.time+'</strong>'+(d.paid?'<br><small style="color:#b42318">💰 Já está como pago — confira o financeiro antes de excluir</small>':'');
+   if(act==='move')return '🔁 <strong>'+formatDate(d.fromDate)+' às '+d.fromTime+'</strong> → <strong>'+formatDate(d.date)+' às '+d.time+'</strong>'+(d.conflict?'<br><small style="color:#9a5b00">⚠️ Conflito no novo horário: já existe '+esc(d.conflict)+'</small>':'');
+   if(act==='encaixe')return '📌 <strong>'+formatDate(d.date)+' às '+d.time+'</strong>'+(d.conflict?'<br><small style="color:#9a5b00">⚠️ Esse horário já tem '+esc(d.conflict)+' — é encaixe por cima, só confirme se for isso mesmo</small>':'<br><small style="color:#16794c">Horário livre</small>');
+   return '<strong>'+formatDate(d.date)+' às '+d.time+'</strong>'+(d.conflict?'<br><small style="color:#9a5b00">⚠️ Conflito: já existe '+esc(d.conflict)+' nesse horário</small>':'');
+  };
   box.innerHTML=`<div style="background:#f7fafc;border:1.5px solid #e6edf4;border-radius:20px;padding:16px">
-   <h4 style="margin:0 0 6px;color:var(--navy)">Confira antes de marcar</h4>
-   <p style="margin:0 0 12px;line-height:1.5"><strong>${esc(parsed.patient.name)}</strong> · toda ${weekdayNames[parsed.weekday]} às <strong>${parsed.time}</strong> · <strong>${parsed.weeks} semana(s)</strong>${parsed.value?' · R$ '+parsed.value.toFixed(2).replace('.',','):''}</p>
-   ${conflicts?`<p style="background:#fff4e5;border:1px solid #f2c879;border-radius:14px;padding:11px;line-height:1.45">⚠️ <strong>${conflicts} data(s) com conflito</strong> nesse horário. Elas já vêm desmarcadas; marque só se quiser marcar mesmo assim.</p>`:''}
+   <h4 style="margin:0 0 6px;color:var(--navy)">${titles[act]}</h4>
+   <p style="margin:0 0 12px;line-height:1.5">${summaries[act]}</p>
+   ${conflicts&&act!=='encaixe'?`<p style="background:#fff4e5;border:1px solid #f2c879;border-radius:14px;padding:11px;line-height:1.45">⚠️ <strong>${conflicts} data(s) com conflito</strong> nesse horário. Elas já vêm desmarcadas; marque só se quiser fazer mesmo assim.</p>`:''}
    <div>${parsed.dates.map((d,i)=>`<label style="display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid ${d.conflict?'#f2c879':'#e6edf4'};border-radius:16px;padding:12px;margin-top:9px">
-     <input type="checkbox" class="rev-voice-date" data-i="${i}" ${d.conflict?'':'checked'} style="width:22px;height:22px">
-     <span><strong>${formatDate(d.date)} às ${d.time}</strong>${d.conflict?`<br><small style="color:#9a5b00">⚠️ Conflito: já existe ${esc(d.conflict)} nesse horário</small>`:''}</span></label>`).join('')}</div>
-   <button class="btn btn-success" style="width:100%;margin-top:16px;padding:15px" onclick="revVoiceConfirm()">✅ Confirmar e marcar selecionadas</button>
-   <p style="font-size:13px;color:#718096;text-align:center">Só marca depois deste toque. Desmarque qualquer data que não quiser.</p></div>`;
+     <input type="checkbox" class="rev-voice-date" data-i="${i}" ${(d.conflict&&act!=='encaixe')?'':'checked'} style="width:22px;height:22px">
+     <span>${rowMain(d)}</span></label>`).join('')}</div>
+   <button class="btn ${act==='delete'?'btn-danger':'btn-success'}" style="width:100%;margin-top:16px;padding:15px" onclick="revVoiceConfirm()">${buttons[act]}</button>
+   <p style="font-size:13px;color:#718096;text-align:center">Só faz depois deste toque. Desmarque o que não quiser.</p></div>`;
  };
  window.revVoiceConfirm=async function(){
   if(!parsed||parsed.error)return;
+  const act=parsed.action||'create';
   const chosen=[...document.querySelectorAll('.rev-voice-date:checked')].map(x=>parsed.dates[+x.dataset.i]);
-  if(!chosen.length){alert('Nenhuma data selecionada. Marque pelo menos uma ou feche sem marcar.');return;}
-  if(!confirm('Marcar '+chosen.length+' atendimento(s) de '+parsed.patient.name+' às '+parsed.time+'?'))return;
-  const stamp=Date.now().toString();
-  const news=chosen.map((d,i)=>({id:stamp+'_voz_'+i,patientId:parsed.patient.id,userId:currentUserId,date:d.date,time:d.time,type:parsed.typeId,typeName:parsed.typeName,value:parsed.value,notes:'Agendamento recorrente por voz',paid:false,cancelled:false,paymentMethod:'pix',isRecurrent:true}));
-  appointments=(appointments||[]).concat(news);
+  if(!chosen.length){alert('Nada selecionado. Marque pelo menos um ou feche sem fazer.');return;}
+  const asks={
+   create:'Marcar '+chosen.length+' atendimento(s) de '+parsed.patient.name+' às '+parsed.time+'?',
+   delete:'Excluir de vez '+chosen.length+' atendimento(s) de '+parsed.patient.name+'? Não tem desfazer.',
+   move:'Mudar '+chosen.length+' atendimento(s) de '+parsed.patient.name+' para '+chosen.map(d=>formatDate(d.date)+' às '+d.time).join(', ')+'?',
+   encaixe:'Encaixar '+parsed.patient.name+' em '+formatDate(chosen[0].date)+' às '+chosen[0].time+(chosen[0].conflict?' mesmo já tendo '+chosen[0].conflict+' nesse horário':'')+'?'};
+  if(!confirm(asks[act]))return;
+  let doneMsg='';
+  if(act==='delete'){
+   const ids=new Set(chosen.map(d=>String(d.apptId)));
+   appointments=(appointments||[]).filter(a=>!ids.has(String(a.id)));
+   doneMsg=chosen.length+' atendimento(s) de '+parsed.patient.name+' excluído(s) da agenda.';
+  }else if(act==='move'){
+   for(const d of chosen){const a=(appointments||[]).find(x=>String(x.id)===String(d.apptId));if(a){a.date=d.date;a.time=d.time;a.notes=((a.notes||'')+' · remarcado por voz').replace(/^ · /,'');}}
+   doneMsg=chosen.length+' atendimento(s) de '+parsed.patient.name+' mudado(s): '+chosen.map(d=>formatDate(d.date)+' às '+d.time).join(', ')+'.';
+  }else if(act==='encaixe'){
+   const d=chosen[0];
+   appointments=(appointments||[]).concat([{id:Date.now().toString()+'_voz_encaixe',patientId:parsed.patient.id,userId:currentUserId,date:d.date,time:d.time,type:parsed.typeId,typeName:parsed.typeName,value:parsed.value,notes:'Encaixe por voz',paid:false,cancelled:false,paymentMethod:'pix',isRecurrent:false}]);
+   doneMsg=parsed.patient.name+' encaixada(o) em '+formatDate(d.date)+' às '+d.time+'. 🌻';
+  }else{
+   const stamp=Date.now().toString();
+   const news=chosen.map((d,i)=>({id:stamp+'_voz_'+i,patientId:parsed.patient.id,userId:currentUserId,date:d.date,time:d.time,type:parsed.typeId,typeName:parsed.typeName,value:parsed.value,notes:'Agendamento recorrente por voz',paid:false,cancelled:false,paymentMethod:'pix',isRecurrent:true}));
+   appointments=(appointments||[]).concat(news);
+   doneMsg=news.length+' agendamento(s) de '+parsed.patient.name+' marcados na agenda. 🌻';
+  }
   await saveDataToFirebase();
   closeModal('revVoiceModal');
   try{if(typeof renderCalendar==='function')renderCalendar();}catch(e){}
   try{if(typeof updateDashboard==='function')updateDashboard();}catch(e){}
-  alert(news.length+' agendamento(s) de '+parsed.patient.name+' marcados na agenda. 🌻');
+  try{if(typeof updateFinancialSummary==='function')updateFinancialSummary();}catch(e){}
+  alert(doneMsg);
  };
 })();
 </script>
@@ -8045,5 +8172,5 @@ input,select,textarea{max-width:100%}
  setInterval(()=>{const d=$('dashboard');if(d&&d.classList.contains('active')&&$('mainSystem')&&$('mainSystem').style.display!=='none')refreshInbox();},60000);
 })();
 </script>
-<script>window.REVARA_BUILD="2026-12-31-auditoria-completa-24";</script></body>
+<script>window.REVARA_BUILD="2026-12-31-falar-agenda-acoes-25";</script></body>
 </html>
