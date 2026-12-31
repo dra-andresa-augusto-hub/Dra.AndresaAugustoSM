@@ -6110,12 +6110,14 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
  function signatures(){try{return JSON.parse(localStorage.getItem('asm_teste_assinaturas_v1')||'[]');}catch(e){return[];}}
  function sigMonth(){const e=document.getElementById('revSigMonth');return (e&&e.value)||today().slice(0,7);}
  function sigPatientId(){const e=document.getElementById('revSigPatient');return e?e.value:'';}
- function sigOfMonth(pid,month){return signatures().filter(x=>x.patientId===pid&&String(x.apptDate||x.date||'').slice(0,7)===month).sort((a,b)=>String(a.apptDate||a.date).localeCompare(String(b.apptDate||b.date)));}
+ function sigDate(x){return String(x.apptDate||x.date||'').slice(0,10);}
+ function sigOfPatient(pid){return signatures().filter(x=>String(x.patientId)===String(pid)).sort((a,b)=>(sigDate(a)+String(a.apptTime||a.time||'')).localeCompare(sigDate(b)+String(b.apptTime||b.time||'')));}
+ function sigOfMonth(pid,month){return sigOfPatient(pid).filter(x=>sigDate(x).slice(0,7)===month);}
  function signaturesHTML(){
-  const pid=sigPatientId(),month=sigMonth();
-  const list=pid?sigOfMonth(pid,month).slice().reverse():signatures().slice().reverse().slice(0,6);
+  const pid=sigPatientId();
+  const list=pid?sigOfPatient(pid).slice().reverse():signatures().slice().reverse().slice(0,6);
   if(!list.length)return empty('Nenhuma assinatura salva ainda neste teste.');
-  return list.map(x=>item(x.patientName,'Veio em '+fmt(x.apptDate||x.date)+' às '+esc(x.apptTime||x.time)+(x.therapistName?' · '+esc(x.therapistName):'')+' · assinado em '+fmt(x.date)+' às '+esc(x.time),'<img alt="Assinatura" src="'+x.image+'" style="width:110px;height:48px;object-fit:contain;background:#fff;border-radius:12px;border:1px solid #e3ebf4">')).join('');
+  return '<div style="font-weight:800;color:#0a2342;margin:2px 0 10px">Assinaturas salvas ('+list.length+')</div>'+list.map(x=>item(x.patientName,'Atendimento: '+fmt(sigDate(x))+' às '+esc(x.apptTime||x.time)+(x.therapistName?' · '+esc(x.therapistName):'')+'<br>Assinado em '+fmt(String(x.date||sigDate(x)).slice(0,10))+' às '+esc(x.time||x.apptTime||''),'<img alt="Assinatura" src="'+x.image+'" style="width:110px;height:48px;object-fit:contain;background:#fff;border-radius:12px;border:1px solid #e3ebf4">')).join('');
  }
  window.revSigMonthChange=function(){const e=document.getElementById('revVendaSignatures');if(e)e.innerHTML=signaturesHTML();};
  window.revSigPatientChange=function(){fillSelects();const e=document.getElementById('revVendaSignatures');if(e)e.innerHTML=signaturesHTML();};
@@ -6130,15 +6132,17 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
  }
  window.revVendaSigClear=function(){const c=document.getElementById('revSigCanvas');if(c)c.getContext('2d').clearRect(0,0,c.width,c.height);sigHas=false;};
  window.revVendaSigSave=async function(){
-  const select=document.getElementById('revSigAppt');const a=(appointments||[]).find(x=>x.id===select.value);
+  const select=document.getElementById('revSigAppt');const a=(appointments||[]).find(x=>String(x.id)===String(select.value));
   if(!a){alert('Escolha um atendimento para assinar.');return;}
   if(!sigHas){alert('Peça para a pessoa assinar com o dedo no quadro.');return;}
   const now=new Date();const p=patientOf(a);
   let list=signatures();
-  if(list.some(x=>x.appointmentId===a.id)){if(!confirm('Este atendimento já tem assinatura salva. Substituir pela nova?'))return;list=list.filter(x=>x.appointmentId!==a.id);}
+  if(list.some(x=>String(x.appointmentId)===String(a.id))){if(!confirm('Este atendimento já tem assinatura salva. Substituir pela nova?'))return;list=list.filter(x=>String(x.appointmentId)!==String(a.id));}
   list.push({id:'sig_'+Date.now(),appointmentId:a.id,patientId:p.id,patientName:p.name,apptDate:a.date,apptTime:a.time,therapistName:therapistOf(a),date:today(),time:pad(now.getHours())+':'+pad(now.getMinutes()),image:(()=>{const src=document.getElementById('revSigCanvas');const c=document.createElement('canvas');c.width=350;c.height=150;const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,350,150);x.drawImage(src,0,0,350,150);return c.toDataURL('image/png');})()});
   localStorage.setItem('asm_teste_assinaturas_v1',JSON.stringify(list));
   a.attendanceStatus='presente';a.confirmationStatus='confirmado';
+  const monthEl=document.getElementById('revSigMonth');if(monthEl)monthEl.value=String(a.date||today()).slice(0,7);
+  const savedList=document.getElementById('revVendaSignatures');if(savedList)savedList.innerHTML=signaturesHTML();
   if(typeof saveDataToFirebase==='function')await saveDataToFirebase();
   revVendaSigClear();if(typeof renderCalendar==='function')renderCalendar();revVendaRefresh();
   if(typeof revFinToast==='function')revFinToast('Assinatura salva e presença marcada.');
@@ -6147,24 +6151,25 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
   const pat=document.getElementById('revSigPatient');
   if(pat){const old=pat.value;const ps=(patients||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
    pat.innerHTML=ps.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('');
-   if(old&&ps.some(p=>p.id===old))pat.value=old;}
+   if(old&&ps.some(p=>String(p.id)===String(old)))pat.value=old;}
   const month=document.getElementById('revSigMonth');if(month&&!month.value)month.value=today().slice(0,7);
   const sig=document.getElementById('revSigAppt');
   if(sig){const old=sig.value;const pid=sigPatientId();const t=today();
-   const mine=(appointments||[]).filter(a=>!a.cancelled&&a.patientId===pid);
+   const mine=(appointments||[]).filter(a=>!a.cancelled&&String(a.patientId)===String(pid));
    const list=mine.filter(a=>a.date===t).sort((a,b)=>a.time.localeCompare(b.time))
      .concat(mine.filter(a=>a.date<t).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)))
      .concat(mine.filter(a=>a.date>t).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))).slice(0,40);
-   const signed=new Set(signatures().map(x=>x.appointmentId));
-   sig.innerHTML=list.length?list.map(a=>'<option value="'+a.id+'">'+fmt(a.date)+' às '+esc(a.time)+' · '+esc(therapistOf(a))+(signed.has(a.id)?' · já assinado ✓':'')+'</option>').join(''):'<option value="">Sem atendimento marcado para este paciente</option>';
-   if(old&&list.some(a=>a.id===old))sig.value=old;}
+   const signed=new Set(signatures().map(x=>String(x.appointmentId)));
+   sig.innerHTML=list.length?list.map(a=>'<option value="'+a.id+'">'+fmt(a.date)+' às '+esc(a.time)+' · '+esc(therapistOf(a))+(signed.has(String(a.id))?' · já assinado ✓':'')+'</option>').join(''):'<option value="">Sem atendimento marcado para este paciente</option>';
+   if(old&&list.some(a=>String(a.id)===String(old)))sig.value=old;}
  }
  // PDF de comprovacao mensal: todas as vezes que o paciente veio e assinou no mes.
  window.revSigPdfMonth=async function(){
-  const pid=sigPatientId(),month=sigMonth();
-  const p=(patients||[]).find(x=>x.id===pid);
+  const pid=sigPatientId();let month=sigMonth();
+  const p=(patients||[]).find(x=>String(x.id)===String(pid));
   if(!p){alert('Selecione o paciente primeiro.');return;}
-  const list=sigOfMonth(pid,month);
+  let list=sigOfMonth(pid,month);
+  if(!list.length){const all=sigOfPatient(pid);if(all.length){month=sigDate(all[all.length-1]).slice(0,7);const monthEl=document.getElementById('revSigMonth');if(monthEl)monthEl.value=month;list=sigOfMonth(pid,month);}}
   if(!list.length){alert('Nenhuma assinatura de '+p.name+' neste mês ainda.');return;}
   if(!window.jspdf){alert('Gerador de PDF ainda carregando. Tente de novo em instantes.');return;}
   const {jsPDF}=window.jspdf;const doc=new jsPDF();
@@ -6191,9 +6196,9 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
   list.forEach((x,i)=>{
    if(y>252){doc.addPage();header();y=56;}
    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(20,35,55);
-   doc.text((i+1)+'. Veio em '+fmt(x.apptDate||x.date)+' às '+(x.apptTime||x.time),14,y);
+   doc.text((i+1)+'. Atendimento em '+fmt(sigDate(x))+' às '+(x.apptTime||x.time),14,y);
    doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90,105,125);
-   doc.text((x.therapistName?'Terapeuta: '+x.therapistName+' · ':'')+'Assinado em '+fmt(x.date)+' às '+x.time,14,y+6);
+   doc.text((x.therapistName?'Terapeuta: '+x.therapistName+' · ':'')+'Assinado em '+fmt(String(x.date||sigDate(x)).slice(0,10))+' às '+(x.time||x.apptTime||''),14,y+6);
    try{doc.addImage(x.image,'PNG',132,y-8,62,27);}catch(e){}
    doc.setDrawColor(220,228,238);doc.setLineWidth(.4);doc.line(14,y+22,196,y+22);
    y+=30;
