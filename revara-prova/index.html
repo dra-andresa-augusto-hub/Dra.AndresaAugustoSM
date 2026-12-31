@@ -6831,5 +6831,19 @@ document.addEventListener('DOMContentLoaded', function() {
  document.addEventListener('DOMContentLoaded',()=>{ensureUI();});
 })();
 </script>
-<script>window.REVARA_BUILD="2026-12-31-pacientes-arquivar-10";</script></body>
+
+<style>
+/* REVARA_FINANCEIRO_SEM_BOLAS_V1 — Andresa 31/12: caixinhas de valores suaves, sem bolas aleatórias */
+.summary-card:before,.rev-fin-card:before,.rev-fin-card:after,.rev-venda-stat:before,.rev-venda-stat:after{content:none!important;display:none!important}
+.summary-card,.rev-fin-card,.rev-venda-stat{background:#fff!important;border:1px solid #e3eaf2!important;border-top:3px solid #c9a227!important;border-radius:22px!important;box-shadow:0 8px 22px rgba(10,35,66,.06)!important;position:relative;overflow:hidden}
+.summary-card.green,.summary-card.red,.summary-card.blue,.summary-card.purple,.summary-card.gold,.summary-card.birthday-card{background:#fff!important;background-image:none!important}
+.summary-card.green,.rev-fin-card.entrou{border-top-color:#2e8b62!important}
+.summary-card.red,.rev-fin-card.saiu{border-top-color:#c0504a!important}
+.summary-card.blue,.rev-fin-card.saldo{border-top-color:#173a5e!important}
+.summary-card.purple,.summary-card.gold,.rev-fin-card.guardado{border-top-color:#c9a227!important}
+.summary-card h3,.rev-fin-card strong,.rev-venda-stat strong{color:#173a5e!important}
+.summary-card p,.rev-fin-card small,.rev-venda-stat small{color:#7a8a9c!important}
+.rev-fin-card span{color:#8a99ab!important}
+</style>
+<script>window.REVARA_BUILD="2026-12-31-financeiro-sem-bolas-11";</script></body>
 </html>
