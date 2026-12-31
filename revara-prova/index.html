@@ -3454,6 +3454,9 @@ async function addEvolution() {
   }
 
  const now = new Date();
+const _evoUser=(typeof clinicUsers!=='undefined'&&Array.isArray(clinicUsers)?clinicUsers.find(u=>u.id===currentUserId):null)||{};
+const _evoUserName=_evoUser.name||(config&&config.name)||document.getElementById('currentUserName')?.textContent||'';
+const _evoUserRegistry=_evoUser.registry||(config&&config.registry)||document.getElementById('currentUserRegistry')?.textContent||'';
 const existing = getPatientEvolutionBySession(currentEvolutionSession);
 
 if (existing) {
@@ -3461,8 +3464,8 @@ if (existing) {
     existing.text = text;
     existing.time = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     existing.userId = currentUserId;
-    existing.userName = currentUserName;
-    existing.userRegistry = currentUserRegistry;
+    existing.userName = _evoUserName;
+    existing.userRegistry = _evoUserRegistry;
 } else {
     evolutions.push({
         id: Date.now().toString(),
@@ -3472,8 +3475,8 @@ if (existing) {
         time: now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
         text: text,
         userId: currentUserId,
-        userName: currentUserName,
-        userRegistry: currentUserRegistry
+        userName: _evoUserName,
+        userRegistry: _evoUserRegistry
     });
 }
   await saveDataToFirebase();
@@ -8042,5 +8045,5 @@ input,select,textarea{max-width:100%}
  setInterval(()=>{const d=$('dashboard');if(d&&d.classList.contains('active')&&$('mainSystem')&&$('mainSystem').style.display!=='none')refreshInbox();},60000);
 })();
 </script>
-<script>window.REVARA_BUILD="2026-12-31-usuarios-10-2-23";</script></body>
+<script>window.REVARA_BUILD="2026-12-31-auditoria-completa-24";</script></body>
 </html>
