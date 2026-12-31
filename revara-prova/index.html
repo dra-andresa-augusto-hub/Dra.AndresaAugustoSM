@@ -6969,15 +6969,15 @@ document.addEventListener('DOMContentLoaded', function() {
   const conflicts=parsed.dates.filter(d=>d.conflict).length;
   const titles={create:'Confira antes de marcar',delete:'Confira antes de excluir',move:'Confira antes de mudar',encaixe:'Confira o encaixe'};
   const summaries={
-   create:'<strong>'+esc(parsed.patient.name)+'</strong> · toda '+weekdayNames[parsed.weekday]+' às <strong>'+parsed.time+'</strong> · <strong>'+parsed.weeks+' semana(s)</strong>'+(parsed.value?' · R$ '+parsed.value.toFixed(2).replace('.',','):''),
-   delete:'Excluir <strong>'+parsed.dates.length+' agendamento(s) '+esc(parsed.scopeLabel||('de '+parsed.patient.name))+'</strong>. Confira a lista: só exclui os marcados, depois de apertar os botões de confirmação.',
-   move:'Mudar atendimento(s) de <strong>'+esc(parsed.patient.name)+'</strong>. Só muda os que ficarem marcados, depois da confirmação.',
-   encaixe:'Encaixar <strong>'+esc(parsed.patient.name)+'</strong> em <strong>'+formatDate(parsed.dates[0].date)+' às '+parsed.dates[0].time+'</strong>'+(parsed.value?' · R$ '+parsed.value.toFixed(2).replace('.',','):'')+'.'};
-  const buttons={create:'✅ Confirmar e marcar selecionadas',delete:'🗑️ Confirmar e excluir selecionados',move:'🔁 Confirmar e mudar selecionados',encaixe:'📌 Confirmar encaixe'};
+   create:'<strong>'+esc(parsed.patient.name)+'</strong> · toda '+weekdayNames[parsed.weekday]+' às <strong>'+parsed.time+'</strong> · <strong>'+parsed.weeks+' semana(s)</strong>'+(parsed.value?' · R$ '+parsed.value.toFixed(2).replace('.',','):'')+'. Confira as datas e aperte <strong>Agendar</strong>.',
+   delete:'Excluir <strong>'+parsed.dates.length+' agendamento(s) '+esc(parsed.scopeLabel||('de '+parsed.patient.name))+'</strong>. Confira as datas: só exclui os marcados, quando apertar <strong>Excluir</strong>.',
+   move:'Mudar atendimento(s) de <strong>'+esc(parsed.patient.name)+'</strong>. Confira as datas: só muda os marcados, quando apertar <strong>Mudar</strong>.',
+   encaixe:'Encaixar <strong>'+esc(parsed.patient.name)+'</strong> em <strong>'+formatDate(parsed.dates[0].date)+' às '+parsed.dates[0].time+'</strong>'+(parsed.value?' · R$ '+parsed.value.toFixed(2).replace('.',','):'')+'. Confira e aperte <strong>Encaixar</strong>.'};
+  const buttons={create:'Agendar',delete:'Excluir',move:'Mudar',encaixe:'Encaixar'};
   const rowMain=d=>{
    if(act==='delete')return '❌ <strong>'+formatDate(d.date)+' às '+d.time+'</strong>'+(d.patientName?' · '+esc(d.patientName):'')+(d.cancelled?'<br><small>Já estava cancelado</small>':'')+(d.paid?'<br><small style="color:#b42318">💰 Já está como pago — confira o financeiro antes de excluir</small>':'');
    if(act==='move')return '🔁 <strong>'+formatDate(d.fromDate)+' às '+d.fromTime+'</strong> → <strong>'+formatDate(d.date)+' às '+d.time+'</strong>'+(d.conflict?'<br><small style="color:#9a5b00">⚠️ Conflito no novo horário: já existe '+esc(d.conflict)+'</small>':'');
-   if(act==='encaixe')return '📌 <strong>'+formatDate(d.date)+' às '+d.time+'</strong>'+(d.conflict?'<br><small style="color:#9a5b00">⚠️ Esse horário já tem '+esc(d.conflict)+' — é encaixe por cima, só confirme se for isso mesmo</small>':'<br><small style="color:#16794c">Horário livre</small>');
+   if(act==='encaixe')return '📌 <strong>'+formatDate(d.date)+' às '+d.time+'</strong>'+(d.conflict?'<br><small style="color:#9a5b00">⚠️ Esse horário já tem '+esc(d.conflict)+' — é encaixe por cima, só aperte Encaixar se for isso mesmo</small>':'<br><small style="color:#16794c">Horário livre</small>');
    return '<strong>'+formatDate(d.date)+' às '+d.time+'</strong>'+(d.conflict?'<br><small style="color:#9a5b00">⚠️ Conflito: já existe '+esc(d.conflict)+' nesse horário</small>':'');
   };
   box.innerHTML=`<div style="background:#f7fafc;border:1.5px solid #e6edf4;border-radius:20px;padding:16px">
@@ -6988,8 +6988,7 @@ document.addEventListener('DOMContentLoaded', function() {
    <div style="max-height:46vh;overflow:auto;padding-right:2px">${parsed.dates.map((d,i)=>`<label style="display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid ${d.conflict?'#f2c879':'#e6edf4'};border-radius:16px;padding:12px;margin-top:9px">
      <input type="checkbox" class="rev-voice-date" data-i="${i}" ${(d.conflict&&act!=='encaixe')?'':'checked'} style="width:22px;height:22px">
      <span>${rowMain(d)}</span></label>`).join('')}</div>
-   ${parsed.strong?`<div style="background:#fff5f4;border:1.5px solid #f3d2cf;border-radius:16px;padding:14px;margin-top:14px"><div style="font-weight:800;color:#b42318">Confirmação: aperte o botão abaixo para liberar a exclusão</div><button type="button" id="revVoiceUnlockBtn" class="btn btn-danger" style="width:100%;margin-top:12px;padding:15px" onclick="this.dataset.unlocked='1';this.disabled=true;this.textContent='Exclusão liberada ✓';document.getElementById('revVoiceConfirmBtn').disabled=false">Liberar exclusão</button></div>`:''}
-   <button id="revVoiceConfirmBtn" ${parsed.strong?'disabled':''} class="btn ${act==='delete'?'btn-danger':'btn-success'}" style="width:100%;margin-top:16px;padding:15px" onclick="revVoiceConfirm()">${buttons[act]}</button>
+   <button id="revVoiceConfirmBtn" class="btn ${act==='delete'?'btn-danger':'btn-success'}" style="width:100%;margin-top:16px;padding:15px;font-size:17px" onclick="revVoiceConfirm()">${buttons[act]}</button>
    <p style="font-size:13px;color:#718096;text-align:center">Só faz depois deste toque. Desmarque o que não quiser.</p></div>`;
  };
  window.revVoiceConfirm=async function(){
@@ -6997,13 +6996,6 @@ document.addEventListener('DOMContentLoaded', function() {
   const act=parsed.action||'create';
   const chosen=[...document.querySelectorAll('.rev-voice-date:checked')].map(x=>parsed.dates[+x.dataset.i]);
   if(!chosen.length){alert('Nada selecionado. Marque pelo menos um ou feche sem fazer.');return;}
-  if(parsed.strong){const unlock=document.getElementById('revVoiceUnlockBtn');if(!unlock||unlock.dataset.unlocked!=='1'){alert('Aperte o botão Liberar exclusão para confirmar. Nada foi excluído.');return;}}
-  const asks={
-   create:'Marcar '+chosen.length+' atendimento(s) de '+parsed.patient.name+' às '+parsed.time+'?',
-   delete:'Excluir de vez '+chosen.length+' agendamento(s) '+(parsed.scopeLabel||('de '+parsed.patient.name))+'? Não tem desfazer.',
-   move:'Mudar '+chosen.length+' atendimento(s) de '+parsed.patient.name+' para '+chosen.map(d=>formatDate(d.date)+' às '+d.time).join(', ')+'?',
-   encaixe:'Encaixar '+parsed.patient.name+' em '+formatDate(chosen[0].date)+' às '+chosen[0].time+(chosen[0].conflict?' mesmo já tendo '+chosen[0].conflict+' nesse horário':'')+'?'};
-  if(!confirm(asks[act]))return;
   let doneMsg='';
   if(act==='delete'){
    const ids=new Set(chosen.map(d=>String(d.apptId)));
@@ -8565,7 +8557,7 @@ tbody tr:hover{background:#f7f9fd}
 #appointmentModal #btnDeleteAppt:hover{background:#fdecea!important;color:#b42318!important}
 @media(max-width:520px){#appointmentModal .whatsapp-actions,#appointmentModal .rev-appt-actions{grid-template-columns:1fr 1fr}}
 </style>
-<!-- REVARA_EXCLUIR_MASSA_SO_BOTOES_V1 -->
-<!-- build 2026-12-31-excluir-massa-so-botoes-39 -->
+<!-- REVARA_FALAR_AGENDA_BOTAO_ACAO_V1 -->
+<!-- build 2026-12-31-falar-agenda-botao-acao-40 -->
 </body>
 </html>
