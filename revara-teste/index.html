@@ -584,6 +584,9 @@ td{padding:13px 14px}
 
 
 
+
+
+
 /* VENDA-START */
 .rev-venda{margin:18px 0 24px;display:grid;gap:16px}
 .rev-venda-hero{background:linear-gradient(145deg,var(--navy),#16406f);color:#fff;border-radius:32px;padding:24px;border:1px solid rgba(201,162,39,.6);box-shadow:0 18px 38px rgba(10,35,66,.18)}
@@ -725,12 +728,12 @@ td{padding:13px 14px}
 <!-- VENDA-PANEL-START -->
       <div class="rev-venda" id="revVendaPanel">
         <div class="rev-venda-hero"><h3>Central de relacionamento</h3><p>Confirmação no WhatsApp, assinatura de presença, quem precisa de atenção, quem deve e o plano do paciente conversando com a agenda. Tudo em dados fictícios neste teste.</p></div>
-        <div class="rev-venda-card wide"><h4>Próximos atendimentos — lembrar e confirmar</h4><p>Um toque abre o WhatsApp com a mensagem pronta. Quando a pessoa responder, marque confirmado aqui e fica na agenda.</p><div class="rev-venda-list" id="revVendaUpcoming"></div></div>
+        <div class="rev-venda-card wide"><h4>Próximos atendimentos — lembrar e confirmar</h4><p>Um toque abre o WhatsApp com a confirmação original do agendamento: empresa/local, data, horário, valor e Pix. Quando a pessoa responder, marque confirmado aqui e fica na agenda.</p><div class="rev-venda-list" id="revVendaUpcoming"></div></div>
         <div class="rev-venda-grid">
           <div class="rev-venda-card"><h4>Quem faltou</h4><p>Para chamar de volta sem caçar na agenda.</p><div class="rev-venda-list" id="revVendaMissed"></div></div>
           <div class="rev-venda-card"><h4>Sumiu há 30 dias ou mais</h4><p>Sem atendimento recente e sem retorno marcado.</p><div class="rev-venda-list" id="revVendaGone"></div></div>
           <div class="rev-venda-card"><h4>Aniversariantes</h4><p>Hoje e nos próximos 30 dias, para mandar parabéns.</p><div class="rev-venda-list" id="revVendaBirthdays"></div></div>
-          <div class="rev-venda-card"><h4>Quem deve</h4><p>Atendimentos passados ainda não recebidos.</p><div class="rev-venda-list" id="revVendaDebt"></div></div>
+          <div class="rev-venda-card"><h4>Quem deve</h4><p>Atendimentos passados ainda não recebidos, já agrupados por paciente com a cobrança original.</p><div class="rev-venda-list" id="revVendaDebt"></div></div>
         </div>
         <div class="rev-venda-card wide"><h4>Previsão do mês</h4><p>Recebido, a receber dos atendimentos marcados e previsão total do mês.</p><div id="revVendaForecast"></div></div>
         <div class="rev-venda-grid">
@@ -751,6 +754,7 @@ td{padding:13px 14px}
         </div>
       </div>
       <!-- VENDA-PANEL-END -->
+
 
     <div style="max-width:200px">
       <input type="month" id="dashboardMonth" onchange="if(window.updateDashboard){updateDashboard()} if(window.renderCharts){renderCharts()}" />
@@ -5918,6 +5922,9 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
 
 
 
+
+
+
 <!-- VENDA-JS-START -->
 <script>
 (function(){
@@ -5956,12 +5963,14 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
  function upcomingHTML(){
   const list=(appointments||[]).filter(a=>!a.cancelled&&a.date>=today()&&a.attendanceStatus!=='reagendado').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,8);
   if(!list.length)return empty('Nenhum atendimento próximo marcado.');
-  return list.map(a=>{const p=patientOf(a);const text='Olá, '+firstName(p.name)+'! Aqui é da '+clinicName()+'. Passando para lembrar do seu atendimento '+fmt(a.date)+' às '+a.time+' com '+therapistOf(a)+'. Você confirma sua presença? Se precisar remarcar, me avise por aqui. Obrigada!';
+  return list.map(a=>{const p=patientOf(a);
    const status=a.confirmationStatus==='confirmado'?'<br><strong style="color:#1f7a4d">Confirmado</strong>':'<br>Aguardando confirmação';
    return item(p.name,fmt(a.date)+' às '+esc(a.time)+' · '+esc(a.typeName||a.type||'Atendimento')+' · '+esc(therapistOf(a))+status,
-   '<a class="rev-venda-btn wa" target="_blank" rel="noopener" href="'+waLink(p,text)+'">Lembrar no WhatsApp</a><button class="rev-venda-btn" onclick="revVendaConfirm(\''+a.id+'\')">Marcar confirmado</button>');}).join('');
+   '<button class="rev-venda-btn wa" onclick="revVendaAppointmentWhatsApp(\''+a.id+'\')">📱 WhatsApp</button><button class="rev-venda-btn" onclick="revVendaConfirm(\''+a.id+'\')">Marcar confirmado</button>');}).join('');
  }
  window.revVendaConfirm=async function(id){const a=appointments.find(x=>x.id===id);if(!a)return;a.confirmationStatus='confirmado';if(typeof saveDataToFirebase==='function')await saveDataToFirebase();if(typeof renderCalendar==='function')renderCalendar();revVendaRefresh();if(typeof revFinToast==='function')revFinToast('Presença confirmada na agenda.');};
+ // Atalho do dashboard usando a função e o texto originais do agendamento, sem reescrever a mensagem.
+ window.revVendaAppointmentWhatsApp=function(id){const old=currentApptId;currentApptId=id;try{sendAppointmentWhatsApp();}finally{currentApptId=old;}};
  function missedHTML(){
   const list=(appointments||[]).filter(a=>!a.cancelled&&['absent_justified','absent_unjustified'].includes(a.attendanceStatus)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
   if(!list.length)return empty('Nenhuma falta registrada.');
@@ -5985,19 +5994,21 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
   (patients||[]).forEach(p=>{if(!p.birthDate)return;const b=parseDate(p.birthDate);let next=new Date(now.getFullYear(),b.getMonth(),b.getDate());if(iso(next)<today())next=new Date(now.getFullYear()+1,b.getMonth(),b.getDate());const days=Math.round((parseDate(iso(next))-parseDate(today()))/86400000);if(days<=30)rows.push({p,next,days});});
   rows.sort((a,b)=>a.days-b.days);
   if(!rows.length)return empty('Nenhum aniversário nos próximos 30 dias.');
-  return rows.map(({p,next,days})=>{const text='Parabéns, '+firstName(p.name)+'! A equipe da '+clinicName()+' deseja um ano de muita saúde e movimento. Feliz aniversário!';
-   return item(p.name,(days===0?'Hoje':days===1?'Amanhã':'Em '+days+' dias')+' · '+fmt(iso(next)),'<a class="rev-venda-btn wa" target="_blank" rel="noopener" href="'+waLink(p,text)+'">Parabenizar</a>');}).join('');
+  return rows.map(({p,next,days})=>{
+   return item(p.name,(days===0?'Hoje':days===1?'Amanhã':'Em '+days+' dias')+' · '+fmt(iso(next)),'<button class="rev-venda-btn wa" onclick="sendBirthdayMessage(\''+p.id+'\')">📱 Parabéns</button>');}).join('');
  }
  function debtRows(){
   const map={};
-  (appointments||[]).filter(a=>!a.cancelled&&!a.paid&&a.date<today()&&a.attendanceStatus!=='absent_unjustified'&&a.attendanceStatus!=='absent_justified').forEach(a=>{const p=patientOf(a);if(!map[p.id])map[p.id]={p,total:0,count:0,last:a.date};map[p.id].total+=parseFloat(a.value||0);map[p.id].count++;if(a.date>map[p.id].last)map[p.id].last=a.date;});
+  (appointments||[]).filter(a=>!a.cancelled&&!a.paid&&a.date<today()&&a.attendanceStatus!=='absent_unjustified'&&a.attendanceStatus!=='absent_justified').forEach(a=>{const p=patientOf(a);if(!map[p.id])map[p.id]={p,total:0,count:0,last:a.date,ids:[]};map[p.id].ids.push(a.id);map[p.id].total+=parseFloat(a.value||0);map[p.id].count++;if(a.date>map[p.id].last)map[p.id].last=a.date;});
   return Object.values(map).sort((a,b)=>b.total-a.total);
  }
  function debtHTML(){
   const rows=debtRows();if(!rows.length)return empty('Ninguém devendo atendimento passado.');
-  return rows.map(({p,total,count,last})=>{const text='Olá, '+firstName(p.name)+'! Passando com carinho para lembrar do valor em aberto de '+money(total)+' referente a '+count+' atendimento(s). Se já pagou, desconsidere. Obrigada!';
-   return item(p.name,money(total)+' · '+count+' atendimento(s) · último '+fmt(last),'<a class="rev-venda-btn wa" target="_blank" rel="noopener" href="'+waLink(p,text)+'">Cobrar com carinho</a>');}).join('');
+  return rows.map(({p,total,count,last,ids})=>{
+   return item(p.name,money(total)+' · '+count+' atendimento(s) · último '+fmt(last),'<button class="rev-venda-btn wa" onclick="revVendaDebtWhatsApp(\''+ids.join(',')+'\')">📱 Cobrar</button>');}).join('');
  }
+ // Atalho automático do dashboard: seleciona todos os abertos do paciente e chama a cobrança original, com o texto dela intacto.
+ window.revVendaDebtWhatsApp=function(idsCsv){const old=new Set(selectedFinancial);selectedFinancial.clear();String(idsCsv||'').split(',').filter(Boolean).forEach(id=>selectedFinancial.add(id));try{sendSelectedPendingWhatsApp();}finally{selectedFinancial.clear();old.forEach(id=>selectedFinancial.add(id));}};
  function forecastHTML(){
   const month=today().slice(0,7);
   const mine=(appointments||[]).filter(a=>!a.cancelled&&a.date&&a.date.startsWith(month));
