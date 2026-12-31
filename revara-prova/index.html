@@ -1011,6 +1011,7 @@ td{padding:13px 14px}
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button class="btn btn-primary" onclick="openAppointmentModal()">+ Novo Agendamento</button>
           <button class="btn btn-success" onclick="openRecurrenceModal()">🔄 Recorrência</button>
+          <button class="btn btn-primary" id="btnFalarAgenda" onclick="revVoiceOpen()">🎙️ Falar agenda</button>
           <button class="btn btn-danger" onclick="openCancelRecurrenceModal()">❌ Cancelar Recorrência</button>
           <button class="btn btn-excel" onclick="exportAgendaExcel()">📊 Excel</button>
           <button class="btn btn-pdf" onclick="exportAgendaPDF()">📕 PDF</button>
@@ -6514,5 +6515,148 @@ document.addEventListener('DOMContentLoaded', function() {
  setInterval(()=>{if(document.getElementById('carneleao')?.classList.contains('active')&&!document.getElementById('revReceitaList')?.children.length)revReceitaRefresh();},2500);
 })();
 </script>
-<script>window.REVARA_BUILD="2026-12-31-carne-leao-aba-8";</script></body>
+
+<script>
+/* REVARA_FALAR_AGENDA_V1 — falar/ditar recorrência, prévia e confirmação antes de marcar */
+(function(){
+ const $=id=>document.getElementById(id);
+ const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+ const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const words={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,vinte_e_um:21,vinte_e_dois:22,vinte_e_tres:23,vinte_e_quatro:24};
+ const num=t=>{t=norm(t).replace(/ /g,'_');return /^\d+$/.test(t)?parseInt(t,10):(words[t]||null);};
+ const weekdays={domingo:0,segunda:1,terca:2,quarta:3,quinta:4,sexta:5,sabado:6};
+ const weekdayNames=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+ let parsed=null, recognition=null;
+
+ function ensureModal(){
+  if($('revVoiceModal'))return;
+  const d=document.createElement('div');d.className='modal';d.id='revVoiceModal';
+  d.innerHTML=`<div class="modal-content" style="max-width:680px">
+   <div class="modal-header"><h3>🎙️ Falar agenda</h3><button class="close-btn" onclick="closeModal('revVoiceModal')">&times;</button></div>
+   <p style="color:#52657a;line-height:1.5">Fale ou digite, por exemplo: <strong>“Renata toda segunda-feira às 18h durante 8 semanas”</strong>. Nada é marcado antes de você conferir a prévia e confirmar.</p>
+   <div class="form-group"><label>O que você quer marcar?</label>
+   <textarea id="revVoiceText" rows="3" style="width:100%;font-size:18px;padding:14px;border-radius:16px" placeholder="Ex.: Renata toda segunda às 18h por 8 semanas"></textarea>
+   <p id="revVoiceHint" style="font-size:13px;color:#718096;margin-top:7px">No iPhone, se o botão Falar não abrir o microfone, toque no campo e use o microfone 🎤 do teclado.</p></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+     <button class="btn btn-primary" id="revVoiceMic" onclick="revVoiceListen()">🎙️ Falar</button>
+     <button class="btn btn-success" onclick="revVoicePreview()">Ver prévia</button>
+     <button class="btn" onclick="revVoiceClear()">Limpar</button>
+   </div>
+   <div id="revVoiceResult"></div>
+  </div>`;
+  document.body.appendChild(d);
+ }
+ window.revVoiceOpen=function(){ensureModal();$('revVoiceModal').classList.add('active');setTimeout(()=>$('revVoiceText').focus(),80);};
+ window.revVoiceClear=function(){ensureModal();$('revVoiceText').value='';$('revVoiceResult').innerHTML='';parsed=null;};
+ window.revVoiceListen=function(){
+  ensureModal();const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$('revVoiceHint').innerHTML='<strong>Neste aparelho, toque no campo e use o microfone 🎤 do teclado do iPhone.</strong> Depois toque em Ver prévia.';$('revVoiceText').focus();return;}
+  try{
+   if(recognition){recognition.stop();recognition=null;$('revVoiceMic').textContent='🎙️ Falar';return;}
+   recognition=new SR();recognition.lang='pt-BR';recognition.interimResults=true;recognition.continuous=false;
+   $('revVoiceMic').textContent='⏹️ Parar · ouvindo…';
+   recognition.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;$('revVoiceText').value=t;};
+   recognition.onerror=()=>{$('revVoiceHint').innerHTML='<strong>Não consegui ouvir aqui. Toque no campo e use o microfone 🎤 do teclado.</strong>';};
+   recognition.onend=()=>{recognition=null;$('revVoiceMic').textContent='🎙️ Falar';if($('revVoiceText').value.trim())revVoicePreview();};
+   recognition.start();
+  }catch(e){$('revVoiceText').focus();}
+ };
+
+ function findPatient(text){
+  const t=' '+norm(text)+' ';
+  const matches=(patients||[]).map(p=>{
+    const full=norm(p.name), first=full.split(' ')[0];
+    let score=0;if(full&&t.includes(' '+full+' '))score=100+full.length;else if(first&&first.length>2&&!['paciente','dona','senhor','senhora','doutor','doutora'].includes(first)&&t.includes(' '+first+' '))score=first.length;
+    return {p,score};
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  if(!matches.length)return {error:'Não encontrei esse paciente no cadastro. Confira o nome ou cadastre o paciente antes.'};
+  const top=matches.filter(x=>x.score===matches[0].score);
+  if(top.length>1)return {error:'Achei mais de um paciente com esse nome: '+top.map(x=>x.p.name).join(', ')+'. Fale o nome completo.'};
+  return {patient:matches[0].p};
+ }
+ function parseTime(t){
+  let m=t.match(/\b([01]?\d|2[0-3])\s*[:h]\s*([0-5]\d)?\b/); // 18h, 18:30, 18h30
+  if(m)return String(+m[1]).padStart(2,'0')+':'+String(m[2]||'00').padStart(2,'0');
+  m=t.match(/\b(?:as|a|para)\s+(\d{1,2})\s*(?:horas?|hrs?)?\b/);
+  if(m&&+m[1]<=23)return String(+m[1]).padStart(2,'0')+':00';
+  m=t.match(/\b(?:(?:as|a)\s+)?(vinte_e_[a-z]+|dezesseis|dezessete|dezoito|dezenove|quinze|catorze|quatorze|treze|doze|onze|dez|nove|oito|sete|seis|cinco|quatro|tres|duas|dois|uma|um)(?:\s+e\s+(meia|quinze|trinta|quarenta_e_cinco))?(?:\s+horas?)?\b/);
+  if(m){const h=num(m[1]);if(h!=null&&h<=23){const min=m[2]==='meia'||m[2]==='trinta'?30:m[2]==='quinze'?15:m[2]==='quarenta_e_cinco'?45:0;return String(h).padStart(2,'0')+':'+String(min).padStart(2,'0');}}
+  return null;
+ }
+ function parseWeeks(t){
+  let m=t.match(/\b(\d+|vinte_e_[a-z]+|[a-z]+)\s*(?:semanas?|vezes|atendimentos?|sessoes?)\b/);
+  if(m){const n=num(m[1]);if(n)return Math.min(n,104);}
+  if(/\btod[ao]s?\b/.test(t))return 4;
+  return 1;
+ }
+ function parseStart(t,weekday,now){
+  let base=null,m=t.match(/\b(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?\b/);
+  if(m){let y=m[3]?+m[3]:now.getFullYear();if(y<100)y+=2000;base=new Date(y,+m[2]-1,+m[1]);}
+  else{
+   const months={janeiro:0,fevereiro:1,marco:2,abril:3,maio:4,junho:5,julho:6,agosto:7,setembro:8,outubro:9,novembro:10,dezembro:11};
+   m=t.match(/\bdia\s+(\d{1,2})\s+de\s+(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)(?:\s+de\s+(\d{4}))?\b/);
+   if(m)base=new Date(m[3]?+m[3]:now.getFullYear(),months[m[2]],+m[1]);
+  }
+  if(!base){base=new Date(now.getFullYear(),now.getMonth(),now.getDate());}
+  // próxima data nesse dia da semana, a partir da base (hoje só se ainda não passou o horário é tratado no preview)
+  let add=(weekday-base.getDay()+7)%7;
+  base.setDate(base.getDate()+add);
+  return base;
+ }
+ window.revVoiceParse=function(text,nowOverride){
+  const original=String(text||'').trim(), t=norm(original).replace(/(\d)\s*h\s*(\d{2})/g,'$1:$2');
+  const found=findPatient(original);if(found.error)return {error:found.error};
+  let weekday=null;for(const k in weekdays){if(new RegExp('\\b'+k+'(?:-feira)?\\b').test(t)){weekday=weekdays[k];break;}}
+  if(weekday===null)return {error:'Não entendi o dia da semana. Fale, por exemplo: toda segunda-feira.'};
+  const time=parseTime(t);if(!time)return {error:'Não entendi o horário. Fale, por exemplo: às 18h ou às 18:30.'};
+  const weeks=parseWeeks(t);
+  const now=nowOverride?new Date(nowOverride):new Date();
+  let start=parseStart(t,weekday,now);
+  // se a primeira data é hoje e o horário já passou, começa na semana seguinte
+  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(start.getTime()===today.getTime()){const [hh,mm]=time.split(':').map(Number);if(hh*60+mm<=now.getHours()*60+now.getMinutes())start.setDate(start.getDate()+7);}
+  const valueMatch=t.match(/r\$\s*(\d+(?:[.,]\d{1,2})?)/);
+  const type=(consultationTypes||[])[0]||{id:'consulta',name:'Consulta',value:0};
+  const dates=[];
+  for(let i=0;i<weeks;i++){
+   const d=new Date(start);d.setDate(d.getDate()+i*7);
+   const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+   const conflicts=(appointments||[]).filter(a=>!a.cancelled&&a.date===iso&&a.time===time&&(String(a.patientId)===String(found.patient.id)||String(a.userId)===String(currentUserId)));
+   dates.push({date:iso,time,conflict:conflicts.length?conflicts.map(a=>{const p=(patients||[]).find(x=>String(x.id)===String(a.patientId));return p?p.name:'outro paciente';}).join(', '):''});
+  }
+  return {patient:found.patient,weekday,time,weeks,dates,value:valueMatch?parseFloat(valueMatch[1].replace(',','.')):(parseFloat(type.value)||0),typeId:type.id,typeName:type.name};
+ };
+ window.revVoicePreview=function(){
+  ensureModal();const text=$('revVoiceText').value.trim(),box=$('revVoiceResult');
+  if(!text){box.innerHTML='<p style="color:#b42318"><strong>Fale ou digite primeiro.</strong></p>';return;}
+  parsed=revVoiceParse(text);
+  if(parsed.error){box.innerHTML='<p style="color:#b42318;line-height:1.5"><strong>'+esc(parsed.error)+'</strong></p>';return;}
+  const conflicts=parsed.dates.filter(d=>d.conflict).length;
+  box.innerHTML=`<div style="background:#f7fafc;border:1.5px solid #e6edf4;border-radius:20px;padding:16px">
+   <h4 style="margin:0 0 6px;color:var(--navy)">Confira antes de marcar</h4>
+   <p style="margin:0 0 12px;line-height:1.5"><strong>${esc(parsed.patient.name)}</strong> · toda ${weekdayNames[parsed.weekday]} às <strong>${parsed.time}</strong> · <strong>${parsed.weeks} semana(s)</strong>${parsed.value?' · R$ '+parsed.value.toFixed(2).replace('.',','):''}</p>
+   ${conflicts?`<p style="background:#fff4e5;border:1px solid #f2c879;border-radius:14px;padding:11px;line-height:1.45">⚠️ <strong>${conflicts} data(s) com conflito</strong> nesse horário. Elas já vêm desmarcadas; marque só se quiser marcar mesmo assim.</p>`:''}
+   <div>${parsed.dates.map((d,i)=>`<label style="display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid ${d.conflict?'#f2c879':'#e6edf4'};border-radius:16px;padding:12px;margin-top:9px">
+     <input type="checkbox" class="rev-voice-date" data-i="${i}" ${d.conflict?'':'checked'} style="width:22px;height:22px">
+     <span><strong>${formatDate(d.date)} às ${d.time}</strong>${d.conflict?`<br><small style="color:#9a5b00">⚠️ Conflito: já existe ${esc(d.conflict)} nesse horário</small>`:''}</span></label>`).join('')}</div>
+   <button class="btn btn-success" style="width:100%;margin-top:16px;padding:15px" onclick="revVoiceConfirm()">✅ Confirmar e marcar selecionadas</button>
+   <p style="font-size:13px;color:#718096;text-align:center">Só marca depois deste toque. Desmarque qualquer data que não quiser.</p></div>`;
+ };
+ window.revVoiceConfirm=async function(){
+  if(!parsed||parsed.error)return;
+  const chosen=[...document.querySelectorAll('.rev-voice-date:checked')].map(x=>parsed.dates[+x.dataset.i]);
+  if(!chosen.length){alert('Nenhuma data selecionada. Marque pelo menos uma ou feche sem marcar.');return;}
+  if(!confirm('Marcar '+chosen.length+' atendimento(s) de '+parsed.patient.name+' às '+parsed.time+'?'))return;
+  const stamp=Date.now().toString();
+  const news=chosen.map((d,i)=>({id:stamp+'_voz_'+i,patientId:parsed.patient.id,userId:currentUserId,date:d.date,time:d.time,type:parsed.typeId,typeName:parsed.typeName,value:parsed.value,notes:'Agendamento recorrente por voz',paid:false,cancelled:false,paymentMethod:'pix',isRecurrent:true}));
+  appointments=(appointments||[]).concat(news);
+  await saveDataToFirebase();
+  closeModal('revVoiceModal');
+  try{if(typeof renderCalendar==='function')renderCalendar();}catch(e){}
+  try{if(typeof updateDashboard==='function')updateDashboard();}catch(e){}
+  alert(news.length+' agendamento(s) de '+parsed.patient.name+' marcados na agenda. 🌻');
+ };
+})();
+</script>
+<script>window.REVARA_BUILD="2026-12-31-falar-agenda-9";</script></body>
 </html>
