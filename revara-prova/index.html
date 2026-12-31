@@ -731,7 +731,7 @@ button:disabled,.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 </style>
 </head>
 <body>
-<script>/* REVARA_PORTAL_EXCLUSIVO_V1 — link do paciente abre SO a pagina dele, travada; nunca dashboard/faturamento, mesmo em aparelho logado */
+<script>/* REVARA_PORTAL_EXCLUSIVO_V1 REVARA_PORTAL_TCLE_LGPD_V1 — link do paciente abre SO a pagina dele, travada; nunca dashboard/faturamento, mesmo em aparelho logado */
 (function(){try{var q=new URLSearchParams(location.search).get('portal');if(q&&q.indexOf('.')>0){window.__revPortalMode=true;document.documentElement.classList.add('rev-portal-mode');}}catch(e){}})();
 </script>
 <style>html.rev-portal-mode #mainSystem,html.rev-portal-mode #welcomeScreen,html.rev-portal-mode .nav,html.rev-portal-mode .modal,html.rev-portal-mode #revInstallBanner,html.rev-portal-mode .rev-install-banner{display:none!important}html.rev-portal-mode #revPortalScreen{display:block!important}.rev-portal-head h1{color:#fff!important}</style>
@@ -7513,7 +7513,7 @@ document.addEventListener('DOMContentLoaded', function() {
      const snap=await database.ref(userDataPath+'/portal/'+p.portal.token+'/requests').once('value');
      const reqs=Object.entries(snap.val()||{}).map(([id,r])=>({id,...r})).filter(r=>r.status==='pendente').sort((a,b)=>String(a.at).localeCompare(String(b.at)));
      box.innerHTML=reqs.length?'<h4>Pedidos do portal esperando você</h4>'+reqs.map(r=>{
-       let txt=window.__revPortalLabel?window.__revPortalLabel(r):r.type==='cancelar'?'Cancelar '+fmt(r.date)+' às '+r.time:r.type==='remarcar'?'Remarcar '+fmt(r.date)+' '+r.time+' para '+fmt(r.newDate)+' às '+r.newTime:r.type==='consentimento'?'Consentimento assinado por '+esc(r.name||''):r.type==='exercicio'?'Fez exercício em '+fmt(r.date):r.type==='documento'?'📄 Solicitou '+({'relatorio-comparecimento':'relatório de comparecimento','declaracao-comparecimento':'declaração de comparecimento','recibo':'recibo'}[r.docType]||'documento'):esc(r.type);
+       let txt=window.__revPortalLabel?window.__revPortalLabel(r):r.type==='cancelar'?'Cancelar '+fmt(r.date)+' às '+r.time:r.type==='remarcar'?'Remarcar '+fmt(r.date)+' '+r.time+' para '+fmt(r.newDate)+' às '+r.newTime:r.type==='consentimento'?'✍️ TCLE/LGPD assinado por '+esc(r.name||'')+' · imagem prontuário: '+(r.imageClinical?'sim':'não')+' · divulgação: '+(r.imagePublic?'sim':'não'):r.type==='exercicio'?'Fez exercício em '+fmt(r.date):r.type==='documento'?'📄 Solicitou '+({'relatorio-comparecimento':'relatório de comparecimento','declaracao-comparecimento':'declaração de comparecimento','recibo':'recibo'}[r.docType]||'documento'):esc(r.type);
        return '<div class="rev-plus-row"><span>'+txt+'<br><small>'+new Date(r.at).toLocaleString('pt-BR')+'</small></span><span><button class="rev-plus-btn green" onclick="revApprovePortalRequest(\''+r.id+'\')">Aprovar</button><button class="rev-plus-btn red" onclick="revRejectPortalRequest(\''+r.id+'\')">Recusar</button></span></div>';
      }).join(''):'<p>Nenhum pedido pendente do portal.</p>';
      window.__revPortalReqs=reqs;
@@ -7523,7 +7523,7 @@ document.addEventListener('DOMContentLoaded', function() {
    const p=patient();const r=(window.__revPortalReqs||[]).find(x=>x.id===id);if(!p||!r)return;
    if(r.type==='cancelar'){const a=(appointments||[]).find(x=>String(x.id)===String(r.appointmentId));if(a)a.cancelled=true;}
    if(r.type==='remarcar'){const a=(appointments||[]).find(x=>String(x.id)===String(r.appointmentId));if(a){a.date=r.newDate;a.time=r.newTime;}}
-   if(r.type==='consentimento'){p.consent={name:r.name,at:r.at,signature:r.signature||''};}
+   if(r.type==='consentimento'){p.consent={name:r.name,at:r.at,signature:r.signature||'',tcle:r.tcle!==false,lgpd:r.lgpd!==false,imageClinical:!!r.imageClinical,imagePublic:!!r.imagePublic,version:r.consentVersion||''};}
    if(r.type==='exercicio'){p.adherenceLogs=p.adherenceLogs||[];if(!p.adherenceLogs.some(l=>l.date===r.date))p.adherenceLogs.push({date:r.date,exercises:r.exercises||[]});}
    audit('Pedido do portal aprovado',p.name+': '+r.type);
    await saveDataToFirebase();
@@ -7539,7 +7539,7 @@ document.addEventListener('DOMContentLoaded', function() {
  function renderPortalStatus(){
    ensureHomePortalUI();const p=patient();if(!p||!$('revPortalStatus'))return;
    if(document.activeElement!==$('revPortalPlanUrl'))$('revPortalPlanUrl').value=(p.portal&&p.portal.planUrl)||'';
-   $('revPortalStatus').innerHTML=p.portal&&p.portal.token?'<p><strong>Portal ativo.</strong><br><small>'+esc(portalLink(p))+'</small></p>'+(p.consent?'<p>✅ Consentimento assinado em '+new Date(p.consent.at).toLocaleString('pt-BR')+'</p>':'<p>Consentimento ainda não assinado no portal.</p>'):'<p>Portal ainda não criado para este paciente.</p>';
+   $('revPortalStatus').innerHTML=p.portal&&p.portal.token?'<p><strong>Portal ativo.</strong><br><small>'+esc(portalLink(p))+'</small></p>'+(p.consent?'<p>✅ TCLE/LGPD assinado em '+new Date(p.consent.at).toLocaleString('pt-BR')+'<br>📷 Imagem prontuário: '+(p.consent.imageClinical?'autorizado':'não autorizado')+' · 📣 divulgação: '+(p.consent.imagePublic?'autorizado':'não autorizado')+'</p>':'<p>TCLE/LGPD ainda não assinado no portal.</p>'):'<p>Portal ainda não criado para este paciente.</p>';
    renderPortalRequests();
  }
  // ---------- configurações: backup, trilha, WhatsApp preparado ----------
@@ -7673,13 +7673,13 @@ document.addEventListener('DOMContentLoaded', function() {
        '<div class="rev-portal-card"><h3>🧾 Meus recibos</h3>'+(paid.length?paid.slice(-12).reverse().map(a=>'<div class="rev-plus-row"><span>'+fmt(a.date)+' · '+esc(a.type||'Atendimento')+'</span><strong>'+money(a.value)+'</strong></div>').join(''):'<p>Nenhum pagamento registrado ainda.</p>')+'</div>'+
        '<div class="rev-portal-card"><h3>🌻 Minhas sessões</h3><div class="rev-plus-grid"><div class="rev-plus-stat"><b>'+data.appointments.filter(a=>a.attendanceStatus==='presente'||(a.portalMark&&a.portalMark.mark==='sim')).length+'</b><span>feitas</span></div><div class="rev-plus-stat"><b>'+data.appointments.filter(a=>a.date>=today()).length+'</b><span>próximas marcadas</span></div>'+(pack.total?'<div class="rev-plus-stat"><b>'+pack.remaining+'</b><span>faltam do pacote</span></div>':'')+'</div></div>'+
        '<div class="rev-portal-card"><h3>📄 Solicitar documento</h3><p>Peça aqui e sua profissional recebe o pedido para aprovar e preparar para você.</p><button class="rev-plus-btn gold" style="width:100%;padding:15px" onclick="revPortalDoc(\'relatorio-comparecimento\')">Solicitar relatório de comparecimento</button><button class="rev-plus-btn soft" style="width:100%;padding:15px" onclick="revPortalDoc(\'declaracao-comparecimento\')">Solicitar declaração de comparecimento</button><button class="rev-plus-btn soft" style="width:100%;padding:15px" onclick="revPortalDoc(\'recibo\')">Solicitar recibo</button></div>'+
-       '<div class="rev-portal-card"><h3>✍️ Consentimento</h3>'+(data.consent?'<p>✅ Assinado em '+new Date(data.consent.at).toLocaleString('pt-BR')+'</p>':'<p>Leia com sua profissional e assine com o dedo:</p><input id="revPortalConsentName" placeholder="Seu nome completo" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #d7e1ec;border-radius:13px;margin-bottom:10px"><canvas id="revPortalSign" class="rev-sign" width="600" height="150"></canvas><button class="rev-plus-btn gold" style="width:100%;padding:15px;margin-top:10px" onclick="revPortalConsent()">Assinar consentimento</button>')+'</div>';
+       '<div class="rev-portal-card"><h3>✍️ TCLE e consentimento LGPD</h3>'+(data.consent?'<p>✅ TCLE/LGPD assinado em '+new Date(data.consent.at).toLocaleString('pt-BR')+'</p><p>📷 Imagem para prontuário e acompanhamento: <strong>'+(data.consent.imageClinical?'autorizado':'não autorizado')+'</strong><br>📣 Imagem para divulgação da clínica: <strong>'+(data.consent.imagePublic?'autorizado':'não autorizado')+'</strong></p><p><small>Para mudar sua escolha ou retirar uma autorização, fale com a clínica.</small></p>':'<p><strong>Termo de Consentimento Livre e Esclarecido (TCLE).</strong> Leia com calma. Se tiver dúvida, pergunte à sua profissional antes de assinar.</p>'+'<p><strong>1) Atendimento.</strong> Recebi explicação sobre o atendimento proposto, seus benefícios, desconfortos e riscos possíveis e as alternativas. Sei que posso fazer perguntas, recusar ou interromper o atendimento, sem prejuízo do meu cuidado.</p>'+'<p><strong>2) Meus dados (LGPD).</strong> A clínica usa meus dados pessoais e de saúde para cadastro, agendamento, prontuário e evolução, recibos e comunicação comigo, com acesso restrito à equipe do meu cuidado. Posso pedir acesso e correção dos meus dados e retirar consentimentos, falando com a clínica.</p>'+'<p><strong>3) Minha imagem é escolha separada.</strong> Foto e vídeo só com a minha autorização abaixo. Posso dizer não e continuar meu atendimento do mesmo jeito.</p>'+'<label style="display:flex;gap:10px;align-items:flex-start;background:#f6f9fc;border:1.5px solid #d7e1ec;border-radius:13px;padding:12px;margin:10px 0;font-size:14px;line-height:1.45;cursor:pointer"><input type="checkbox" id="revPortalTcle" style="width:22px;height:22px;flex:0 0 auto;margin-top:1px"><span>Li e entendi o <strong>TCLE</strong> e concordo com o atendimento.</span></label>'+'<label style="display:flex;gap:10px;align-items:flex-start;background:#f6f9fc;border:1.5px solid #d7e1ec;border-radius:13px;padding:12px;margin:10px 0;font-size:14px;line-height:1.45;cursor:pointer"><input type="checkbox" id="revPortalLgpd" style="width:22px;height:22px;flex:0 0 auto;margin-top:1px"><span>Concordo com o uso dos meus dados como explicado acima (<strong>LGPD</strong>).</span></label>'+'<label style="display:flex;gap:10px;align-items:flex-start;background:#f6f9fc;border:1.5px solid #d7e1ec;border-radius:13px;padding:12px;margin:10px 0;font-size:14px;line-height:1.45;cursor:pointer"><input type="checkbox" id="revPortalImgClinica" style="width:22px;height:22px;flex:0 0 auto;margin-top:1px"><span><strong>Opcional:</strong> autorizo foto/vídeo meu para <strong>prontuário e acompanhamento</strong> do meu tratamento.</span></label>'+'<label style="display:flex;gap:10px;align-items:flex-start;background:#f6f9fc;border:1.5px solid #d7e1ec;border-radius:13px;padding:12px;margin:10px 0;font-size:14px;line-height:1.45;cursor:pointer"><input type="checkbox" id="revPortalImgDivulgacao" style="width:22px;height:22px;flex:0 0 auto;margin-top:1px"><span><strong>Opcional:</strong> autorizo foto/vídeo meu para <strong>divulgação da clínica</strong> (redes sociais e materiais). Posso retirar depois, valendo dali em diante.</span></label>'+'<input id="revPortalConsentName" placeholder="Seu nome completo" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #d7e1ec;border-radius:13px;margin:10px 0">'+'<p style="margin:0 0 6px"><strong>Assine com o dedo:</strong></p><canvas id="revPortalSign" class="rev-sign" width="600" height="150"></canvas>'+'<button class="rev-plus-btn soft" style="width:100%;padding:13px;margin-top:10px" onclick="revPortalClearSign()">Limpar assinatura</button>'+'<button class="rev-plus-btn gold" style="width:100%;padding:15px;margin-top:10px" onclick="revPortalConsent()">Assinar TCLE e consentimento</button>')+'</div>';
        const canvas=$('revPortalSign');
        if(canvas){
          const ctx=canvas.getContext('2d');ctx.lineWidth=3;ctx.lineCap='round';ctx.strokeStyle='#173a5e';let drawing=false;
          const pos=e=>{const r=canvas.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*canvas.width/r.width,y:(t.clientY-r.top)*canvas.height/r.height};};
          canvas.addEventListener('pointerdown',e=>{drawing=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
-         canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();});
+         canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();window.__revPortalSigned=true;});
          canvas.addEventListener('pointerup',()=>drawing=false);
        }
        async function sendRequest(req){
@@ -7706,9 +7706,14 @@ document.addEventListener('DOMContentLoaded', function() {
          sendRequest({type:'exercicio',date:today(),exercises:done});
        };
        window.revPortalDoc=(docType)=>{const names={'relatorio-comparecimento':'relatório de comparecimento','declaracao-comparecimento':'declaração de comparecimento','recibo':'recibo'};if(confirm('Solicitar '+names[docType]+' para sua profissional?'))sendRequest({type:'documento',docType});};
+       window.revPortalClearSign=()=>{if(canvas){canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);}window.__revPortalSigned=false;};
        window.revPortalConsent=()=>{
-         const name=$('revPortalConsentName').value.trim();if(!name){alert('Escreva seu nome completo.');return;}
-         sendRequest({type:'consentimento',name,signature:canvas?canvas.toDataURL('image/png'):''});
+         const name=$('revPortalConsentName').value.trim();
+         if(!$('revPortalTcle').checked){alert('Marque que você leu e entendeu o TCLE.');return;}
+         if(!$('revPortalLgpd').checked){alert('Marque que você concorda com o uso dos seus dados (LGPD).');return;}
+         if(!name){alert('Escreva seu nome completo.');return;}
+         if(!window.__revPortalSigned){alert('Assine com o dedo no quadro da assinatura.');return;}
+         sendRequest({type:'consentimento',name,signature:canvas?canvas.toDataURL('image/png'):'',tcle:true,lgpd:true,imageClinical:$('revPortalImgClinica').checked,imagePublic:$('revPortalImgDivulgacao').checked,consentVersion:'TCLE-LGPD-IMAGEM-2026-12-31'});
        };
      }catch(e){$('revPortalSub').textContent='Não consegui carregar agora. Tente de novo em instantes.';}
    });
@@ -8174,7 +8179,7 @@ input,select,textarea{max-width:100%}
  const label=r=>r.type==='presenca'?(r.mark==='sim'?'✅ Sim, fui':r.mark==='nao'?'❌ Não fui':'🔁 Reagendamos')+' — '+fmt(r.date)+' às '+(r.time||'')+(r.newDate?' → '+fmt(r.newDate)+' às '+(r.newTime||''):'')
    :r.type==='cancelar'?'Cancelar '+fmt(r.date)+' às '+r.time
    :r.type==='remarcar'?'Remarcar '+fmt(r.date)+' '+r.time+' para '+fmt(r.newDate)+' às '+r.newTime
-   :r.type==='consentimento'?'Consentimento assinado por '+esc(r.name||'')
+   :r.type==='consentimento'?'✍️ TCLE/LGPD assinado por '+esc(r.name||'')+' · imagem prontuário: '+(r.imageClinical?'sim':'não')+' · divulgação: '+(r.imagePublic?'sim':'não')
    :r.type==='exercicio'?'Fez exercício em '+fmt(r.date):r.type==='documento'?'📄 Solicitou '+({'relatorio-comparecimento':'relatório de comparecimento','declaracao-comparecimento':'declaração de comparecimento','recibo':'recibo'}[r.docType]||'documento'):esc(r.type);
  window.__revPortalLabel=label;
 
@@ -8192,7 +8197,7 @@ input,select,textarea{max-width:100%}
    }
    if(r.type==='cancelar'&&a)a.cancelled=true;
    if(r.type==='remarcar'&&a){a.date=r.newDate;a.time=r.newTime;}
-   if(r.type==='consentimento')p.consent={name:r.name,at:r.at,signature:r.signature||''};
+   if(r.type==='consentimento')p.consent={name:r.name,at:r.at,signature:r.signature||'',tcle:r.tcle!==false,lgpd:r.lgpd!==false,imageClinical:!!r.imageClinical,imagePublic:!!r.imagePublic,version:r.consentVersion||''};
    if(r.type==='exercicio'){p.adherenceLogs=p.adherenceLogs||[];if(!p.adherenceLogs.some(l=>l.date===r.date))p.adherenceLogs.push({date:r.date,exercises:r.exercises||[]});}
  }
  async function decide(patientId,id,approve){
@@ -8392,7 +8397,7 @@ tbody tr:hover{background:#f7f9fd}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{body{background:#fff!important}.section{box-shadow:none!important;border:none!important}}
 </style>
-<script>window.REVARA_BUILD="2026-12-31-login-logo-rvr-azul-36";</script>
+<script>window.REVARA_BUILD="2026-12-31-portal-tcle-lgpd-37";</script>
 <script>/* REVARA_PWA_TELA_INICIO_V1 — Andresa 31/12: REVARA na tela de inicio como aplicativo */
 (function(){
   var KEY='revara_pwa_banner_dispensado_em';
