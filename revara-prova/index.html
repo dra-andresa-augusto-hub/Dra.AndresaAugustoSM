@@ -1620,7 +1620,7 @@ let currentReport = '';
 let selectedSessions = new Set();
 let selectedFinancial = new Set();
 let clinicUsers = [];
-let clinicConfig = [];
+let clinicConfig = {};
 let currentUserTypeSelection = 'terapeuta';
 let selectedPaidSessions = new Set();
 
@@ -1895,7 +1895,13 @@ async function saveFirstAccessData() {
   }
 }
 
-async function loadDataFromFirebase() {
+let __revaraLoadPromise=null;
+async function loadDataFromFirebase(){
+ if(__revaraLoadPromise)return __revaraLoadPromise;
+ __revaraLoadPromise=(async()=>{try{await loadDataFromFirebaseOnce();}finally{setTimeout(()=>{__revaraLoadPromise=null;},3000);}})();
+ return __revaraLoadPromise;
+}
+async function loadDataFromFirebaseOnce() {
   try {
     const clinicSnapshot = await database.ref(userDataPath).once('value');
     const clinicData = clinicSnapshot.val() || {};
@@ -1933,6 +1939,7 @@ async function loadDataFromFirebase() {
     const allUsers = allUsersSnapshot.val() || {};
     clinicUsers = Object.entries(allUsers).map(([id, data]) => ({id, ...data}));
     
+    window.__revaraDataLoaded=true;
     showMainSystem();
   } catch (error) {
     console.error('Erro ao carregar dados:', error);
@@ -1941,15 +1948,17 @@ async function loadDataFromFirebase() {
 }
 
 async function saveDataToFirebase() {
+  if(!userDataPath||!currentUserId||!window.__revaraDataLoaded){console.warn('REVARA: salvamento adiado ate carregar os dados.');return false;}
+  if(window.applyClinicIdentity)window.applyClinicIdentity();
   try {
     const clinicData = {
       appointments: appointments,
       patients: patients,
-      config: clinicConfig,
       signatures: window.__revaraSignatures || [],
       lastUpdate: new Date().toISOString()
     };
     await database.ref(userDataPath).update(clinicData);
+    await database.ref(userDataPath + '/config').update(clinicConfig || {});
     
     const userData = {
       name: config.name,
@@ -5838,22 +5847,85 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
 <!-- MELHORIAS-REVARA-JS-START -->
 <script>
 (function(){
- let pendingLogo=null;
- function clinicName(){return (typeof clinicConfig!=='undefined'&&clinicConfig.clinicName)||'Sua clínica';}
- function clinicLogo(){return (typeof clinicConfig!=='undefined'&&clinicConfig.logoDataUrl)||'';}
+ let pendingLogo=null;let identitySyncNeeded=0;let identitySaveTimer=null;let identityListenersReady=false;
+ /* REVARA_IDENTITY_PERSIST_V2: nome/logo gravam direto em clinics/<codigo>/config,
+    com leitura de confirmacao, cache local por codigo e salvamento automatico.
+    Antes dependia de apertar Salvar e do salvamento inteiro da clinica; fechar/reabrir
+    podia voltar ao nome/logo antigos. */
+ function identityCode(){return (typeof currentActivationCode!=='undefined'&&currentActivationCode)||localStorage.getItem('asm_activation_code')||localStorage.getItem('asm_teste_activation_code')||'';}
+ function identityCacheKey(){const c=identityCode();return c?'asm_clinic_identity_'+c:'';}
+ function readIdentityCache(){try{const k=identityCacheKey();return k?JSON.parse(localStorage.getItem(k)||'null'):null;}catch(e){return null;}}
+ function writeIdentityCache(v){try{const k=identityCacheKey();if(k)localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+ function identityStatus(msg,ok){let el=document.getElementById('clinicIdentityStatus');if(!el){const inp=document.getElementById('configClinicMain');if(!inp)return;el=document.createElement('p');el.id='clinicIdentityStatus';el.style.cssText='font-size:12px;margin-top:8px;font-weight:700';inp.closest('.form-group').appendChild(el);}el.textContent=msg;el.style.color=ok===false?'#b91c1c':'#15803d';}
+ function mergeIdentityCache(){
+  if(typeof clinicConfig==='undefined'||!clinicConfig||Array.isArray(clinicConfig))clinicConfig={};
+  const cache=readIdentityCache();const remoteTs=Number(clinicConfig.identityUpdatedAt)||0;
+  if(cache&&Number(cache.updatedAt)>remoteTs){
+   clinicConfig.clinicName=cache.name||clinicConfig.clinicName||'Sua clínica';
+   clinicConfig.logoDataUrl=cache.logo||'';
+   clinicConfig.identityUpdatedAt=Number(cache.updatedAt);
+   if(typeof config!=='undefined')config.clinic=clinicConfig.clinicName;
+   if(typeof userDataPath!=='undefined'&&userDataPath&&identitySyncNeeded!==Number(cache.updatedAt)){
+    identitySyncNeeded=Number(cache.updatedAt);
+    database.ref(userDataPath+'/config').update({clinicName:clinicConfig.clinicName,logoDataUrl:clinicConfig.logoDataUrl,identityUpdatedAt:clinicConfig.identityUpdatedAt})
+     .then(()=>{identitySyncNeeded=0;identityStatus('Nome e logo salvos ✓',true);})
+     .catch(()=>{identitySyncNeeded=0;identityStatus('Nome/logo guardados neste aparelho; tentando sincronizar de novo ao salvar.',false);});
+   }
+  }else if(clinicConfig.clinicName&&(!cache||remoteTs>Number(cache.updatedAt)||0)){
+   writeIdentityCache({name:clinicConfig.clinicName,logo:clinicConfig.logoDataUrl||'',updatedAt:remoteTs});
+  }
+ }
+ function clinicName(){mergeIdentityCache();return clinicConfig.clinicName||'Sua clínica';}
+ function clinicLogo(){mergeIdentityCache();return clinicConfig.logoDataUrl||'';}
+ async function persistClinicIdentity(showAlert){
+  const inp=document.getElementById('configClinicMain');
+  const name=((inp&&inp.value)||clinicConfig.clinicName||'').trim()||'Sua clínica';
+  const logo=pendingLogo!==null?pendingLogo:(clinicConfig.logoDataUrl||'');
+  const updatedAt=Date.now();
+  clinicConfig.clinicName=name;clinicConfig.logoDataUrl=logo;clinicConfig.identityUpdatedAt=updatedAt;
+  if(typeof config!=='undefined')config.clinic=name;
+  const old=document.getElementById('configClinic');if(old)old.value=name;
+  writeIdentityCache({name:name,logo:logo,updatedAt:updatedAt});
+  identityStatus('Salvando nome e logo…',true);
+  try{
+   if(typeof userDataPath==='undefined'||!userDataPath)throw new Error('entre com CPF e código antes de salvar');
+   await database.ref(userDataPath+'/config').update({clinicName:name,logoDataUrl:logo,identityUpdatedAt:updatedAt});
+   const snap=await database.ref(userDataPath+'/config').once('value');const saved=snap.val()||{};
+   if(saved.clinicName!==name||(saved.logoDataUrl||'')!==logo||Number(saved.identityUpdatedAt)!==updatedAt)throw new Error('a leitura de confirmação não bateu');
+   pendingLogo=null;identitySyncNeeded=0;applyClinicIdentity();
+   identityStatus('Nome e logo salvos ✓',true);
+   if(showAlert)alert('Nome e logo da clínica salvos!');
+   return true;
+  }catch(e){
+   identitySyncNeeded=updatedAt;applyClinicIdentity();
+   identityStatus('Não consegui confirmar no servidor ('+e.message+'). Ficou guardado neste aparelho e vou tentar de novo.',false);
+   if(showAlert)alert('Não consegui confirmar nome/logo no servidor: '+e.message);
+   return false;
+  }
+ }
+ window.persistClinicIdentity=persistClinicIdentity;
  window.applyClinicIdentity=function(){
   const name=clinicName(),logo=clinicLogo();
   ['clinicMainName','loginClinicName'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=name;});
   const inp=document.getElementById('configClinicMain');if(inp&&document.activeElement!==inp)inp.value=name;
   const old=document.getElementById('configClinic');if(old&&document.activeElement!==old)old.value=name;
-  const prev=document.getElementById('clinicLogoPreview');if(prev)prev.innerHTML=logo?'<img alt="Logo da clínica" src="'+logo+'">':'Logo';
-  if(logo)document.querySelectorAll('.asm-logo-circle').forEach(el=>{el.innerHTML='<img alt="Logo da clínica" src="'+logo+'">';});
+  const prev=document.getElementById('clinicLogoPreview');
+  if(prev&&pendingLogo===null&&prev.dataset.identityLogo!==logo){prev.dataset.identityLogo=logo;prev.innerHTML=logo?'<img alt="Logo da clínica" src="'+logo+'">':'Logo';}
+  document.querySelectorAll('.asm-logo-circle').forEach(el=>{
+   if(el.dataset.identityLogo===logo)return;el.dataset.identityLogo=logo;
+   el.innerHTML=logo?'<img alt="Logo da clínica" src="'+logo+'">':'<span class="asm-logo-text">ASM</span>';
+  });
   const sub=document.getElementById('headerSubtitle');if(sub){const prof=(typeof config!=='undefined'&&config.name)?' · '+config.name:'';sub.textContent='REVARA Pro'+prof;}
+  if(inp&&!identityListenersReady){identityListenersReady=true;
+   inp.addEventListener('input',()=>{clearTimeout(identitySaveTimer);identityStatus('Alteração detectada, salvando…',true);identitySaveTimer=setTimeout(()=>persistClinicIdentity(false),900);});
+   inp.addEventListener('change',()=>persistClinicIdentity(false));
+   inp.addEventListener('blur',()=>persistClinicIdentity(false));
+  }
  };
- window.previewClinicLogo=function(ev){const file=ev.target.files[0];if(!file)return;const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const c=document.createElement('canvas');const scale=Math.min(1,512/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);pendingLogo=c.toDataURL('image/png');URL.revokeObjectURL(url);const p=document.getElementById('clinicLogoPreview');if(p)p.innerHTML='<img alt="Logo da clínica" src="'+pendingLogo+'">';};img.src=url;};
- window.removeClinicLogo=function(){pendingLogo='';const p=document.getElementById('clinicLogoPreview');if(p)p.textContent='Logo';};
+ window.previewClinicLogo=function(ev){const file=ev.target.files[0];if(!file)return;const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const c=document.createElement('canvas');const scale=Math.min(1,512/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);pendingLogo=c.toDataURL('image/png');URL.revokeObjectURL(url);const p=document.getElementById('clinicLogoPreview');if(p){p.dataset.identityLogo='pending';p.innerHTML='<img alt="Logo da clínica" src="'+pendingLogo+'">';}persistClinicIdentity(false);};img.src=url;};
+ window.removeClinicLogo=function(){pendingLogo='';const p=document.getElementById('clinicLogoPreview');if(p){p.dataset.identityLogo='pending';p.textContent='Logo';}persistClinicIdentity(false);};
  const oldSaveClinic=window.saveClinicConfig;
- window.saveClinicConfig=async function(){const name=(document.getElementById('configClinicMain').value||'').trim()||'Sua clínica';document.getElementById('configClinic').value=name;clinicConfig.clinicName=name;config.clinic=name;if(pendingLogo!==null){clinicConfig.logoDataUrl=pendingLogo;pendingLogo=null;}await saveDataToFirebase();applyClinicIdentity();alert('Nome e logo da clínica salvos!');};
+ window.saveClinicConfig=async function(){return persistClinicIdentity(true);};
  const oldUpdateHeader=window.updateHeader;window.updateHeader=function(){if(oldUpdateHeader)oldUpdateHeader();applyClinicIdentity();};
  const oldLoadConfig=window.loadConfig;window.loadConfig=function(){if(oldLoadConfig)oldLoadConfig();applyClinicIdentity();};
  // Logo/nome nos PDFs gerados pelo jsPDF
@@ -6426,5 +6498,5 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
  setInterval(()=>{if(document.getElementById('financeiro')?.classList.contains('active')&&!document.getElementById('revReceitaList')?.children.length)revReceitaRefresh();},2500);
 })();
 </script>
-<script>window.REVARA_BUILD="2026-12-31-candidato-producao-6";</script></body>
+<script>window.REVARA_BUILD="2026-12-31-identidade-clinica-7";</script></body>
 </html>
