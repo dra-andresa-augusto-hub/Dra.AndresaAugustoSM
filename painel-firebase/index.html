@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="painel-versao" content="2026-12-30-relatorio-pdf-1">
+<meta name="painel-versao" content="2026-12-30-relatorio-profissional-2">
 <title>Painel de Pacientes — Dra. Andresa Augusto</title>
 <style>
   :root{
@@ -119,7 +119,7 @@
   .folha-relatorio .rel-rodape{position:relative;z-index:1;margin-top:auto;background:var(--marinho);
     color:#dbe7f5;padding:16px 24px;border-top:4px solid var(--dourado);font-size:.9rem;line-height:1.55}
   .folha-relatorio .rel-rodape strong{color:var(--dourado-claro)}
-  .btn-baixar-relatorio{width:100%;margin:14px 0 0;padding:15px 20px;font-size:1.05rem;font-weight:700}
+  .acoes-relatorio{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.acoes-relatorio button{flex:1;min-width:160px;margin:0;padding:15px 18px;font-size:1.02rem;font-weight:700;border-radius:12px}.rel-copyright{font-size:.78rem;color:#f2d57e;margin-top:6px}
   footer{text-align:center;color:var(--muted);font-size:.84rem;padding:0 14px 30px}
   @media (max-width:560px){ header h1{font-size:1.12rem} .card{padding:16px} }
 </style>
@@ -912,7 +912,10 @@ async function abrirFicha(login, manter) {
     <textarea id="f-evolucao" style="min-height:150px" placeholder="Escreva a evolução aqui. Fica salva no Firebase e volta ao reabrir.">${esc(evolucao)}</textarea>
     <p class="muted" id="f-salvo-em">${dados.atualizadoEm ? 'Salvo em ' + fmtData(dados.atualizadoEm) : ''}</p>
     <button class="dourado" id="btn-salvar-ficha">Salvar ficha</button>
-    <button class="claro" id="btn-relatorio">Gerar relatório</button>
+    <div class="acoes-relatorio">
+      <button type="button" class="claro" id="btn-relatorio">Gerar relatório</button>
+      <button type="button" id="btn-salvar-relatorio">Salvar relatório</button>
+    </div>
     <div class="aviso" id="aviso-ficha"></div>
     <div id="relatorio-paciente"></div>
 
@@ -928,6 +931,7 @@ async function abrirFicha(login, manter) {
   $('btn-sugerir-cif').addEventListener('click', sugerirCif);
   $('btn-salvar-ficha').addEventListener('click', () => salvarFicha(login));
   $('btn-relatorio').addEventListener('click', () => gerarRelatorio(login));
+  $('btn-salvar-relatorio').addEventListener('click', () => salvarRelatorioPdf(login));
   $('btn-responder').addEventListener('click', () => responderPaciente(login));
   $('ficha-conteudo').querySelectorAll('[data-ler-recado]').forEach(b =>
     b.addEventListener('click', async () => {
@@ -1265,7 +1269,8 @@ function gerarPdfRelatorioPaciente(d) {
     c += 'q 78 0 0 78 36 753 cm /ImLogo Do Q\n';
     txt(132, 806, 24, 'Dra. Andresa Augusto', '1 1 1', '/F2');
     txt(132, 784, 12, 'Fisioterapeuta · 409314-F', '0.90 0.78 0.48');
-    txt(132, 764, 12, 'A vida acontece em movimento', '0.85 0.90 0.97');
+    txt(132, 766, 11.5, 'A vida acontece em movimento', '0.85 0.90 0.97');
+    txt(132, 750, 8.5, '© ® Sistema exclusivo da Dra. Andresa Augusto', '0.95 0.84 0.49');
     itens.forEach(({ item, y: topo }) => {
       if (item.tipo === 'principal') {
         txt(48, topo - 18, 16, item.texto, '0.04 0.12 0.27', '/F2');
@@ -1333,6 +1338,27 @@ function gerarPdfRelatorioPaciente(d) {
 }
 // __RELATORIO_PDF_PURO_FIM__
 
+async function salvarRelatorioPdf(login) {
+  const btn = $('btn-salvar-relatorio');
+  gerarRelatorio(login);
+  if (btn) { btn.disabled = true; btn.textContent = 'Gerando o PDF…'; }
+  try {
+    const atual = dadosRelatorioPaciente(login);
+    const slug = String(atual.nome || 'paciente').normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'paciente';
+    const blob = gerarPdfRelatorioPaciente(atual);
+    const resultado = await baixarOuCompartilharPdf(blob, `relatorio-${slug}.pdf`);
+    aviso('aviso-relatorio', 'ok', resultado === 'cancelado'
+      ? 'Download cancelado. O relatório continua aqui na tela.'
+      : 'PDF do relatório gerado. Se abriu a janelinha do aparelho, escolha Salvar em Arquivos.');
+  } catch (e) {
+    aviso('aviso-relatorio', 'erro', 'Não consegui gerar o PDF agora. O relatório continua aqui na tela; tente de novo.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Salvar relatório'; }
+  }
+}
+
 function gerarRelatorio(login) {
   const d = dadosRelatorioPaciente(login);
   const caixa = $('relatorio-paciente');
@@ -1353,7 +1379,7 @@ function gerarRelatorio(login) {
   <section class="folha-relatorio" aria-label="Relatório de acompanhamento">
     <img class="marca-agua" src="${logo}" alt="" aria-hidden="true">
     <div class="rel-cabecalho"><img src="${logo}" alt="Logo Dra. Andresa Augusto"><div>
-      <h2>Dra. Andresa Augusto</h2><p>Fisioterapeuta · 409314-F · A vida acontece em movimento</p>
+      <h2>Dra. Andresa Augusto</h2><p>Fisioterapeuta · 409314-F · A vida acontece em movimento</p><div class="rel-copyright">© ® Sistema exclusivo da Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.</div>
     </div></div>
     <div class="rel-corpo">
       <h3 style="font-size:1.3rem">Relatório de acompanhamento — ${esc(d.nome)}</h3>
@@ -1383,30 +1409,8 @@ function gerarRelatorio(login) {
       <strong>A vida acontece em movimento</strong><br>
       © Sistema desenvolvido pela Dra. Andresa Augusto, de uso exclusivo dela e de seus pacientes.</div>
   </section>
-  <button type="button" class="dourado btn-baixar-relatorio" id="btn-baixar-relatorio">Baixar relatório</button>
   <div class="aviso" id="aviso-relatorio"></div>`;
 
-  $('btn-baixar-relatorio').addEventListener('click', async () => {
-    const btn = $('btn-baixar-relatorio');
-    btn.disabled = true;
-    btn.textContent = 'Gerando o PDF…';
-    try {
-      const atual = dadosRelatorioPaciente(login);
-      const slug = String(atual.nome || 'paciente').normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '') || 'paciente';
-      const blob = gerarPdfRelatorioPaciente(atual);
-      const resultado = await baixarOuCompartilharPdf(blob, `relatorio-${slug}.pdf`);
-      aviso('aviso-relatorio', 'ok', resultado === 'cancelado'
-        ? 'Download cancelado. O relatório continua aqui na tela.'
-        : 'PDF do relatório gerado. Se abriu a janelinha do aparelho, escolha Salvar em Arquivos.');
-    } catch (e) {
-      aviso('aviso-relatorio', 'erro', 'Não consegui gerar o PDF agora. O relatório continua aqui na tela; tente de novo.');
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Baixar relatório';
-    }
-  });
   caixa.scrollIntoView({ behavior:'smooth', block:'start' });
 }
 
