@@ -7318,7 +7318,7 @@ document.addEventListener('DOMContentLoaded', function() {
 .rev-portal-card h3{color:#173a5e;margin-top:0}.rev-sign{width:100%;height:150px;border:2px dashed #c9a227;border-radius:16px;touch-action:none;background:#fffdf4}
 </style>
 <div id="revPortalScreen"><div class="rev-portal-wrap"><div class="rev-portal-head"><div style="font-size:44px">🌻</div><h1 id="revPortalTitle">Meu acompanhamento</h1><p id="revPortalSub">Carregando suas informações…</p></div><div id="revPortalBody"></div></div></div>
-<script>/* REVARA_MELHORIAS_TODAS_V1 — pacote, evolução com medidas, casa, portal, backup/trilha, WhatsApp preparado */
+<script>/* REVARA_MELHORIAS_TODAS_V1 — pacote, evolução com medidas, casa, portal, backup/trilha */
 (function(){
  const $=id=>document.getElementById(id);
  const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -7584,24 +7584,21 @@ document.addEventListener('DOMContentLoaded', function() {
    $('revPortalStatus').innerHTML=p.portal&&p.portal.token?'<p><strong>Portal ativo.</strong><br><small>'+esc(portalLink(p))+'</small></p>'+(p.consent?'<p>✅ TCLE/LGPD assinado em '+new Date(p.consent.at).toLocaleString('pt-BR')+'<br>📷 Imagem prontuário: '+(p.consent.imageClinical?'autorizado':'não autorizado')+' · 📣 divulgação: '+(p.consent.imagePublic?'autorizado':'não autorizado')+'</p>':'<p>TCLE/LGPD ainda não assinado no portal.</p>'):'<p>Portal ainda não criado para este paciente.</p>';
    renderPortalRequests();
  }
- // ---------- configurações: backup, trilha, WhatsApp preparado ----------
+ // ---------- configurações: backup e trilha ----------
  function ensureConfigUI(){
    const sec=$('configuracoes');if(!sec||$('revPlusConfig'))return;
    const box=document.createElement('div');box.id='revPlusConfig';
    box.innerHTML=
-   '<div class="rev-plus"><h3>🛡️ Segurança e backup</h3><p>Antes de cada salvamento, o sistema guarda uma cópia neste aparelho. Você também pode baixar um backup completo e restaurar quando precisar. Nada é restaurado sem você confirmar.</p>'+
+   '<div class="rev-plus"><h3>🛡️ Segurança e backup</h3><p>O Firebase guarda a versão atual. O backup é uma cópia extra: se algo for apagado ou salvo errado, o Firebase recebe o erro junto — com a cópia, dá para voltar. Antes de cada salvamento, o sistema guarda uma cópia neste aparelho, e você também pode baixar o arquivo completo. Nada é restaurado sem você confirmar.</p>'+
    '<button class="rev-plus-btn gold" onclick="revExportBackup()">Baixar backup completo</button>'+
    '<label style="display:inline-block">Restaurar de arquivo<input type="file" id="revImportBackup" accept="application/json" style="display:none"></label>'+
    '<button class="rev-plus-btn soft" onclick="document.getElementById(\'revImportBackup\').click()">Restaurar backup</button>'+
    '<button class="rev-plus-btn soft" onclick="revRestoreLocalBackup()">Restaurar cópia deste aparelho</button>'+
    '<button class="rev-plus-btn red" onclick="revLockNow()">Travar áreas com PIN agora</button>'+
-   '<div id="revAuditList"></div></div>'+
-   '<div class="rev-plus"><h3>💬 WhatsApp automático (preparado)</h3><p>Estrutura pronta, <strong>sem enviar nada e sem custo</strong>. Para ligar de verdade precisa da API oficial do WhatsApp, um número aprovado e modelos de mensagem aprovados — isso tem custo por mensagem e só liga com sua aprovação. Enquanto isso, a fila de amanhã aparece aqui para enviar na mão.</p>'+
-   '<div class="rev-plus-grid"><label>Horas antes<select id="revWaHours"><option>24</option><option>12</option><option>48</option></select></label><label>Modelo da mensagem<textarea id="revWaTemplate" rows="3">Olá, {nome}! 🌻 Passando para confirmar seu atendimento {data} às {hora}. Responda SIM para confirmar ou me avise se precisar remarcar.</textarea></label></div>'+
-   '<button class="rev-plus-btn soft" onclick="revSaveWaPrep()">Salvar preparação</button><div id="revWaQueue"></div></div>';
+   '<div id="revAuditList"></div></div>';
    sec.appendChild(box);
    $('revImportBackup').addEventListener('change',revImportBackupFile);
-   renderAudit();renderWaQueue();
+   renderAudit();
  }
  function renderAudit(){
    const box=$('revAuditList');if(!box)return;
@@ -7634,27 +7631,6 @@ document.addEventListener('DOMContentLoaded', function() {
    applyBackup(list[0],'a cópia de '+new Date(list[0].exportedAt).toLocaleString('pt-BR'));
  };
  window.revLockNow=function(){try{pinVerified=false;pinVerifiedTime=null;}catch(e){}alert('Áreas com PIN travadas. Na próxima abertura, pede o PIN.');};
- window.revSaveWaPrep=function(){
-   clinicConfig.whatsappPrep={hours:$('revWaHours').value,template:$('revWaTemplate').value,enabled:false};
-   audit('WhatsApp automático preparado','sem envio, aguardando API oficial');
-   saveDataToFirebase();alert('Preparação salva. Nada será enviado automaticamente sem API oficial e sua aprovação.');
- };
- function renderWaQueue(){
-   const box=$('revWaQueue');if(!box)return;
-   const d=new Date();d.setDate(d.getDate()+1);
-   const tomorrow=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-   const list=(appointments||[]).filter(a=>a.date===tomorrow&&!a.cancelled).sort((a,b)=>a.time.localeCompare(b.time));
-   box.innerHTML='<h4>Fila de confirmação de amanhã ('+fmt(tomorrow)+')</h4>'+(list.length?list.map(a=>{
-     const p=(patients||[]).find(x=>String(x.id)===String(a.patientId));
-     return '<div class="rev-plus-row"><span><strong>'+esc(p?p.name:'Paciente')+'</strong> às '+esc(a.time)+'</span>'+(p&&p.phone?'<button class="rev-plus-btn green" onclick="revWaManual(\''+a.id+'\')">Enviar na mão</button>':'')+'</div>';
-   }).join(''):'<p>Nenhum atendimento amanhã.</p>');
- }
- window.revWaManual=function(id){
-   const a=(appointments||[]).find(x=>String(x.id)===String(id));const p=a&&(patients||[]).find(x=>String(x.id)===String(a.patientId));if(!a||!p)return;
-   const tpl=($('revWaTemplate')?$('revWaTemplate').value:'')||'Olá, {nome}! Confirmando {data} às {hora}.';
-   const msg=tpl.replace('{nome}',p.name.split(' ')[0]).replace('{data}',fmt(a.date)).replace('{hora}',a.time);
-   window.open('https://wa.me/55'+String(p.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank');
- };
  // ---------- salvamento seguro ----------
  const oldSave=window.saveDataToFirebase;
  if(typeof oldSave==='function'&&!oldSave._revPlus){
@@ -7683,7 +7659,7 @@ document.addEventListener('DOMContentLoaded', function() {
    const wrapped=function(id){oldOpen(id);setTimeout(renderPlus,80);};
    wrapped._revPlus=true;window.openPatientModal=wrapped;
  }
- function renderPlus(){ensurePackageUI();ensureEvolutionUI();ensureHomePortalUI();ensureConfigUI();renderPackage();renderEvolutionCompare();renderHome();renderPortalStatus();renderAudit();renderWaQueue();}
+ function renderPlus(){ensurePackageUI();ensureEvolutionUI();ensureHomePortalUI();ensureConfigUI();renderPackage();renderEvolutionCompare();renderHome();renderPortalStatus();renderAudit();}
  window.__revRenderPlus=renderPlus;
  document.addEventListener('DOMContentLoaded',()=>setTimeout(renderPlus,600));
  setInterval(()=>{if($('patientModal')&&$('patientModal').classList.contains('active'))renderPlus();},2500);
@@ -8558,6 +8534,88 @@ tbody tr:hover{background:#f7f9fd}
 @media(max-width:520px){#appointmentModal .whatsapp-actions,#appointmentModal .rev-appt-actions{grid-template-columns:1fr 1fr}}
 </style>
 <!-- REVARA_FALAR_AGENDA_BOTAO_ACAO_V1 -->
-<!-- build 2026-12-31-falar-agenda-botao-acao-40 -->
+
+<style>
+/* REVARA_CONFIG_PASTAS_V1 — Configuracoes em pastas grandes, padrao unico */
+#configuracoes .rev-config-intro{color:#5b6f84;font-size:15px;line-height:1.5;margin:2px 0 16px}
+#configuracoes .tabs{display:grid!important;grid-template-columns:1fr 1fr;gap:12px;background:transparent!important;border:0!important;padding:0!important;margin:0 0 18px!important;overflow:visible!important}
+#configuracoes .tabs .tab{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;width:100%;min-height:104px;padding:16px!important;border-radius:20px!important;background:#fff!important;color:#0a2342!important;border:1.5px solid rgba(201,162,39,.55)!important;box-shadow:0 6px 18px rgba(10,35,66,.07);text-align:left;white-space:normal!important}
+#configuracoes .tabs .tab .rev-folder-icon{font-size:26px;line-height:1}
+#configuracoes .tabs .tab .rev-folder-title{font-size:17px;font-weight:800;line-height:1.15}
+#configuracoes .tabs .tab .rev-folder-desc{font-size:13px;font-weight:500;color:#66788c;line-height:1.3}
+#configuracoes .tabs .tab.active{background:linear-gradient(180deg,#14335f,#0a2144)!important;color:#fff!important;border-color:rgba(201,162,39,.8)!important}
+#configuracoes .tabs .tab.active .rev-folder-desc{color:#d8e2ef}
+@media(max-width:640px){#configuracoes .tabs .tab:last-child{grid-column:1/-1;min-height:88px}}
+@media(min-width:900px){#configuracoes .tabs{grid-template-columns:repeat(3,1fr)}}
+#configuracoes .settings-box,#configuracoes .rev-plus{background:#fff!important;border:1px solid #e3eaf2!important;border-left:1px solid #e3eaf2!important;border-radius:24px!important;padding:22px!important;margin:0 0 16px!important;box-shadow:0 8px 24px rgba(10,35,66,.06)}
+#configuracoes .settings-box h3,#configuracoes .rev-plus h3{color:#0a2342!important;font-size:20px!important;margin:0 0 14px!important}
+#configuracoes .btn,#configuracoes .rev-plus-btn{min-height:54px!important;border-radius:16px!important;font-size:16px!important;padding:12px 18px!important}
+#configuracoes input,#configuracoes select,#configuracoes textarea{min-height:52px;font-size:16px}
+#configuracoes .user-type-option{border-radius:20px!important;padding:18px!important}
+</style>
+<script>/* REVARA_CONFIG_PASTAS_V1 */
+(function(){
+ var FOLDERS=[
+  ['dados','👤','Meus Dados','Nome, profissão, registro e Pix'],
+  ['clinica','🏢','Clínica','Nome, logo e card de confirmação'],
+  ['usuarios','👥','Usuários','Profissionais e secretárias'],
+  ['tipos','🏷️','Tipos e Valores','Consultas e valor padrão'],
+  ['seguranca','🛡️','Segurança e Backup','Cópia, restaurar e travar com PIN']
+ ];
+ function organize(){
+  var sec=document.getElementById('configuracoes');if(!sec)return;
+  var h2=sec.querySelector('h2');
+  if(h2&&!sec.querySelector('.rev-config-intro')){
+   var p=document.createElement('p');p.className='rev-config-intro';
+   p.textContent='Escolha uma pasta. Cada assunto fica no seu lugar.';
+   h2.insertAdjacentElement('afterend',p);
+  }
+  var tabs=sec.querySelector('.tabs');
+  if(tabs&&!tabs.dataset.revFolders){
+   tabs.dataset.revFolders='1';
+   tabs.innerHTML=FOLDERS.map(function(f){
+    return '<button type="button" class="tab'+(f[0]==='dados'?' active':'')+'" data-config-folder="'+f[0]+'" onclick="showConfigTab(\''+f[0]+'\')"><span class="rev-folder-icon">'+f[1]+'</span><span class="rev-folder-title">'+f[2]+'</span><span class="rev-folder-desc">'+f[3]+'</span></button>';
+   }).join('');
+  }
+  if(!document.getElementById('configSeguranca')){
+   var div=document.createElement('div');div.id='configSeguranca';div.className='tab-content';
+   sec.appendChild(div);
+  }
+  var plus=document.getElementById('revPlusConfig');
+  var seg=document.getElementById('configSeguranca');
+  if(plus&&seg&&plus.parentElement!==seg)seg.appendChild(plus);
+ }
+ window.showConfigTab=function(tab){
+  organize();
+  document.querySelectorAll('#configuracoes .tab').forEach(function(t){t.classList.toggle('active',t.dataset.configFolder===tab);});
+  document.querySelectorAll('#configuracoes .tab-content').forEach(function(c){c.classList.remove('active');});
+  var el=document.getElementById('config'+tab.charAt(0).toUpperCase()+tab.slice(1));
+  if(el)el.classList.add('active');
+  if(tab==='usuarios'&&typeof renderUsersList==='function')renderUsersList();
+  if(tab==='tipos'&&typeof renderConsultationTypes==='function')renderConsultationTypes();
+ };
+ window.__revConfigOrganize=organize;
+ organize();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',organize);
+ setInterval(organize,900);
+})();
+</script>
+<!-- REVARA_CONFIG_PASTAS_V1 -->
+
+<style>
+/* REVARA_CONFIG_CARDS_PEQUENOS_V1 — mesmo estilo dos botoes da Visao Geral */
+#configuracoes .tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 20px!important}
+#configuracoes .tabs .tab{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-height:52px!important;height:52px;padding:12px 14px!important;border-radius:16px!important;background:#fff!important;color:#0a2342!important;border:1px solid rgba(201,162,39,.55)!important;box-shadow:0 4px 14px rgba(10,35,66,.06);text-align:left;white-space:normal!important}
+#configuracoes .tabs .tab .rev-folder-icon{font-size:18px;line-height:1;flex:0 0 auto}
+#configuracoes .tabs .tab .rev-folder-title{font-size:14.5px;font-weight:800;line-height:1.15}
+#configuracoes .tabs .tab .rev-folder-desc{display:none!important}
+#configuracoes .tabs .tab.active{background:linear-gradient(180deg,#14335f,#0a2144)!important;color:#fff!important;border-color:rgba(201,162,39,.8)!important}
+@media(max-width:640px){#configuracoes .tabs .tab:last-child{grid-column:auto!important;min-height:52px!important}}
+@media(max-width:380px){#configuracoes .tabs .tab{padding:11px 12px!important}#configuracoes .tabs .tab .rev-folder-title{font-size:13.5px}}
+@media(min-width:768px){#configuracoes .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1100px){#configuracoes .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<!-- REVARA_CONFIG_CARDS_PEQUENOS_V1 -->
+<!-- build 2026-12-31-configuracoes-cards-pequenos-42 -->
 </body>
 </html>
