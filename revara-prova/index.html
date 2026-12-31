@@ -859,20 +859,33 @@ td{padding:13px 14px}
             <input type="text" id="configProfCPF" placeholder="000.000.000-00 ou 00.000.000/0000-00" maxlength="18" oninput="formatCPFCNPJ(this)">
           </div>
           <div class="form-group" id="configProfessionGroup">
-            <label>Especialidade/Profissão *</label>
+            <label>Profissão / área da saúde *</label>
             <select id="configProfession" onchange="updateRegistryLabel()">
-              <option value="">Selecione...</option>
-              <option value="fisioterapia">Fisioterapia</option>
-              <option value="medicina">Medicina</option>
-              <option value="nutricao">Nutrição</option>
-              <option value="psicologia">Psicologia</option>
-              <option value="psicopedagogia">Psicopedagogia</option>
-              <option value="fonoaudiologia">Fonoaudiologia</option>
-              <option value="terapia_ocupacional">Terapia Ocupacional</option>
-              <option value="estetica">Estética</option>
-              <option value="enfermagem">Enfermagem</option>
-              <option value="odontologia">Odontologia</option>
-              <option value="educacao_fisica">Educação Física</option>
+              <option value="">Selecione sua profissão...</option>
+              <option value="servico_social">Assistente Social</option>
+              <option value="biomedicina">Biomédico(a)</option>
+              <option value="ciencias_biologicas">Biólogo(a) da Saúde</option>
+              <option value="odontologia">Dentista / Odontologia</option>
+              <option value="educacao_fisica">Educador(a) Físico(a)</option>
+              <option value="enfermagem">Enfermeiro(a)</option>
+              <option value="farmacia">Farmacêutico(a)</option>
+              <option value="fisioterapia">Fisioterapeuta</option>
+              <option value="fonoaudiologia">Fonoaudiólogo(a)</option>
+              <option value="medicina">Médico(a) / Medicina</option>
+              <option value="medicina_veterinaria">Médico(a) Veterinário(a)</option>
+              <option value="nutricao">Nutricionista</option>
+              <option value="psicologia">Psicólogo(a)</option>
+              <option value="psicopedagogia">Psicopedagogo(a)</option>
+              <option value="terapia_ocupacional">Terapeuta Ocupacional</option>
+              <option value="acupuntura">Acupunturista</option>
+              <option value="arteterapia">Arteterapeuta</option>
+              <option value="estetica">Esteticista / Estética</option>
+              <option value="musicoterapia">Musicoterapeuta</option>
+              <option value="optometria">Optometrista</option>
+              <option value="osteopatia">Osteopata</option>
+              <option value="podologia">Podólogo(a)</option>
+              <option value="quiropraxia">Quiropraxista</option>
+              <option value="outra_saude">Outra profissão da saúde</option>
             </select>
           </div>
           <div class="form-group" id="configRegistryGroup">
@@ -931,21 +944,34 @@ td{padding:13px 14px}
               <input type="text" id="newUserName" placeholder="Dr(a). Nome Completo">
             </div>
             <div class="form-group" id="newUserProfessionGroup">
-              <label>Profissão *</label>
+              <label>Profissão / área da saúde *</label>
               <select id="newUserProfession" onchange="updateNewUserRegistryLabel()">
-                <option value="">Selecione...</option>
-                <option value="fisioterapia">Fisioterapia</option>
-                <option value="medicina">Medicina</option>
-                <option value="nutricao">Nutrição</option>
-                <option value="psicologia">Psicologia</option>
-                <option value="psicopedagogia">Psicopedagogia</option>
-                <option value="fonoaudiologia">Fonoaudiologia</option>
-                <option value="terapia_ocupacional">Terapia Ocupacional</option>
-                <option value="estetica">Estética</option>
-                <option value="enfermagem">Enfermagem</option>
-                <option value="odontologia">Odontologia</option>
-                <option value="educacao_fisica">Educação Física</option>
-              </select>
+              <option value="">Selecione sua profissão...</option>
+              <option value="servico_social">Assistente Social</option>
+              <option value="biomedicina">Biomédico(a)</option>
+              <option value="ciencias_biologicas">Biólogo(a) da Saúde</option>
+              <option value="odontologia">Dentista / Odontologia</option>
+              <option value="educacao_fisica">Educador(a) Físico(a)</option>
+              <option value="enfermagem">Enfermeiro(a)</option>
+              <option value="farmacia">Farmacêutico(a)</option>
+              <option value="fisioterapia">Fisioterapeuta</option>
+              <option value="fonoaudiologia">Fonoaudiólogo(a)</option>
+              <option value="medicina">Médico(a) / Medicina</option>
+              <option value="medicina_veterinaria">Médico(a) Veterinário(a)</option>
+              <option value="nutricao">Nutricionista</option>
+              <option value="psicologia">Psicólogo(a)</option>
+              <option value="psicopedagogia">Psicopedagogo(a)</option>
+              <option value="terapia_ocupacional">Terapeuta Ocupacional</option>
+              <option value="acupuntura">Acupunturista</option>
+              <option value="arteterapia">Arteterapeuta</option>
+              <option value="estetica">Esteticista / Estética</option>
+              <option value="musicoterapia">Musicoterapeuta</option>
+              <option value="optometria">Optometrista</option>
+              <option value="osteopatia">Osteopata</option>
+              <option value="podologia">Podólogo(a)</option>
+              <option value="quiropraxia">Quiropraxista</option>
+              <option value="outra_saude">Outra profissão da saúde</option>
+            </select>
             </div>
             <div class="form-group" id="newUserRegistryGroup">
               <label id="newUserRegistryLabel">Registro Profissional *</label>
@@ -1123,6 +1149,7 @@ td{padding:13px 14px}
           <label>Até<input type="date" id="revReceitaTo" value="2027-12-31" onchange="revReceitaRefresh()"></label>
           <label>Paciente<select id="revReceitaPatient" onchange="revReceitaRefresh()"><option value="">Todos os pacientes</option></select></label>
           <label>Ocupação no Carnê-Leão<select id="revReceitaOccupation">
+            <option value="">Profissão fora do Receita Saúde</option>
             <option value="231">231 · Fisioterapeuta</option><option value="225">225 · Médico</option>
             <option value="226">226 · Odontólogo</option><option value="230">230 · Fonoaudiólogo</option>
             <option value="232">232 · Terapeuta ocupacional</option><option value="255">255 · Psicólogo</option>
@@ -1711,17 +1738,30 @@ let activeTherapistFilter = null;
 let selectedRecurrentAppointments = new Set();
 
 const professionConfig = {
+  servico_social: { name: 'Assistente Social', registry: 'CRESS', placeholder: '00 0000' },
+  biomedicina: { name: 'Biomédico(a)', registry: 'CRBM', placeholder: '00 0000' },
+  ciencias_biologicas: { name: 'Biólogo(a) da Saúde', registry: 'CRBio', placeholder: '00 0000' },
+  odontologia: { name: 'Odontologia', registry: 'CRO', placeholder: '00 0000' },
+  educacao_fisica: { name: 'Educador(a) Físico(a)', registry: 'CREF', placeholder: '00 0000' },
+  enfermagem: { name: 'Enfermagem', registry: 'COREN', placeholder: '00 0000' },
+  farmacia: { name: 'Farmácia', registry: 'CRF', placeholder: '00 0000' },
   fisioterapia: { name: 'Fisioterapia', registry: 'CREFITO', placeholder: '00 0000 F' },
+  fonoaudiologia: { name: 'Fonoaudiologia', registry: 'CREFONO', placeholder: '00 0000 F' },
   medicina: { name: 'Medicina', registry: 'CRM', placeholder: '00 0000' },
+  medicina_veterinaria: { name: 'Medicina Veterinária', registry: 'CRMV', placeholder: '00 0000' },
   nutricao: { name: 'Nutrição', registry: 'CRN', placeholder: '00 0000' },
   psicologia: { name: 'Psicologia', registry: 'CRP', placeholder: '00 0000' },
-  psicopedagogia: { name: 'Psicopedagogia', registry: 'CRP/CREFITO', placeholder: '00 0000' },
-  fonoaudiologia: { name: 'Fonoaudiologia', registry: 'CREFONO', placeholder: '00 0000 F' },
+  psicopedagogia: { name: 'Psicopedagogia', registry: 'Registro profissional', placeholder: '00 0000' },
   terapia_ocupacional: { name: 'Terapia Ocupacional', registry: 'CREFITO', placeholder: '00 0000 TO' },
-  estetica: { name: 'Estética', registry: 'COREN/CREFITO', placeholder: '00 0000' },
-  enfermagem: { name: 'Enfermagem', registry: 'COREN', placeholder: '00 0000' },
-  odontologia: { name: 'Odontologia', registry: 'CRO', placeholder: '00 0000' },
-  educacao_fisica: { name: 'Educação Física', registry: 'CREF', placeholder: '00 0000' }
+  acupuntura: { name: 'Acupuntura', registry: 'Registro profissional', placeholder: '00 0000' },
+  arteterapia: { name: 'Arteterapia', registry: 'Registro profissional', placeholder: '00 0000' },
+  estetica: { name: 'Estética', registry: 'Registro profissional', placeholder: '00 0000' },
+  musicoterapia: { name: 'Musicoterapia', registry: 'Registro profissional', placeholder: '00 0000' },
+  optometria: { name: 'Optometria', registry: 'Registro profissional', placeholder: '00 0000' },
+  osteopatia: { name: 'Osteopatia', registry: 'Registro profissional', placeholder: '00 0000' },
+  podologia: { name: 'Podologia', registry: 'Registro profissional', placeholder: '00 0000' },
+  quiropraxia: { name: 'Quiropraxia', registry: 'Registro profissional', placeholder: '00 0000' },
+  outra_saude: { name: 'Outra profissão da saúde', registry: 'Registro profissional', placeholder: '00 0000' }
 };
 
 const defaultConsultationTypes = [
@@ -6483,9 +6523,8 @@ document.addEventListener('DOMContentLoaded', function() {
  const payerCpf=(a,p)=>digits(a.payerCpf||p.payerCpf||p.cpf);
  const beneficiaryCpf=p=>digits(p.cpf);
  const occupation=()=>{const prof=String((config||{}).profession||'').toLowerCase();
-   if(prof.includes('fono'))return'230';if(prof.includes('terapia ocupacional')||prof.includes('terapeuta ocupacional'))return'232';
-   if(prof.includes('psic'))return'255';if(prof.includes('odonto')||prof.includes('dent'))return'226';
-   if(prof.includes('med')||prof.includes('méd'))return'225';return'231';};
+   const map={medicina:'225',odontologia:'226',fonoaudiologia:'230',fisioterapia:'231',terapia_ocupacional:'232',psicologia:'255'};
+   return map[prof]||'';}; // REVARA_PROFISSOES_SAUDE_V1
  function rows(){
    const from=$('revReceitaFrom')?.value||'',to=$('revReceitaTo')?.value||'',pid=$('revReceitaPatient')?.value||'';
    const include=$('revReceitaIncludeEmitted')?.checked;
@@ -6542,6 +6581,7 @@ document.addEventListener('DOMContentLoaded', function() {
  window.revReceitaClearSelection=function(){document.querySelectorAll('.rev-receita-check:checked').forEach(x=>x.checked=false);revReceitaRefresh();};
  window.revReceitaDownload=function(){
    const list=selected().filter(a=>!issues(a).length);
+   if(!$('revReceitaOccupation').value){alert('O Receita Saúde em lote aceita somente médico, odontólogo, fonoaudiólogo, fisioterapeuta, terapeuta ocupacional e psicólogo. Confira a profissão cadastrada em Configurações.');return;}
    if(!validCpf($('revReceitaProfessionalCpf').value)){alert('Informe o CPF válido do profissional, o mesmo usado para acessar o Carnê-Leão.');return;}
    if(!list.length){alert('Nenhum atendimento selecionado. Marque somente os pacientes que pediram recibo.');return;}
    const years=[...new Set(list.map(a=>payDate(a).slice(0,4)))];
@@ -7830,5 +7870,5 @@ input,select,textarea{max-width:100%}
  setInterval(bindAgenda,3000);
 })();
 </script>
-<script>window.REVARA_BUILD="2026-12-31-valor-padrao-pacote-18";</script></body>
+<script>window.REVARA_BUILD="2026-12-31-profissoes-saude-19";</script></body>
 </html>
