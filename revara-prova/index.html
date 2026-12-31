@@ -1347,7 +1347,7 @@ td{padding:13px 14px}
       <div class="form-group">
         <label>Presença</label>
         <select id="apptAttendance">
-          <option value="">Presente</option>
+          <option value="">Aguardando</option><option value="presente">Presente</option>
           <option value="absent_justified">Faltou com justificativa</option>
           <option value="absent_unjustified">Faltou sem justificativa</option>
         </select>
@@ -7171,8 +7171,8 @@ document.addEventListener('DOMContentLoaded', function() {
      '<div class="rev-plus"><h3>🏠 Exercícios em casa</h3><p>Cadastre o que o paciente faz em casa. No portal, ele marca o que fez e você vê a adesão aqui.</p>'+
      '<div class="rev-plus-grid"><label>Exercício<input id="revHomeName" placeholder="Ex.: ponte"></label><label>Dose<input id="revHomeDose" placeholder="Ex.: 3x de 10, todo dia"></label></div>'+
      '<button class="rev-plus-btn gold" onclick="revAddHomeExercise()">Adicionar exercício</button><div id="revHomeList"></div></div>'+
-     '<div class="rev-plus"><h3>🌻 Portal do paciente</h3><p>Um link só dele: vê próximos atendimentos, pacote, recibos, exercícios e o plano de tratamento. Pode pedir remarcar/cancelar e assinar o consentimento. O pedido chega aqui para você aprovar — nada muda sozinho na sua agenda.</p>'+
-     '<div class="rev-plus-grid"><label>Link do plano de tratamento<input id="revPortalPlanUrl" placeholder="Cole o link do plano dele"></label></div>'+
+     '<div class="rev-plus"><h3>🌻 Portal do paciente</h3><p>Um link só dele, aqui dentro do REVARA — sem painel externo: vê próximos atendimentos e marca <strong>Sim, fui / Não fui / Reagendamos</strong>, vê pacote, recibos e exercícios, e assina o consentimento. Se você colar o link de um plano de tratamento, ele aparece como extra. Todo pedido chega na Visão Geral e aqui na ficha para você aprovar — nada muda sozinho na sua agenda.</p>'+
+     '<div class="rev-plus-grid"><label>Link do plano de tratamento (opcional, extra)<input id="revPortalPlanUrl" placeholder="Se tiver um plano, cole o link — o portal funciona sem ele"></label></div>'+
      '<div id="revPortalStatus"></div>'+
      '<button class="rev-plus-btn gold" onclick="revEnablePortal()">Criar / atualizar portal</button>'+
      '<button class="rev-plus-btn soft" onclick="revCopyPortalLink()">Copiar link</button>'+
@@ -7218,7 +7218,7 @@ document.addEventListener('DOMContentLoaded', function() {
      professional:(config&&config.name)||'',planUrl:(p.portal&&p.portal.planUrl)||'',
      package:info,homeExercises:p.homeExercises||[],adherenceLogs:p.adherenceLogs||[],
      consent:p.consent||null,updatedAt:new Date().toISOString(),
-     appointments:(appointments||[]).filter(a=>String(a.patientId)===String(p.id)&&!a.cancelled).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(a=>({id:a.id,date:a.date,time:a.time,type:a.typeName||a.type||'',value:Number(a.value||0),paid:!!a.paid}))
+     appointments:(appointments||[]).filter(a=>String(a.patientId)===String(p.id)&&!a.cancelled).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(a=>({id:a.id,date:a.date,time:a.time,type:a.typeName||a.type||'',value:Number(a.value||0),paid:!!a.paid,attendanceStatus:a.attendanceStatus||'',confirmationStatus:a.confirmationStatus||'',portalMark:a.portalMark||null}))
    };
  }
  async function syncPortal(p){
@@ -7243,7 +7243,7 @@ document.addEventListener('DOMContentLoaded', function() {
  window.revSendPortalWhatsApp=async function(){
    const p=patient();if(!p||!portalLink(p)){alert('Crie o portal primeiro.');return;}
    await syncPortal(p);
-   const msg='Olá, '+p.name.split(' ')[0]+'! 🌻 Criei seu portal de acompanhamento: lá você vê seus atendimentos, seu pacote, recibos, exercícios de casa e seu plano de tratamento. Guarde este link: '+portalLink(p);
+   const msg='Olá, '+p.name.split(' ')[0]+'! 🌻 Criei seu portal de acompanhamento: lá você vê seus atendimentos, marca Sim, fui / Não fui / Reagendamos, e vê seu pacote, recibos e exercícios de casa. Guarde este link: '+portalLink(p);
    window.open('https://wa.me/55'+String(p.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank');
  };
  async function renderPortalRequests(){
@@ -7253,7 +7253,7 @@ document.addEventListener('DOMContentLoaded', function() {
      const snap=await database.ref(userDataPath+'/portal/'+p.portal.token+'/requests').once('value');
      const reqs=Object.entries(snap.val()||{}).map(([id,r])=>({id,...r})).filter(r=>r.status==='pendente').sort((a,b)=>String(a.at).localeCompare(String(b.at)));
      box.innerHTML=reqs.length?'<h4>Pedidos do portal esperando você</h4>'+reqs.map(r=>{
-       let txt=r.type==='cancelar'?'Cancelar '+fmt(r.date)+' às '+r.time:r.type==='remarcar'?'Remarcar '+fmt(r.date)+' '+r.time+' para '+fmt(r.newDate)+' às '+r.newTime:r.type==='consentimento'?'Consentimento assinado por '+esc(r.name||''):r.type==='exercicio'?'Fez exercício em '+fmt(r.date):esc(r.type);
+       let txt=window.__revPortalLabel?window.__revPortalLabel(r):r.type==='cancelar'?'Cancelar '+fmt(r.date)+' às '+r.time:r.type==='remarcar'?'Remarcar '+fmt(r.date)+' '+r.time+' para '+fmt(r.newDate)+' às '+r.newTime:r.type==='consentimento'?'Consentimento assinado por '+esc(r.name||''):r.type==='exercicio'?'Fez exercício em '+fmt(r.date):esc(r.type);
        return '<div class="rev-plus-row"><span>'+txt+'<br><small>'+new Date(r.at).toLocaleString('pt-BR')+'</small></span><span><button class="rev-plus-btn green" onclick="revApprovePortalRequest(\''+r.id+'\')">Aprovar</button><button class="rev-plus-btn red" onclick="revRejectPortalRequest(\''+r.id+'\')">Recusar</button></span></div>';
      }).join(''):'<p>Nenhum pedido pendente do portal.</p>';
      window.__revPortalReqs=reqs;
@@ -7400,12 +7400,14 @@ document.addEventListener('DOMContentLoaded', function() {
        if(!data){$('revPortalSub').textContent='Link não encontrado. Peça um link novo para sua profissional.';return;}
        $('revPortalTitle').textContent='Olá, '+data.patientName.split(' ')[0]+'! 🌻';
        $('revPortalSub').textContent=(data.clinic||'')+(data.professional?' · '+data.professional:'');
-       const future=data.appointments.filter(a=>a.date>=today());
+       const since=(()=>{const d=new Date();d.setDate(d.getDate()-30);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})();
+       let pendingMarks={};try{const rs=await database.ref('clinics/'+code+'/portal/'+token+'/requests').once('value');Object.values(rs.val()||{}).forEach(r=>{if(r&&r.status==='pendente'&&r.type==='presenca')pendingMarks[r.appointmentId]=r;});}catch(e){}
+       const future=data.appointments.filter(a=>a.date>=since);
        const paid=data.appointments.filter(a=>a.paid);
        const pack=data.package||{};
        $('revPortalBody').innerHTML=
        (data.planUrl?'<div class="rev-portal-card"><h3>📋 Meu plano de tratamento</h3><a href="'+esc(data.planUrl)+'" target="_blank"><button class="rev-plus-btn gold" style="width:100%;padding:16px;font-size:17px">Abrir meu plano 🌻</button></a></div>':'')+
-       '<div class="rev-portal-card"><h3>📅 Meus próximos atendimentos</h3>'+(future.length?future.map(a=>'<div class="rev-plus-row"><span><strong>'+fmt(a.date)+' às '+esc(a.time)+'</strong><br><small>'+esc(a.type||'')+'</small></span><span><button class="rev-plus-btn soft" onclick="revPortalReschedule(\''+a.id+'\',\''+a.date+'\',\''+a.time+'\')">Remarcar</button><button class="rev-plus-btn red" onclick="revPortalCancel(\''+a.id+'\',\''+a.date+'\',\''+a.time+'\')">Cancelar</button></span></div>').join(''):'<p>Nenhum atendimento marcado.</p>')+'<p><small>Remarcar e cancelar viram um pedido para sua profissional aprovar.</small></p></div>'+
+       '<div class="rev-portal-card"><h3>📅 Meus atendimentos</h3><p>Marque como foi ou como vai ser. Sua marcação vira um pedido para sua profissional aprovar — nada muda sozinho.</p>'+(future.length?future.map(a=>{const pend=pendingMarks[a.id];const mk=a.portalMark&&a.portalMark.mark;const chip=pend?'<span class="rev-portal-chip pend">⏳ Pedido enviado, aguardando aprovação</span>':mk==='sim'?'<span class="rev-portal-chip sim">✅ Sim, fui</span>':mk==='nao'?'<span class="rev-portal-chip nao">❌ Não fui</span>':mk==='reagendamos'?'<span class="rev-portal-chip reag">🔁 Reagendamos</span>':'';const dis=pend?' disabled':'';return '<div style="background:#f7fafc;border:1px solid #e3ebf3;border-radius:16px;padding:13px;margin-top:10px"><strong>'+fmt(a.date)+' às '+esc(a.time)+'</strong>'+(a.date>=today()?' <small>(próximo)</small>':'')+'<br><small>'+esc(a.type||'')+'</small>'+(chip?'<br>'+chip:'')+'<div class="rev-portal-mark"><button class="sim"'+dis+' onclick="revPortalMark(\''+a.id+'\',\''+a.date+'\',\''+a.time+'\',\'sim\',this)">Sim, fui</button><button class="nao"'+dis+' onclick="revPortalMark(\''+a.id+'\',\''+a.date+'\',\''+a.time+'\',\'nao\',this)">Não fui</button><button class="reag"'+dis+' onclick="revPortalMark(\''+a.id+'\',\''+a.date+'\',\''+a.time+'\',\'reagendamos\',this)">Reagendamos</button></div></div>';}).join(''):'<p>Nenhum atendimento marcado.</p>')+'</div>'+
        (pack.total?'<div class="rev-portal-card"><h3>📦 Meu pacote</h3><div class="rev-plus-grid"><div class="rev-plus-stat"><b>'+pack.used+'/'+pack.total+'</b><span>feitas</span></div><div class="rev-plus-stat"><b>'+pack.remaining+'</b><span>faltam</span></div></div></div>':'')+
        '<div class="rev-portal-card"><h3>🏠 Exercícios de casa</h3>'+((data.homeExercises||[]).length?data.homeExercises.map(x=>'<label class="rev-plus-row"><span><strong>'+esc(x.name)+'</strong><br><small>'+esc(x.dose||'')+'</small></span><input type="checkbox" class="revPortalEx" value="'+esc(x.name)+'" style="width:26px;height:26px"></label>').join('')+'<button class="rev-plus-btn gold" style="width:100%;padding:15px" onclick="revPortalDoneExercises()">Fiz hoje ✓</button>':'<p>Nenhum exercício cadastrado.</p>')+'</div>'+
        '<div class="rev-portal-card"><h3>🧾 Meus recibos</h3>'+(paid.length?paid.slice(-12).reverse().map(a=>'<div class="rev-plus-row"><span>'+fmt(a.date)+' · '+esc(a.type||'Atendimento')+'</span><strong>'+money(a.value)+'</strong></div>').join(''):'<p>Nenhum pagamento registrado ainda.</p>')+'</div>'+
@@ -7423,6 +7425,13 @@ document.addEventListener('DOMContentLoaded', function() {
          await database.ref('clinics/'+code+'/portal/'+token+'/requests').push(req);
          alert('Pedido enviado 🌻 Sua profissional vai confirmar.');
        }
+       window.revPortalMark=(id,date,time,mark,btn)=>{
+         let newDate='',newTime='';
+         if(mark==='reagendamos'){newDate=prompt('Quer sugerir uma nova data? (AAAA-MM-DD) Pode deixar em branco:',date)||'';if(newDate)newTime=prompt('Novo horário (HH:MM):',time)||'';}
+         else if(!confirm(mark==='sim'?'Marcar que você foi em '+fmt(date)+' às '+time+'?':'Marcar que você não foi em '+fmt(date)+' às '+time+'?'))return;
+         if(btn){const box=btn.closest('.rev-portal-mark');if(box)box.querySelectorAll('button').forEach(b=>b.disabled=true);}
+         sendRequest({type:'presenca',mark,appointmentId:id,date,time,newDate,newTime});
+       };
        window.revPortalCancel=(id,date,time)=>{if(confirm('Pedir cancelamento de '+fmt(date)+' às '+time+'?'))sendRequest({type:'cancelar',appointmentId:id,date,time});};
        window.revPortalReschedule=(id,date,time)=>{
          const newDate=prompt('Nova data (AAAA-MM-DD):',date);if(!newDate)return;
@@ -7876,5 +7885,122 @@ input,select,textarea{max-width:100%}
  setInterval(bindAgenda,3000);
 })();
 </script>
-<script>window.REVARA_BUILD="2026-12-31-copyright-revara-20";</script></body>
+
+<style>/* REVARA_PORTAL_PRESENCA_V1 — Andresa 31/12: Sim fui / Nao fui / Reagendamos dentro do REVARA, sem painel externo */
+.rev-portal-mark{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.rev-portal-mark button{border:none;border-radius:14px;padding:13px 6px;font-weight:900;font-size:15px;cursor:pointer;font-family:inherit}
+.rev-portal-mark .sim{background:#16794c;color:#fff}
+.rev-portal-mark .nao{background:#fff5f4;color:#b42318;border:1.5px solid #f3d2cf}
+.rev-portal-mark .reag{background:#fff7df;color:#8a6414;border:1.5px solid #ecd28a}
+.rev-portal-mark button:disabled{opacity:.55;cursor:default}
+.rev-portal-chip{display:inline-block;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;margin-top:6px}
+.rev-portal-chip.sim{background:#e7f6ee;color:#16794c}.rev-portal-chip.nao{background:#fdecea;color:#b42318}
+.rev-portal-chip.reag{background:#fff3cf;color:#8a6414}.rev-portal-chip.pend{background:#eef3f8;color:#40566c}
+#revPortalInbox{margin:0 0 18px}
+#revPortalInbox .rev-inbox-card{background:linear-gradient(135deg,#102f4d,#173a5e);border-radius:22px;padding:18px;color:#fff;box-shadow:0 12px 28px rgba(10,35,66,.18)}
+#revPortalInbox h3{margin:0 0 4px;color:#fff}
+#revPortalInbox p{color:#dbe7f3;margin:0 0 8px;line-height:1.5}
+#revPortalInbox .rev-inbox-row{background:#fff;color:#173a5e;border-radius:16px;padding:12px;margin-top:9px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#revPortalInbox .rev-inbox-count{background:#f2c14e;color:#173a5e;border-radius:999px;padding:2px 11px;font-weight:900}
+</style>
+<script>/* REVARA_PORTAL_PRESENCA_V1 — pedidos do portal na Visao Geral e na ficha; plano extra opcional */
+(function(){
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const fmt=d=>d?String(d).split('-').reverse().join('/'):'';
+ const label=r=>r.type==='presenca'?(r.mark==='sim'?'✅ Sim, fui':r.mark==='nao'?'❌ Não fui':'🔁 Reagendamos')+' — '+fmt(r.date)+' às '+(r.time||'')+(r.newDate?' → '+fmt(r.newDate)+' às '+(r.newTime||''):'')
+   :r.type==='cancelar'?'Cancelar '+fmt(r.date)+' às '+r.time
+   :r.type==='remarcar'?'Remarcar '+fmt(r.date)+' '+r.time+' para '+fmt(r.newDate)+' às '+r.newTime
+   :r.type==='consentimento'?'Consentimento assinado por '+esc(r.name||'')
+   :r.type==='exercicio'?'Fez exercício em '+fmt(r.date):esc(r.type);
+ window.__revPortalLabel=label;
+
+ function applyRequest(p,r){
+   const a=(appointments||[]).find(x=>String(x.id)===String(r.appointmentId));
+   if(r.type==='presenca'&&a){
+     a.portalMark={mark:r.mark,at:r.at,approvedAt:new Date().toISOString()};
+     if(r.mark==='sim'){a.confirmationStatus='confirmado';a.attendanceStatus='presente';}
+     if(r.mark==='nao'){a.confirmationStatus='nao_fui';a.attendanceStatus='absent_justified';}
+     if(r.mark==='reagendamos'){
+       a.confirmationStatus='reagendado';
+       if(r.newDate){a.date=r.newDate;if(r.newTime)a.time=r.newTime;a.attendanceStatus='';}
+       else a.attendanceStatus='reagendado';
+     }
+   }
+   if(r.type==='cancelar'&&a)a.cancelled=true;
+   if(r.type==='remarcar'&&a){a.date=r.newDate;a.time=r.newTime;}
+   if(r.type==='consentimento')p.consent={name:r.name,at:r.at,signature:r.signature||''};
+   if(r.type==='exercicio'){p.adherenceLogs=p.adherenceLogs||[];if(!p.adherenceLogs.some(l=>l.date===r.date))p.adherenceLogs.push({date:r.date,exercises:r.exercises||[]});}
+ }
+ async function decide(patientId,id,approve){
+   const p=(patients||[]).find(x=>String(x.id)===String(patientId));
+   const item=(window.__revPortalInbox||[]).find(x=>x.id===id&&String(x.patientId)===String(patientId))
+     ||((window.__revPortalReqs||[]).find(x=>x.id===id)?{id,patientId,req:(window.__revPortalReqs||[]).find(x=>x.id===id)}:null);
+   if(!p||!p.portal||!p.portal.token||!item)return false;
+   if(approve){applyRequest(p,item.req);await saveDataToFirebase();}
+   try{await database.ref(userDataPath+'/portal/'+p.portal.token+'/requests/'+id).update({status:approve?'aprovado':'recusado',decidedAt:new Date().toISOString()});}catch(e){}
+   if(approve&&window.__revSyncAllPortals)await window.__revSyncAllPortals();
+   if(typeof renderCalendar==='function')renderCalendar();
+   if(window.__revRenderPlus)window.__revRenderPlus();
+   await refreshInbox();
+   return true;
+ }
+ window.revPortalDecide=async function(patientId,id,approve){
+   const ok=await decide(patientId,id,approve);
+   if(ok)alert(approve?'Pedido aprovado e aplicado na agenda 🌻':'Pedido recusado. Nada mudou na agenda.');
+ };
+ // ficha do paciente usa a mesma decisao (sem painel externo)
+ window.revApprovePortalRequest=async function(id){await window.revPortalDecide(currentPatientId,id,true);};
+ window.revRejectPortalRequest=async function(id){await window.revPortalDecide(currentPatientId,id,false);};
+
+ function ensureInbox(){
+   const dash=$('dashboard');if(!dash)return null;
+   let box=$('revPortalInbox');
+   if(!box){
+     box=document.createElement('div');box.id='revPortalInbox';
+     const panel=$('revVendaPanel');
+     if(panel&&panel.parentNode)panel.parentNode.insertBefore(box,panel);
+     else dash.insertBefore(box,dash.firstChild);
+   }
+   return box;
+ }
+ let refreshing=false;
+ async function refreshInbox(){
+   const box=ensureInbox();if(!box||refreshing)return;
+   if(typeof patients==='undefined'||!userDataPath||typeof database==='undefined'){box.innerHTML='';return;}
+   refreshing=true;
+   try{
+     const withPortal=(patients||[]).filter(p=>p.portal&&p.portal.token&&!p.archived);
+     const all=[];
+     for(const p of withPortal){
+       try{
+         const snap=await database.ref(userDataPath+'/portal/'+p.portal.token+'/requests').once('value');
+         Object.entries(snap.val()||{}).forEach(([id,r])=>{
+           if(r&&r.status==='pendente')all.push({id,patientId:p.id,patientName:p.name,req:r});
+         });
+       }catch(e){}
+     }
+     all.sort((a,b)=>String(a.req.at).localeCompare(String(b.req.at)));
+     window.__revPortalInbox=all;
+     box.innerHTML=all.length
+       ?'<div class="rev-inbox-card"><h3>🌻 Pedidos do portal <span class="rev-inbox-count">'+all.length+'</span></h3>'
+        +'<p>Seus pacientes marcaram pelo link deles, aqui dentro do REVARA. Nada muda na agenda até você aprovar.</p>'
+        +all.map(x=>'<div class="rev-inbox-row"><span><strong>'+esc(x.patientName)+'</strong><br>'+label(x.req)+'<br><small>'+new Date(x.req.at).toLocaleString('pt-BR')+'</small></span>'
+          +'<span><button class="rev-plus-btn green" onclick="revPortalDecide(\''+x.patientId+'\',\''+x.id+'\',true)">Aprovar</button>'
+          +'<button class="rev-plus-btn red" onclick="revPortalDecide(\''+x.patientId+'\',\''+x.id+'\',false)">Recusar</button></span></div>').join('')
+        +'</div>'
+       :'';
+   }finally{refreshing=false;}
+ }
+ window.__revRefreshPortalInbox=refreshInbox;
+ const oldShow=window.showSection;
+ if(typeof oldShow==='function'&&!oldShow.__revPortalInbox){
+   const w=function(section){const r=oldShow.apply(this,arguments);if(section==='dashboard')setTimeout(refreshInbox,80);return r;};
+   w.__revPortalInbox=true;window.showSection=w;
+ }
+ document.addEventListener('DOMContentLoaded',()=>setTimeout(refreshInbox,1200));
+ setInterval(()=>{const d=$('dashboard');if(d&&d.classList.contains('active')&&$('mainSystem')&&$('mainSystem').style.display!=='none')refreshInbox();},60000);
+})();
+</script>
+<script>window.REVARA_BUILD="2026-12-31-portal-presenca-21";</script></body>
 </html>
