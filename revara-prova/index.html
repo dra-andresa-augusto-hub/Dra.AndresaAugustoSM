@@ -731,6 +731,11 @@ button:disabled,.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 </style>
 </head>
 <body>
+<script>/* REVARA_PORTAL_EXCLUSIVO_V1 — link do paciente abre SO a pagina dele, travada; nunca dashboard/faturamento, mesmo em aparelho logado */
+(function(){try{var q=new URLSearchParams(location.search).get('portal');if(q&&q.indexOf('.')>0){window.__revPortalMode=true;document.documentElement.classList.add('rev-portal-mode');}}catch(e){}})();
+</script>
+<style>html.rev-portal-mode #mainSystem,html.rev-portal-mode #welcomeScreen,html.rev-portal-mode .nav,html.rev-portal-mode .modal,html.rev-portal-mode #revInstallBanner,html.rev-portal-mode .rev-install-banner{display:none!important}html.rev-portal-mode #revPortalScreen{display:block!important}.rev-portal-head h1{color:#fff!important}</style>
+
 
 <!-- TELA DE BOAS-VINDAS -->
 <div id="welcomeScreen" class="welcome-container">
@@ -1858,6 +1863,7 @@ const defaultConsultationTypes = [
 ];
 
 window.onload = function() {
+  if (window.__revPortalMode) return;
   const savedCPF = localStorage.getItem('asm_user_cpf');
   const savedCode = localStorage.getItem('asm_activation_code');
   
@@ -2185,6 +2191,7 @@ async function saveDataToFirebase() {
 }
 
 function showMainSystem() {
+  if (window.__revPortalMode) return;
   document.getElementById('welcomeScreen').style.display = 'none';
   document.getElementById('mainSystem').style.display = 'block';
   document.getElementById('displayCode').textContent = currentActivationCode;
@@ -5961,6 +5968,7 @@ function formatDate(dateStr) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+  if (window.__revPortalMode) return;
   const savedCPF = localStorage.getItem('asm_user_cpf');
   const savedCode = localStorage.getItem('asm_activation_code');
   
@@ -7505,7 +7513,7 @@ document.addEventListener('DOMContentLoaded', function() {
      const snap=await database.ref(userDataPath+'/portal/'+p.portal.token+'/requests').once('value');
      const reqs=Object.entries(snap.val()||{}).map(([id,r])=>({id,...r})).filter(r=>r.status==='pendente').sort((a,b)=>String(a.at).localeCompare(String(b.at)));
      box.innerHTML=reqs.length?'<h4>Pedidos do portal esperando você</h4>'+reqs.map(r=>{
-       let txt=window.__revPortalLabel?window.__revPortalLabel(r):r.type==='cancelar'?'Cancelar '+fmt(r.date)+' às '+r.time:r.type==='remarcar'?'Remarcar '+fmt(r.date)+' '+r.time+' para '+fmt(r.newDate)+' às '+r.newTime:r.type==='consentimento'?'Consentimento assinado por '+esc(r.name||''):r.type==='exercicio'?'Fez exercício em '+fmt(r.date):esc(r.type);
+       let txt=window.__revPortalLabel?window.__revPortalLabel(r):r.type==='cancelar'?'Cancelar '+fmt(r.date)+' às '+r.time:r.type==='remarcar'?'Remarcar '+fmt(r.date)+' '+r.time+' para '+fmt(r.newDate)+' às '+r.newTime:r.type==='consentimento'?'Consentimento assinado por '+esc(r.name||''):r.type==='exercicio'?'Fez exercício em '+fmt(r.date):r.type==='documento'?'📄 Solicitou '+({'relatorio-comparecimento':'relatório de comparecimento','declaracao-comparecimento':'declaração de comparecimento','recibo':'recibo'}[r.docType]||'documento'):esc(r.type);
        return '<div class="rev-plus-row"><span>'+txt+'<br><small>'+new Date(r.at).toLocaleString('pt-BR')+'</small></span><span><button class="rev-plus-btn green" onclick="revApprovePortalRequest(\''+r.id+'\')">Aprovar</button><button class="rev-plus-btn red" onclick="revRejectPortalRequest(\''+r.id+'\')">Recusar</button></span></div>';
      }).join(''):'<p>Nenhum pedido pendente do portal.</p>';
      window.__revPortalReqs=reqs;
@@ -7663,6 +7671,8 @@ document.addEventListener('DOMContentLoaded', function() {
        (pack.total?'<div class="rev-portal-card"><h3>📦 Meu pacote</h3><div class="rev-plus-grid"><div class="rev-plus-stat"><b>'+pack.used+'/'+pack.total+'</b><span>feitas</span></div><div class="rev-plus-stat"><b>'+pack.remaining+'</b><span>faltam</span></div></div></div>':'')+
        '<div class="rev-portal-card"><h3>🏠 '+esc(data.homeTitle||'Cuidados em casa')+'</h3><p>Marque o que você fez hoje. Sem culpa se não der: constância vale mais que perfeição, e sua profissional acompanha com você.</p>'+((data.homeExercises||[]).length?data.homeExercises.map(x=>'<label class="rev-plus-row"><span><strong>'+esc(x.name)+'</strong><br><small>'+esc(x.dose||'')+(x.how?' · '+esc(x.how):'')+'</small>'+(x.ref?'<br><small>📚 '+esc(x.ref)+'</small>':'')+'</span><input type="checkbox" class="revPortalEx" value="'+esc(x.name)+'" style="width:26px;height:26px"></label>').join('')+'<button class="rev-plus-btn gold" style="width:100%;padding:15px" onclick="revPortalDoneExercises()">Fiz hoje ✓</button>':'<p>Nenhum cuidado cadastrado ainda.</p>')+'</div>'+
        '<div class="rev-portal-card"><h3>🧾 Meus recibos</h3>'+(paid.length?paid.slice(-12).reverse().map(a=>'<div class="rev-plus-row"><span>'+fmt(a.date)+' · '+esc(a.type||'Atendimento')+'</span><strong>'+money(a.value)+'</strong></div>').join(''):'<p>Nenhum pagamento registrado ainda.</p>')+'</div>'+
+       '<div class="rev-portal-card"><h3>🌻 Minhas sessões</h3><div class="rev-plus-grid"><div class="rev-plus-stat"><b>'+data.appointments.filter(a=>a.attendanceStatus==='presente'||(a.portalMark&&a.portalMark.mark==='sim')).length+'</b><span>feitas</span></div><div class="rev-plus-stat"><b>'+data.appointments.filter(a=>a.date>=today()).length+'</b><span>próximas marcadas</span></div>'+(pack.total?'<div class="rev-plus-stat"><b>'+pack.remaining+'</b><span>faltam do pacote</span></div>':'')+'</div></div>'+
+       '<div class="rev-portal-card"><h3>📄 Solicitar documento</h3><p>Peça aqui e sua profissional recebe o pedido para aprovar e preparar para você.</p><button class="rev-plus-btn gold" style="width:100%;padding:15px" onclick="revPortalDoc(\'relatorio-comparecimento\')">Solicitar relatório de comparecimento</button><button class="rev-plus-btn soft" style="width:100%;padding:15px" onclick="revPortalDoc(\'declaracao-comparecimento\')">Solicitar declaração de comparecimento</button><button class="rev-plus-btn soft" style="width:100%;padding:15px" onclick="revPortalDoc(\'recibo\')">Solicitar recibo</button></div>'+
        '<div class="rev-portal-card"><h3>✍️ Consentimento</h3>'+(data.consent?'<p>✅ Assinado em '+new Date(data.consent.at).toLocaleString('pt-BR')+'</p>':'<p>Leia com sua profissional e assine com o dedo:</p><input id="revPortalConsentName" placeholder="Seu nome completo" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #d7e1ec;border-radius:13px;margin-bottom:10px"><canvas id="revPortalSign" class="rev-sign" width="600" height="150"></canvas><button class="rev-plus-btn gold" style="width:100%;padding:15px;margin-top:10px" onclick="revPortalConsent()">Assinar consentimento</button>')+'</div>';
        const canvas=$('revPortalSign');
        if(canvas){
@@ -7695,6 +7705,7 @@ document.addEventListener('DOMContentLoaded', function() {
          if(!done.length){alert('Marque o que você fez.');return;}
          sendRequest({type:'exercicio',date:today(),exercises:done});
        };
+       window.revPortalDoc=(docType)=>{const names={'relatorio-comparecimento':'relatório de comparecimento','declaracao-comparecimento':'declaração de comparecimento','recibo':'recibo'};if(confirm('Solicitar '+names[docType]+' para sua profissional?'))sendRequest({type:'documento',docType});};
        window.revPortalConsent=()=>{
          const name=$('revPortalConsentName').value.trim();if(!name){alert('Escreva seu nome completo.');return;}
          sendRequest({type:'consentimento',name,signature:canvas?canvas.toDataURL('image/png'):''});
@@ -8164,7 +8175,7 @@ input,select,textarea{max-width:100%}
    :r.type==='cancelar'?'Cancelar '+fmt(r.date)+' às '+r.time
    :r.type==='remarcar'?'Remarcar '+fmt(r.date)+' '+r.time+' para '+fmt(r.newDate)+' às '+r.newTime
    :r.type==='consentimento'?'Consentimento assinado por '+esc(r.name||'')
-   :r.type==='exercicio'?'Fez exercício em '+fmt(r.date):esc(r.type);
+   :r.type==='exercicio'?'Fez exercício em '+fmt(r.date):r.type==='documento'?'📄 Solicitou '+({'relatorio-comparecimento':'relatório de comparecimento','declaracao-comparecimento':'declaração de comparecimento','recibo':'recibo'}[r.docType]||'documento'):esc(r.type);
  window.__revPortalLabel=label;
 
  function applyRequest(p,r){
@@ -8381,7 +8392,7 @@ tbody tr:hover{background:#f7f9fd}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{body{background:#fff!important}.section{box-shadow:none!important;border:none!important}}
 </style>
-<script>window.REVARA_BUILD="2026-12-31-login-logo-transparente-34";</script>
+<script>window.REVARA_BUILD="2026-12-31-portal-exclusivo-35";</script>
 <script>/* REVARA_PWA_TELA_INICIO_V1 — Andresa 31/12: REVARA na tela de inicio como aplicativo */
 (function(){
   var KEY='revara_pwa_banner_dispensado_em';
