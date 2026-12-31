@@ -552,6 +552,34 @@ td{padding:13px 14px}
 @media(max-width:640px){.exam-item{align-items:flex-start}.exam-actions{flex-direction:column}}
 /* MELHORIAS-REVARA-END */
 
+
+
+
+
+/* FINANCEIRO-INTUITIVO-START */
+.rev-fin{margin:18px 0 22px}
+.rev-fin-hero{background:linear-gradient(145deg,var(--navy),#123a6b);color:#fff;border-radius:32px;padding:24px;box-shadow:0 18px 38px rgba(10,35,66,.18);border:1px solid rgba(201,162,39,.55)}
+.rev-fin-hero h3{font-family:Georgia,serif;font-size:26px;margin:0 0 6px}.rev-fin-hero p{color:#dbe7f5;margin:0}
+.rev-fin-month{display:flex;align-items:center;gap:10px;margin:18px 0;flex-wrap:wrap}.rev-fin-month button{width:48px;height:48px;border-radius:999px;border:1.5px solid var(--gold);background:#fff;color:var(--navy);font-size:22px;font-weight:800;cursor:pointer}.rev-fin-month strong{font-size:19px;color:var(--navy);min-width:170px;text-align:center}
+.rev-fin-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}
+.rev-fin-card{background:#fff;border-radius:26px;padding:18px;box-shadow:0 12px 28px rgba(10,35,66,.09);border-top:5px solid var(--gold)}
+.rev-fin-card small{display:block;color:#66788c;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.rev-fin-card strong{display:block;font-family:Georgia,serif;font-size:28px;color:var(--navy);margin:7px 0 3px}.rev-fin-card span{color:#66788c;font-size:13px}
+.rev-fin-card.entrou{border-top-color:#1f7a4d}.rev-fin-card.saiu{border-top-color:#b42318}.rev-fin-card.saldo{border-top-color:var(--navy)}.rev-fin-card.guardado{background:linear-gradient(145deg,#fffdf4,#fff)}
+.rev-fin-actions{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.rev-fin-actions button{flex:1;min-width:170px;border-radius:999px;padding:16px 20px;font-size:17px;font-weight:800;cursor:pointer;border:1.5px solid var(--gold);background:#fff;color:var(--navy)}.rev-fin-actions .gastei{background:#b42318;color:#fff;border-color:#b42318}.rev-fin-actions .recebi{background:#1f7a4d;color:#fff;border-color:#1f7a4d}.rev-fin-actions button:active{transform:scale(.98)}
+.rev-budget{background:#fff;border-radius:26px;padding:18px;box-shadow:0 12px 28px rgba(10,35,66,.08);margin:16px 0}.rev-budget-top{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}.rev-budget label{font-weight:800;color:var(--navy)}.rev-budget input{width:150px;padding:12px;border:1.5px solid #d9e3ee;border-radius:16px;font-size:17px}.rev-bar{height:16px;background:#edf2f7;border-radius:999px;overflow:hidden;margin:14px 0 8px}.rev-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#1f7a4d);border-radius:999px;transition:width .35s}.rev-bar.over i{background:#b42318}.rev-budget small{color:#66788c}
+.rev-fin-list{display:grid;gap:12px;margin:16px 0}.rev-fin-item{display:flex;align-items:center;gap:14px;background:#fff;border-radius:24px;padding:16px;box-shadow:0 10px 24px rgba(10,35,66,.08);border-left:6px solid var(--gold)}
+.rev-fin-item.in{border-left-color:#1f7a4d}.rev-fin-item.out{border-left-color:#b42318}.rev-fin-item .meta{flex:1;min-width:0}.rev-fin-item strong{color:var(--navy);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rev-fin-item small{color:#66788c}.rev-fin-item .value{font-family:Georgia,serif;font-size:21px;color:var(--navy);white-space:nowrap}.rev-fin-item.in .value{color:#1f7a4d}.rev-fin-item.out .value{color:#b42318}
+.rev-received-btn{border:0;border-radius:999px;background:#1f7a4d;color:#fff;padding:13px 18px;font-weight:800;cursor:pointer;white-space:nowrap}.rev-delete-btn{border:1.5px solid var(--gold);background:#fff;color:var(--navy);border-radius:999px;padding:10px 13px;font-weight:800;cursor:pointer}
+.rev-cat-chips{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.rev-cat-chip{background:#fff;border:1.5px solid var(--gold);color:var(--navy);border-radius:999px;padding:9px 13px;font-weight:750}.rev-cat-chip b{color:#b42318}
+.rev-fin-empty{text-align:center;color:#66788c;background:#fff;border-radius:24px;padding:24px}
+.rev-fin-toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--navy);color:#fff;border:1.5px solid var(--gold);border-radius:999px;padding:14px 20px;font-weight:800;box-shadow:0 18px 38px rgba(10,35,66,.28);opacity:0;pointer-events:none;transition:.25s;z-index:9999;max-width:92vw;text-align:center}.rev-fin-toast.show{opacity:1;transform:translate(-50%,0)}
+#financeiro>table,#fluxo .tab-content table{display:none}
+#financeiro .summary-cards,#fluxo .summary-cards{display:none}
+#expenseModal .modal-content{border-radius:30px}#expenseModal input,#expenseModal select{border-radius:16px;padding:14px;font-size:17px}#expenseModal .btn{width:100%;border-radius:999px;padding:16px;font-size:17px}
+@media(max-width:760px){#financeiro,#fluxo{padding-bottom:110px}.rev-fin-cards{grid-template-columns:1fr 1fr}.rev-fin-card strong{font-size:23px}.rev-fin-item{align-items:flex-start;flex-wrap:wrap}.rev-fin-item .value{margin-left:auto}.rev-received-btn{width:100%}.rev-fin-actions button{min-width:100%}.rev-fin-month strong{flex:1;min-width:130px}}
+@media(max-width:420px){.rev-fin-cards{grid-template-columns:1fr 1fr;gap:10px}.rev-fin-card{padding:14px}.rev-fin-card strong{font-size:20px}}
+/* FINANCEIRO-INTUITIVO-END */
+
 </style>
 </head>
 <body>
@@ -938,6 +966,10 @@ td{padding:13px 14px}
         <div class="summary-card red"><h3 id="totalPending">R$ 0,00</h3><p>A Receber</p></div>
         <div class="summary-card blue"><h3 id="totalSessions">0</h3><p>Meus Atendimentos</p></div>
       </div>
+      
+      <!-- FINANCEIRO-INTUITIVO-PANEL-START -->
+      <div class="rev-fin" id="revFinPanel"></div>
+      <!-- FINANCEIRO-INTUITIVO-PANEL-END -->
       <div style="margin-bottom:15px;display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn btn-whatsapp" onclick="sendSelectedPendingWhatsApp()" id="btnCobrarSelecionados" style="display:none">📱 Cobrar Selecionados (<span id="selectedCount">0</span>)</button>
         <button class="btn btn-primary" onclick="selectAllPending()">✓ Selecionar Todos Pendentes</button>
@@ -972,6 +1004,10 @@ td{padding:13px 14px}
         <div class="summary-card red"><h3 id="cfExits">R$ 0,00</h3><p>Saídas</p></div>
         <div class="summary-card blue"><h3 id="cfBalance">R$ 0,00</h3><p>Saldo</p></div>
       </div>
+      
+      <!-- FINANCEIRO-INTUITIVO-PANEL-START -->
+      <div class="rev-fin" id="revFluxoPanel"></div>
+      <!-- FINANCEIRO-INTUITIVO-PANEL-END -->
       <div class="tabs">
         <button class="tab active" onclick="showCashFlowTab('entries')">💰 Entradas</button>
         <button class="tab" onclick="showCashFlowTab('exits')">💸 Despesas</button>
@@ -1340,7 +1376,7 @@ td{padding:13px 14px}
   <div class="modal" id="expenseModal">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>Nova Despesa</h3>
+        <h3>Gastei</h3>
         <button class="close-btn" onclick="closeModal('expenseModal')">&times;</button>
       </div>
       <div class="form-group">
@@ -1357,14 +1393,14 @@ td{padding:13px 14px}
           <option value="material">Material</option>
           <option value="aluguel">Aluguel</option>
           <option value="servicos">Serviços</option>
-          <option value="outros">Outros</option>
+          <option value="transporte">Transporte</option><option value="alimentacao">Alimentação</option><option value="impostos">Impostos e taxas</option><option value="marketing">Marketing</option><option value="equipamentos">Equipamentos</option><option value="transporte">Transporte</option><option value="alimentacao">Alimentação</option><option value="impostos">Impostos e taxas</option><option value="marketing">Marketing</option><option value="equipamentos">Equipamentos</option><option value="outros">Outros</option>
         </select>
       </div>
       <div class="form-group">
         <label>Valor (R$) *</label>
         <input type="number" id="expenseValue" step="0.01" placeholder="0,00">
       </div>
-      <button class="btn btn-primary" onclick="saveExpense()">💾 Salvar Despesa</button>
+      <button class="btn btn-primary" onclick="saveExpense()">Registrar gasto e tirar do orçamento</button>
     </div>
   </div>
   
@@ -5751,6 +5787,76 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
 })();
 </script>
 <!-- MELHORIAS-REVARA-JS-END -->
+
+
+
+
+
+<!-- FINANCEIRO-INTUITIVO-JS-START -->
+<script>
+(function(){
+ const money=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const catName=c=>({material:'Material',aluguel:'Aluguel',servicos:'Serviços',transporte:'Transporte',alimentacao:'Alimentação',impostos:'Impostos e taxas',marketing:'Marketing',equipamentos:'Equipamentos',outros:'Outros'}[c]||c||'Outros');
+ function monthOf(id){const e=document.getElementById(id);return e&&e.value?e.value:new Date().toISOString().slice(0,7);}
+ function setMonths(month){['financialMonth','cashFlowMonth'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=month;});}
+ window.revFinMoveMonth=function(delta){const [y,m]=monthOf('financialMonth').split('-').map(Number);const d=new Date(y,m-1+delta,1);const month=d.toISOString().slice(0,7);setMonths(month);renderFinancialTable();updateFinancialSummary();renderCashFlow();revFinRefresh();};
+ function budgetKey(month){return 'asm_teste_orcamento_'+(typeof currentUserId!=='undefined'?currentUserId:'teste')+'_'+month;}
+ function budget(month){return parseFloat(localStorage.getItem(budgetKey(month))||'0')||0;}
+ window.revFinSetBudget=function(value){const month=monthOf('financialMonth');localStorage.setItem(budgetKey(month),String(parseFloat(value)||0));revFinRefresh();};
+ function data(month){
+  const uid=(typeof activeTherapistFilter!=='undefined'&&activeTherapistFilter)||currentUserId;
+  const monthAppts=(appointments||[]).filter(a=>!a.cancelled&&a.userId===uid&&a.date&&a.date.startsWith(month));
+  const entries=monthAppts.filter(a=>a.paid), pending=monthAppts.filter(a=>!a.paid);
+  const exits=(expenses||[]).filter(e=>e.date&&e.date.startsWith(month));
+  const entrou=entries.reduce((s,a)=>s+parseFloat(a.value||0),0), saiu=exits.reduce((s,e)=>s+parseFloat(e.value||0),0), aReceber=pending.reduce((s,a)=>s+parseFloat(a.value||0),0);
+  return {uid,entries,pending,exits,entrou,saiu,aReceber,saldo:entrou-saiu,guardado:Math.max(entrou-saiu,0)};
+ }
+ function monthLabel(month){const [y,m]=month.split('-').map(Number);const t=new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1);}
+ function summaryHTML(month,d,mode){
+  const orc=budget(month), resta=orc-d.saiu, pct=orc?Math.min(100,Math.round(d.saiu/orc*100)):0;
+  return '<div class="rev-fin-hero"><h3>'+(mode==='fluxo'?'Seu dinheiro no mês':'Receber sem se perder')+'</h3><p>Apertou <strong>Recebido</strong>, entra no fluxo. Registrou <strong>Gastei</strong>, sai do orçamento na hora.</p></div>'
+  +'<div class="rev-fin-month"><button aria-label="Mês anterior" onclick="revFinMoveMonth(-1)">‹</button><strong>'+monthLabel(month)+'</strong><button aria-label="Próximo mês" onclick="revFinMoveMonth(1)">›</button></div>'
+  +'<div class="rev-fin-cards">'
+  +'<div class="rev-fin-card entrou"><small>Entrou</small><strong>'+money(d.entrou)+'</strong><span>'+d.entries.length+' recebido(s)</span></div>'
+  +'<div class="rev-fin-card saiu"><small>Saiu</small><strong>'+money(d.saiu)+'</strong><span>'+d.exits.length+' despesa(s)</span></div>'
+  +'<div class="rev-fin-card saldo"><small>Saldo</small><strong>'+money(d.saldo)+'</strong><span>entrou menos saiu</span></div>'
+  +'<div class="rev-fin-card guardado"><small>Guardado</small><strong>'+money(d.guardado)+'</strong><span>a receber: '+money(d.aReceber)+'</span></div></div>'
+  +'<div class="rev-budget"><div class="rev-budget-top"><label>Orçamento de gastos do mês<br><small>Quanto você quer gastar no máximo</small></label><input type="number" min="0" step="0.01" inputmode="decimal" value="'+(orc||'')+'" placeholder="Ex.: 2000" onchange="revFinSetBudget(this.value)"></div>'
+  +(orc?'<div class="rev-bar '+(resta<0?'over':'')+'"><i style="width:'+pct+'%"></i></div><small>Você gastou <strong>'+money(d.saiu)+'</strong> de '+money(orc)+' ('+pct+'%). '+(resta>=0?'Ainda restam <strong>'+money(resta)+'</strong> do orçamento.':'Passou <strong>'+money(Math.abs(resta))+'</strong> do orçamento.')+'</small>':'<small>Coloque um valor e cada gasto mostra quanto ainda resta.</small>')
+  +'</div>'
+  +'<div class="rev-fin-actions"><button class="gastei" onclick="openExpenseModal()">− Gastei</button><button class="recebi" onclick="showSection(\'financeiro\')">+ Recebi / a receber</button><button onclick="showSection(\'fluxo\')">Ver fluxo do mês</button></div>';
+ }
+ function pendingHTML(d){
+  if(!d.pending.length)return '<h3 style="color:var(--navy)">A receber</h3><div class="rev-fin-empty">Nada pendente neste mês. Tudo recebido.</div>';
+  return '<h3 style="color:var(--navy)">A receber — toque quando o dinheiro cair</h3><div class="rev-fin-list">'+d.pending.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(a=>{const p=patients.find(x=>x.id===a.patientId);return '<div class="rev-fin-item"><div class="meta"><strong>'+esc(p?p.name:'Paciente')+'</strong><small>'+formatDate(a.date)+' · '+esc(a.typeName||a.type||'Atendimento')+'</small></div><div class="value">'+money(a.value)+'</div><button class="rev-received-btn" onclick="revFinReceived(\''+a.id+'\')">Recebido</button></div>';}).join('')+'</div>';
+ }
+ function timelineHTML(d){
+  const cats={};d.exits.forEach(e=>cats[String(e.category||'outros').toLowerCase()]=(cats[String(e.category||'outros').toLowerCase()]||0)+parseFloat(e.value||0));
+  const chips=Object.keys(cats).length?'<h3 style="color:var(--navy)">Para onde foi</h3><div class="rev-cat-chips">'+Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>'<span class="rev-cat-chip">'+esc(catName(c))+' · <b>'+money(v)+'</b></span>').join('')+'</div>':'';
+  const items=[...d.entries.map(a=>({kind:'in',date:a.date,title:(patients.find(p=>p.id===a.patientId)||{}).name||'Paciente',sub:(a.typeName||a.type||'Atendimento')+' · recebido',value:parseFloat(a.value||0)})),...d.exits.map(e=>({kind:'out',date:e.date,title:e.description,sub:catName(e.category)+' · despesa',value:parseFloat(e.value||0),id:e.id}))].sort((a,b)=>b.date.localeCompare(a.date));
+  return chips+'<h3 style="color:var(--navy)">Tudo que entrou e saiu</h3>'+(items.length?'<div class="rev-fin-list">'+items.map(x=>'<div class="rev-fin-item '+x.kind+'"><div class="meta"><strong>'+esc(x.title)+'</strong><small>'+formatDate(x.date)+' · '+esc(x.sub)+'</small></div><div class="value">'+(x.kind==='in'?'+':'−')+' '+money(x.value)+'</div>'+(x.kind==='out'?'<button class="rev-delete-btn" onclick="deleteExpense(\''+x.id+'\')">Excluir</button>':'')+'</div>').join('')+'</div>':'<div class="rev-fin-empty">Nenhuma entrada ou saída neste mês.</div>');
+ }
+ window.revFinRefresh=function(){
+  if(typeof currentUserRole!=='undefined'&&currentUserRole==='secretaria')return;
+  const month=monthOf('financialMonth');setMonths(month);const d=data(month);
+  const fin=document.getElementById('revFinPanel'),flux=document.getElementById('revFluxoPanel');
+  if(fin)fin.innerHTML=summaryHTML(month,d,'financeiro')+pendingHTML(d);
+  if(flux)flux.innerHTML=summaryHTML(month,d,'fluxo')+timelineHTML(d);
+ };
+ window.revFinToast=function(msg){let t=document.getElementById('revFinToast');if(!t){t=document.createElement('div');t.id='revFinToast';t.className='rev-fin-toast';document.body.appendChild(t);}t.textContent=msg;t.classList.add('show');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),3600);};
+ window.revFinReceived=async function(id){const a=appointments.find(x=>x.id===id);await togglePayment(id);if(a&&a.paid)revFinToast('Entrou no fluxo: '+money(a.value));revFinRefresh();};
+ const oldToggle=window.togglePayment;
+ window.togglePayment=async function(id){const a=appointments.find(x=>x.id===id);const was=a&&a.paid;await oldToggle(id);if(a&&!was&&a.paid)revFinToast('Entrou no fluxo: '+money(a.value));if(a&&was&&!a.paid)revFinToast('Saiu das entradas: '+money(a.value));revFinRefresh();};
+ const oldSaveExpense=window.saveExpense;
+ window.saveExpense=async function(){const before=(expenses||[]).length;const value=parseFloat(document.getElementById('expenseValue').value)||0;const date=document.getElementById('expenseDate').value;await oldSaveExpense();if((expenses||[]).length>before){if(date)setMonths(date.slice(0,7));renderFinancialTable();updateFinancialSummary();renderCashFlow();revFinRefresh();const month=monthOf('financialMonth'),d=data(month),orc=budget(month);revFinToast(orc?'Gasto registrado. Restam '+money(orc-d.saiu)+' do orçamento.':'Gasto registrado: saiu '+money(value)+' do fluxo.');showSection('fluxo');}};
+ const oldDelete=window.deleteExpense;window.deleteExpense=async function(id){await oldDelete(id);revFinRefresh();};
+ ['renderFinancialTable','updateFinancialSummary','renderCashFlow'].forEach(name=>{const old=window[name];if(old)window[name]=function(){const r=old.apply(this,arguments);setTimeout(revFinRefresh,0);return r;};});
+ document.addEventListener('DOMContentLoaded',()=>setTimeout(revFinRefresh,600));
+ setInterval(()=>{if(document.getElementById('financeiro')?.classList.contains('active')||document.getElementById('fluxo')?.classList.contains('active'))revFinRefresh();},2500);
+})();
+</script>
+<!-- FINANCEIRO-INTUITIVO-JS-END -->
 
 </body>
 </html>
