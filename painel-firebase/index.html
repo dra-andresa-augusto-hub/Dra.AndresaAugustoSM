@@ -122,6 +122,26 @@
   .acoes-relatorio{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.acoes-relatorio button{flex:1;min-width:160px;margin:0;padding:15px 18px;font-size:1.02rem;font-weight:700;border-radius:12px}.rel-copyright{font-size:.78rem;color:#f2d57e;margin-top:6px}
   footer{text-align:center;color:var(--muted);font-size:.84rem;padding:0 14px 30px}
   @media (max-width:560px){ header h1{font-size:1.12rem} .card{padding:16px} }
+
+  /* RECEITA-SAUDE-PAINEL-CSS */
+  .abas{flex-wrap:wrap}.aba{min-width:150px}
+  .receita-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 14px}
+  .receita-grid select,.receita-grid input[type=date]{width:100%;padding:12px;border:1px solid var(--cinza2);border-radius:10px;font-size:1rem;background:#fff;color:var(--texto)}
+  .receita-check{display:flex;gap:9px;align-items:center;margin-top:18px;color:var(--texto)}
+  .receita-check input{width:20px;height:20px}
+  .receita-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.receita-acoes button{margin:0}
+  .receita-resumo{border-radius:12px;padding:13px 15px;margin:14px 0;background:#e7f4ec;color:var(--verde);line-height:1.5}
+  .receita-resumo.alerta{background:#fff6e0;color:#7a5200}
+  .receita-item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;border:1px solid var(--cinza2);border-radius:14px;padding:14px;margin:10px 0;background:#fff}
+  .receita-item input[type=checkbox]{width:22px;height:22px;margin-top:3px}
+  .receita-item .valor{font-size:1.08rem;font-weight:800;color:var(--marinho);white-space:nowrap}
+  .receita-item .meta{color:var(--muted);font-size:.92rem;line-height:1.5;margin-top:3px}
+  .receita-item .pendencia{color:var(--vermelho);font-weight:700}
+  .receita-item .emitido{color:var(--verde);font-weight:700}
+  .receita-item .mini-acoes{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+  .receita-passos{background:var(--marinho);color:#fff;border-radius:14px;padding:16px 20px;line-height:1.55}
+  .receita-passos a{color:var(--dourado-claro);font-weight:700}
+  @media(max-width:560px){.aba{min-width:calc(50% - 5px)}.receita-item{grid-template-columns:auto 1fr}.receita-item .valor{grid-column:2}.receita-acoes button{width:100%}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e2a4a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Painel"><link rel="icon" type="image/svg+xml" href="../pwa/logo-icone-v2-192.svg"><script defer src="../pwa/instalar.js?v=2026-12-30-pwa3"></script></head>
 <body>
@@ -159,6 +179,7 @@
       <button class="aba ativa" id="aba-pacientes">Pacientes<span class="badge oculto" id="badge-recados"></span></button>
       <button class="aba" id="aba-codigos">Códigos</button>
       <button class="aba" id="aba-assinaturas">Assinaturas</button>
+      <button class="aba" id="aba-receita">🧾 Receita Saúde</button>
     </nav>
 
     <!-- Pacientes -->
@@ -237,6 +258,94 @@
         <div class="aviso" id="aviso-assin-mes"></div>
       </div>
     </section>
+
+    <!-- RECEITA-SAUDE-PAINEL-START -->
+    <section id="visao-receita" class="oculto">
+      <div class="card">
+        <h2>🧾 Receita Saúde em lote</h2>
+        <p class="muted">Lance aqui os pagamentos já recebidos. O painel prepara <strong>um arquivo CSV único</strong>
+        no formato oficial do Carnê-Leão; a emissão do recibo acontece no e-CAC, com a sua conta gov.br.
+        <strong>Nunca informe sua senha gov.br aqui.</strong></p>
+        <div class="aviso" id="aviso-receita"></div>
+
+        <h3>Seus dados no Carnê-Leão</h3>
+        <div class="receita-grid">
+          <div><label for="receita-prof-cpf">Seu CPF de profissional</label>
+            <input type="text" id="receita-prof-cpf" inputmode="numeric" placeholder="Somente números"></div>
+          <div><label for="receita-ocupacao">Ocupação</label>
+            <select id="receita-ocupacao">
+              <option value="231">231 · Fisioterapeuta</option>
+              <option value="225">225 · Médico</option>
+              <option value="226">226 · Odontólogo</option>
+              <option value="230">230 · Fonoaudiólogo</option>
+              <option value="232">232 · Terapeuta ocupacional</option>
+              <option value="255">255 · Psicólogo</option>
+            </select></div>
+          <div><label for="receita-registro">Registro profissional</label>
+            <input type="text" id="receita-registro" value="409314-F" maxlength="15"></div>
+        </div>
+        <button class="claro" id="btn-receita-salvar-config">Salvar meus dados</button>
+
+        <h3 id="receita-form-titulo">Lançar pagamento recebido</h3>
+        <div class="receita-grid">
+          <div><label for="receita-paciente-select">Paciente do painel</label>
+            <select id="receita-paciente-select"><option value="">Digitar manualmente</option></select></div>
+          <div><label for="receita-paciente-nome">Nome do paciente / beneficiário</label>
+            <input type="text" id="receita-paciente-nome" placeholder="Nome completo"></div>
+          <div><label for="receita-beneficiario-cpf">CPF do beneficiário</label>
+            <input type="text" id="receita-beneficiario-cpf" inputmode="numeric" placeholder="11 números"></div>
+          <div><label for="receita-pagador-nome">Nome de quem pagou</label>
+            <input type="text" id="receita-pagador-nome" placeholder="Se for o próprio paciente, repita o nome"></div>
+          <div><label for="receita-pagador-cpf">CPF de quem pagou</label>
+            <input type="text" id="receita-pagador-cpf" inputmode="numeric" placeholder="11 números"></div>
+          <div><label for="receita-valor">Valor recebido (R$)</label>
+            <input type="text" id="receita-valor" inputmode="decimal" placeholder="Ex.: 180,00"></div>
+          <div><label for="receita-data">Data em que recebeu</label>
+            <input type="date" id="receita-data"></div>
+          <div><label for="receita-descricao">Descrição do serviço</label>
+            <input type="text" id="receita-descricao" value="Fisioterapia" maxlength="180"></div>
+        </div>
+        <label class="receita-check"><input type="checkbox" id="receita-pagador-igual">
+          Quem pagou é o próprio paciente</label>
+        <div class="receita-acoes">
+          <button class="dourado" id="btn-receita-salvar-pagamento">Salvar pagamento recebido</button>
+          <button class="claro oculto" id="btn-receita-cancelar-edicao">Cancelar edição</button>
+        </div>
+        <p class="muted">Pode salvar mesmo faltando CPF: ele fica marcado como pendência e não entra no arquivo até corrigir.</p>
+      </div>
+
+      <div class="card">
+        <h2>Pagamentos para gerar o arquivo</h2>
+        <div class="receita-grid">
+          <div><label for="receita-de">De</label><input type="date" id="receita-de"></div>
+          <div><label for="receita-ate">Até</label><input type="date" id="receita-ate"></div>
+          <div><label for="receita-filtro-paciente">Paciente</label>
+            <select id="receita-filtro-paciente"><option value="">Todos os pacientes</option></select></div>
+        </div>
+        <label class="receita-check"><input type="checkbox" id="receita-mostrar-emitidos">
+          Mostrar também os já marcados como emitidos</label>
+        <div id="receita-resumo"></div>
+        <div id="receita-lista"><p class="muted">Abra esta aba para carregar os pagamentos.</p></div>
+        <div class="receita-acoes">
+          <button class="dourado" id="btn-receita-gerar">⬇ Gerar arquivo CSV oficial</button>
+          <button class="claro" id="btn-receita-marcar">✓ Marcar selecionados como emitidos</button>
+          <button class="claro" id="btn-receita-desmarcar">Desmarcar emissão</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Depois de gerar o arquivo</h2>
+        <div class="receita-passos"><ol>
+          <li>Entre no Portal e-CAC com sua conta gov.br prata ou ouro e abra o Carnê-Leão Web.</li>
+          <li>Confira se sua ocupação e registro profissional estão cadastrados no Carnê-Leão.</li>
+          <li>Vá em <strong>Escrituração → Importar Escrituração</strong>, selecione o CSV e clique em <strong>Analisar Arquivo</strong>.</li>
+          <li>Sem erros, clique em <strong>Importar</strong>: os recibos do Receita Saúde são emitidos e numerados.</li>
+          <li>Volte aqui e marque os pagamentos selecionados como emitidos, para não importar de novo.</li>
+        </ol>
+        <a href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/pagamento/carne-leao/manual/formato-arquivo" target="_blank" rel="noopener">Conferir o formato oficial na Receita Federal</a></div>
+      </div>
+    </section>
+    <!-- RECEITA-SAUDE-PAINEL-END -->
   </div>
 
 </main>
@@ -248,7 +357,7 @@ import {
   createUserWithEmailAndPassword, setPersistence, inMemoryPersistence,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import {
-  getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc,
+  getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
   onSnapshot, serverTimestamp, writeBatch,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
@@ -568,16 +677,20 @@ function trocarAba(qual) {
   $('aba-pacientes').classList.toggle('ativa', qual === 'pacientes');
   $('aba-codigos').classList.toggle('ativa', qual === 'codigos');
   $('aba-assinaturas').classList.toggle('ativa', qual === 'assinaturas');
+  $('aba-receita').classList.toggle('ativa', qual === 'receita');
   mostrar('visao-pacientes', qual === 'pacientes');
   mostrar('visao-codigos', qual === 'codigos');
   mostrar('visao-assinaturas', qual === 'assinaturas');
+  mostrar('visao-receita', qual === 'receita');
   if (qual === 'pacientes') { mostrar('visao-ficha', false); fichaAberta = null; pararEscutas(); }
   if (qual === 'codigos') renderCodigos();
   if (qual === 'assinaturas') renderAssinaturas();
+  if (qual === 'receita') carregarReceitaSaude();
 }
 $('aba-pacientes').addEventListener('click', () => trocarAba('pacientes'));
 $('aba-codigos').addEventListener('click', () => trocarAba('codigos'));
 $('aba-assinaturas').addEventListener('click', () => trocarAba('assinaturas'));
+$('aba-receita').addEventListener('click', () => trocarAba('receita'));
 $('btn-voltar').addEventListener('click', () => {
   mostrar('visao-ficha', false); mostrar('visao-pacientes', true);
   fichaAberta = null; pararEscutas(); renderPacientes();
@@ -1725,6 +1838,339 @@ $('btn-assin-pdf').addEventListener('click', async () => {
     aviso('aviso-assin-mes', 'erro', 'Não consegui gerar o PDF agora. Confira a internet e tente de novo.');
   } finally { btn.disabled = false; }
 });
+
+// ---------- Receita Saúde em lote ----------
+let receitaPagamentos = [];
+let receitaCarregado = false;
+let receitaEditandoId = null;
+const receitaDigitos = v => String(v || '').replace(/\D/g, '');
+function receitaCpfValido(v) {
+  const c = receitaDigitos(v);
+  if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false;
+  for (const n of [9, 10]) {
+    let soma = 0;
+    for (let i = 0; i < n; i++) soma += Number(c[i]) * (n + 1 - i);
+    let d = (soma * 10) % 11;
+    if (d === 10) d = 0;
+    if (d !== Number(c[n])) return false;
+  }
+  return true;
+}
+function receitaHojeSaoPaulo() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+}
+function receitaValorNumero(v) {
+  if (typeof v === 'number') return v;
+  let t = String(v || '').replace(/[^\d,.-]/g, '');
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  return Number(t) || 0;
+}
+function receitaPendencias(pg) {
+  const out = [];
+  if (!receitaCpfValido(pg.pagadorCpf)) out.push('CPF de quem pagou ausente ou inválido');
+  if (!receitaCpfValido(pg.beneficiarioCpf)) out.push('CPF do beneficiário ausente ou inválido');
+  if (!(Number(pg.valor) > 0)) out.push('valor inválido');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(pg.dataPagamento || ''))) out.push('data do pagamento ausente');
+  return out;
+}
+function receitaPacientesOpcoes() {
+  return pacientesAssinaturaUnicos().map(p => ({
+    login: p.login,
+    nome: p.perfil.nomeCompleto || p.perfil.primeiroNome || p.login,
+  }));
+}
+function receitaPreencherPacientes() {
+  const opcoes = receitaPacientesOpcoes();
+  const atualForm = $('receita-paciente-select').value;
+  $('receita-paciente-select').innerHTML = '<option value="">Digitar manualmente</option>'
+    + opcoes.map(p => `<option value="${esc(p.login)}">${esc(p.nome)}</option>`).join('');
+  $('receita-paciente-select').value = atualForm;
+  const nomes = [...new Set(receitaPagamentos.map(pg => pg.pacienteNome).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const atualFiltro = $('receita-filtro-paciente').value;
+  $('receita-filtro-paciente').innerHTML = '<option value="">Todos os pacientes</option>'
+    + nomes.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  $('receita-filtro-paciente').value = atualFiltro;
+}
+async function carregarReceitaSaude(forcar) {
+  receitaPreencherPacientes();
+  if (!$('receita-data').value) $('receita-data').value = receitaHojeSaoPaulo();
+  if (receitaCarregado && !forcar) { renderReceitaSaude(); return; }
+  aviso('aviso-receita', 'atencao', 'Carregando pagamentos…');
+  try {
+    const [snapConfig, snapPagamentos] = await Promise.all([
+      getDoc(doc(db, 'financeiro', 'receita-saude')),
+      getDocs(collection(db, 'financeiro', 'receita-saude', 'pagamentos')),
+    ]);
+    const cfg = snapConfig.exists() ? snapConfig.data() : {};
+    if (cfg.profissionalCpf) $('receita-prof-cpf').value = cfg.profissionalCpf;
+    if (cfg.ocupacao) $('receita-ocupacao').value = String(cfg.ocupacao);
+    if (cfg.registro) $('receita-registro').value = cfg.registro;
+    receitaPagamentos = snapPagamentos.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => String(a.dataPagamento || '').localeCompare(String(b.dataPagamento || '')));
+    receitaCarregado = true;
+    aviso('aviso-receita', '', '');
+    receitaPreencherPacientes();
+    renderReceitaSaude();
+  } catch {
+    aviso('aviso-receita', 'erro', 'Não consegui carregar os pagamentos. Confira a internet e abra a aba de novo.');
+  }
+}
+function receitaFiltrados() {
+  const de = $('receita-de').value, ate = $('receita-ate').value;
+  const paciente = $('receita-filtro-paciente').value;
+  const mostrarEmitidos = $('receita-mostrar-emitidos').checked;
+  return receitaPagamentos.filter(pg =>
+    (!de || pg.dataPagamento >= de) && (!ate || pg.dataPagamento <= ate)
+    && (!paciente || pg.pacienteNome === paciente)
+    && (mostrarEmitidos || !pg.emitidoEm));
+}
+function renderReceitaSaude() {
+  if (!receitaCarregado) return;
+  receitaPreencherPacientes();
+  const lista = receitaFiltrados();
+  const pendentes = lista.filter(pg => receitaPendencias(pg).length);
+  const total = lista.reduce((n, pg) => n + (Number(pg.valor) || 0), 0);
+  const profOk = receitaCpfValido($('receita-prof-cpf').value);
+  $('receita-resumo').innerHTML = `<div class="receita-resumo${pendentes.length || !profOk ? ' alerta' : ''}">`
+    + `<strong>${lista.length} pagamento(s) recebido(s) · ${fmtReais(total)}</strong>`
+    + (pendentes.length ? `<br>⚠️ ${pendentes.length} com pendência de CPF/valor/data. Eles não entram no arquivo até corrigir.` : '<br>✓ CPFs dos pagamentos conferidos.')
+    + (!profOk ? '<br>⚠️ Informe e salve seu CPF de profissional, o mesmo usado no Carnê-Leão.' : '')
+    + '</div>';
+  $('receita-lista').innerHTML = lista.length ? lista.map(pg => {
+    const pend = receitaPendencias(pg);
+    const dataBR = String(pg.dataPagamento || '').split('-').reverse().join('/');
+    return `<div class="receita-item">
+      <input type="checkbox" class="receita-selecionado" data-id="${esc(pg.id)}" ${pend.length ? 'disabled' : 'checked'} aria-label="Selecionar pagamento de ${esc(pg.pacienteNome || 'paciente')}">
+      <div><strong>${esc(pg.pacienteNome || 'Paciente')}</strong>
+        <div class="meta">Recebido em ${esc(dataBR)} · ${esc(pg.descricao || 'Fisioterapia')}<br>
+        Quem pagou: ${esc(pg.pagadorNome || '—')} · CPF ${esc(receitaDigitos(pg.pagadorCpf) || 'sem CPF')}<br>
+        Beneficiário: ${esc(pg.beneficiarioNome || pg.pacienteNome || '—')} · CPF ${esc(receitaDigitos(pg.beneficiarioCpf) || 'sem CPF')}
+        ${pg.emitidoEm ? `<br><span class="emitido">✓ Receita Saúde emitido${pg.numeroRecibo ? ' · nº ' + esc(pg.numeroRecibo) : ''}</span>` : ''}
+        ${pend.length ? `<br><span class="pendencia">⚠️ ${esc(pend.join('; '))}</span>` : ''}</div>
+        <div class="mini-acoes">
+          <button class="claro pequeno" data-receita-editar="${esc(pg.id)}">Editar</button>
+          <button class="claro pequeno" data-receita-apagar="${esc(pg.id)}">Apagar</button>
+        </div>
+      </div>
+      <div class="valor">${fmtReais(pg.valor)}</div>
+    </div>`;
+  }).join('') : '<p class="muted">Nenhum pagamento recebido neste período/paciente. Lance o primeiro aqui em cima.</p>';
+  $('receita-lista').querySelectorAll('[data-receita-editar]').forEach(b =>
+    b.addEventListener('click', () => receitaEditar(b.dataset.receitaEditar)));
+  $('receita-lista').querySelectorAll('[data-receita-apagar]').forEach(b =>
+    b.addEventListener('click', () => receitaApagar(b.dataset.receitaApagar)));
+}
+function receitaSelecionados() {
+  const ids = [...document.querySelectorAll('.receita-selecionado:checked')].map(x => x.dataset.id);
+  return receitaPagamentos.filter(pg => ids.includes(pg.id));
+}
+async function receitaSalvarConfig() {
+  const cfg = {
+    profissionalCpf: receitaDigitos($('receita-prof-cpf').value),
+    ocupacao: $('receita-ocupacao').value,
+    registro: $('receita-registro').value.trim().slice(0, 15),
+    atualizadoEm: serverTimestamp(),
+  };
+  await setDoc(doc(db, 'financeiro', 'receita-saude'), cfg, { merge: true });
+  return cfg;
+}
+$('btn-receita-salvar-config').addEventListener('click', async () => {
+  const btn = $('btn-receita-salvar-config'); btn.disabled = true;
+  try {
+    await receitaSalvarConfig();
+    aviso('aviso-receita', receitaCpfValido($('receita-prof-cpf').value) ? 'ok' : 'atencao',
+      receitaCpfValido($('receita-prof-cpf').value)
+        ? 'Seus dados do Carnê-Leão ficaram salvos.'
+        : 'Dados salvos, mas confira seu CPF de profissional: ele parece inválido.');
+    renderReceitaSaude();
+  } catch {
+    aviso('aviso-receita', 'erro', 'Não consegui salvar agora. Confira a internet e tente de novo.');
+  } finally { btn.disabled = false; }
+});
+$('receita-paciente-select').addEventListener('change', () => {
+  const opcao = receitaPacientesOpcoes().find(p => p.login === $('receita-paciente-select').value);
+  if (opcao) $('receita-paciente-nome').value = opcao.nome;
+});
+$('receita-pagador-igual').addEventListener('change', () => {
+  if (!$('receita-pagador-igual').checked) return;
+  $('receita-pagador-nome').value = $('receita-paciente-nome').value;
+  $('receita-pagador-cpf').value = $('receita-beneficiario-cpf').value;
+});
+function receitaLimparFormulario() {
+  receitaEditandoId = null;
+  $('receita-form-titulo').textContent = 'Lançar pagamento recebido';
+  $('btn-receita-salvar-pagamento').textContent = 'Salvar pagamento recebido';
+  mostrar('btn-receita-cancelar-edicao', false);
+  for (const id of ['receita-paciente-nome', 'receita-beneficiario-cpf',
+    'receita-pagador-nome', 'receita-pagador-cpf', 'receita-valor'])
+    $(id).value = '';
+  $('receita-paciente-select').value = '';
+  $('receita-pagador-igual').checked = false;
+  $('receita-data').value = receitaHojeSaoPaulo();
+  $('receita-descricao').value = 'Fisioterapia';
+}
+$('btn-receita-cancelar-edicao').addEventListener('click', receitaLimparFormulario);
+$('btn-receita-salvar-pagamento').addEventListener('click', async () => {
+  if ($('receita-pagador-igual').checked) {
+    $('receita-pagador-nome').value = $('receita-paciente-nome').value;
+    $('receita-pagador-cpf').value = $('receita-beneficiario-cpf').value;
+  }
+  const dados = {
+    pacienteLogin: $('receita-paciente-select').value || null,
+    pacienteNome: $('receita-paciente-nome').value.trim(),
+    beneficiarioNome: $('receita-paciente-nome').value.trim(),
+    beneficiarioCpf: receitaDigitos($('receita-beneficiario-cpf').value),
+    pagadorNome: $('receita-pagador-nome').value.trim(),
+    pagadorCpf: receitaDigitos($('receita-pagador-cpf').value),
+    valor: receitaValorNumero($('receita-valor').value),
+    dataPagamento: $('receita-data').value,
+    descricao: $('receita-descricao').value.trim() || 'Fisioterapia',
+    atualizadoEm: serverTimestamp(),
+  };
+  if (!dados.pacienteNome || !(dados.valor > 0) || !dados.dataPagamento) {
+    aviso('aviso-receita', 'atencao', 'Preencha paciente, valor recebido e data. O CPF pode ficar para corrigir depois.');
+    return;
+  }
+  const btn = $('btn-receita-salvar-pagamento'); btn.disabled = true;
+  try {
+    if (receitaEditandoId) {
+      await updateDoc(doc(db, 'financeiro', 'receita-saude', 'pagamentos', receitaEditandoId), dados);
+    } else {
+      const id = 'pag-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      await setDoc(doc(db, 'financeiro', 'receita-saude', 'pagamentos', id),
+        { ...dados, emitidoEm: null, numeroRecibo: null, criadoEm: serverTimestamp() });
+    }
+    receitaLimparFormulario();
+    await carregarReceitaSaude(true);
+    const pend = receitaPendencias(dados);
+    aviso('aviso-receita', pend.length ? 'atencao' : 'ok', pend.length
+      ? 'Pagamento salvo com pendência: ' + pend.join('; ') + '. Ele não entra no arquivo até corrigir.'
+      : 'Pagamento recebido salvo e pronto para o arquivo.');
+  } catch {
+    aviso('aviso-receita', 'erro', 'Não consegui salvar o pagamento. Confira a internet e tente de novo.');
+  } finally { btn.disabled = false; }
+});
+function receitaEditar(id) {
+  const pg = receitaPagamentos.find(x => x.id === id);
+  if (!pg) return;
+  receitaEditandoId = id;
+  $('receita-form-titulo').textContent = 'Editar pagamento recebido';
+  $('btn-receita-salvar-pagamento').textContent = 'Salvar correção';
+  mostrar('btn-receita-cancelar-edicao', true);
+  $('receita-paciente-select').value = pg.pacienteLogin || '';
+  $('receita-paciente-nome').value = pg.pacienteNome || '';
+  $('receita-beneficiario-cpf').value = pg.beneficiarioCpf || '';
+  $('receita-pagador-nome').value = pg.pagadorNome || '';
+  $('receita-pagador-cpf').value = pg.pagadorCpf || '';
+  $('receita-valor').value = String(pg.valor || '').replace('.', ',');
+  $('receita-data').value = pg.dataPagamento || receitaHojeSaoPaulo();
+  $('receita-descricao').value = pg.descricao || 'Fisioterapia';
+  $('receita-pagador-igual').checked =
+    receitaDigitos(pg.pagadorCpf) !== '' && receitaDigitos(pg.pagadorCpf) === receitaDigitos(pg.beneficiarioCpf);
+  $('receita-form-titulo').scrollIntoView({ behavior: 'smooth' });
+}
+async function receitaApagar(id) {
+  const pg = receitaPagamentos.find(x => x.id === id);
+  if (!pg || !confirm(`Apagar o pagamento de ${fmtReais(pg.valor)} de ${pg.pacienteNome}?`)) return;
+  try {
+    await deleteDoc(doc(db, 'financeiro', 'receita-saude', 'pagamentos', id));
+    if (receitaEditandoId === id) receitaLimparFormulario();
+    await carregarReceitaSaude(true);
+    aviso('aviso-receita', 'ok', 'Pagamento apagado.');
+  } catch {
+    aviso('aviso-receita', 'erro', 'Não consegui apagar agora. Confira a internet e tente de novo.');
+  }
+}
+for (const id of ['receita-de', 'receita-ate', 'receita-filtro-paciente', 'receita-mostrar-emitidos'])
+  $(id).addEventListener('change', renderReceitaSaude);
+$('receita-prof-cpf').addEventListener('input', () => { if (receitaCarregado) renderReceitaSaude(); });
+
+function receitaCsvLinha(pg, cfg) {
+  const dataBR = String(pg.dataPagamento).split('-').reverse().join('/');
+  const descricao = ('Serviço de saúde - ' + (pg.descricao || 'Fisioterapia'))
+    .replace(/[;\r\n]/g, ' ').slice(0, 255);
+  return [dataBR, 'R01.001.001', cfg.ocupacao,
+    Number(pg.valor).toFixed(2).replace('.', ','), '', descricao, 'PF',
+    receitaDigitos(pg.pagadorCpf), receitaDigitos(pg.beneficiarioCpf),
+    '', '', '', '', 'S', receitaDigitos(cfg.profissionalCpf),
+    String(cfg.registro || '').replace(/[;\r\n]/g, ' ').slice(0, 15)].join(';');
+}
+function receitaMontarCsv(lista, cfg) {
+  return lista.map(pg => receitaCsvLinha(pg, cfg)).join('\r\n') + '\r\n';
+}
+$('btn-receita-gerar').addEventListener('click', async () => {
+  const lista = receitaSelecionados().filter(pg => !receitaPendencias(pg).length);
+  if (!receitaCpfValido($('receita-prof-cpf').value)) {
+    aviso('aviso-receita', 'atencao', 'Informe seu CPF válido de profissional, o mesmo usado no Carnê-Leão.');
+    return;
+  }
+  if (!lista.length) {
+    aviso('aviso-receita', 'atencao', 'Selecione pelo menos um pagamento recebido sem pendência de CPF.');
+    return;
+  }
+  const anos = [...new Set(lista.map(pg => String(pg.dataPagamento).slice(0, 4)))];
+  if (anos.length !== 1) {
+    aviso('aviso-receita', 'atencao', 'O arquivo oficial aceita pagamentos de um único ano. Ajuste o período: ' + anos.join(' ou ') + '.');
+    return;
+  }
+  if (lista.length > 1000) {
+    aviso('aviso-receita', 'atencao', 'O arquivo oficial aceita até 1.000 recibos. Reduza o período ou selecione um paciente.');
+    return;
+  }
+  if (lista.some(pg => pg.emitidoEm)
+      && !confirm('Há pagamento já marcado como emitido na seleção. Gerar de novo pode duplicar recibo no e-CAC. Continuar?')) return;
+  const btn = $('btn-receita-gerar'); btn.disabled = true;
+  try {
+    const cfg = await receitaSalvarConfig();
+    const blob = new Blob([receitaMontarCsv(lista, cfg)], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `receita-saude-${anos[0]}-${lista.length}-recibos.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    aviso('aviso-receita', 'ok',
+      `Arquivo gerado com ${lista.length} recibo(s). Agora importe no e-CAC: Carnê-Leão Web → Escrituração → Importar Escrituração → Analisar Arquivo → Importar. Depois volte e marque como emitidos.`);
+  } catch {
+    aviso('aviso-receita', 'erro', 'Não consegui gerar o arquivo agora. Confira a internet e tente de novo.');
+  } finally { btn.disabled = false; }
+});
+async function receitaMarcarEmitidos(marcar) {
+  const lista = receitaSelecionados().filter(pg => marcar || pg.emitidoEm);
+  if (!lista.length) {
+    aviso('aviso-receita', 'atencao', marcar
+      ? 'Selecione os pagamentos já importados no e-CAC.'
+      : 'Mostre os já emitidos e selecione quais deseja desmarcar.');
+    return;
+  }
+  if (!confirm(marcar
+    ? `Marcar ${lista.length} pagamento(s) como Receita Saúde emitido? Faça isso somente depois de importar o arquivo no e-CAC.`
+    : `Desmarcar a emissão de ${lista.length} pagamento(s)?`)) return;
+  let numero = '';
+  if (marcar) numero = prompt('Número do recibo (opcional). Se forem vários, deixe em branco e confira no Histórico da Escrituração do e-CAC.', '') || '';
+  try {
+    const lote = writeBatch(db);
+    for (const pg of lista) {
+      lote.update(doc(db, 'financeiro', 'receita-saude', 'pagamentos', pg.id), marcar
+        ? { emitidoEm: new Date().toISOString(),
+            numeroRecibo: numero.trim() && lista.length === 1 ? numero.trim() : (pg.numeroRecibo || null) }
+        : { emitidoEm: null, numeroRecibo: null });
+    }
+    await lote.commit();
+    await carregarReceitaSaude(true);
+    aviso('aviso-receita', 'ok', marcar
+      ? 'Marcado como emitido. Esses pagamentos saem da lista padrão para não duplicar.'
+      : 'Emissão desmarcada.');
+  } catch {
+    aviso('aviso-receita', 'erro', 'Não consegui atualizar agora. Confira a internet e tente de novo.');
+  }
+}
+$('btn-receita-marcar').addEventListener('click', () => receitaMarcarEmitidos(true));
+$('btn-receita-desmarcar').addEventListener('click', () => receitaMarcarEmitidos(false));
+window.__receitaSaudeTeste = { receitaCpfValido, receitaPendencias, receitaCsvLinha, receitaMontarCsv, receitaValorNumero };
 </script>
 </body>
 </html>
