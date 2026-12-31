@@ -632,6 +632,19 @@ td{padding:13px 14px}
 .rev-card-style label{font-size:13px;color:#42566c;font-weight:700}
 .rev-card-style input[type=color]{width:52px;height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
 /* ETAPA-DASH-END */
+
+/* RECEITA-SAUDE-LOTE-CSS */
+.rev-receita{margin:22px 0;padding:22px;border:2px solid #c9a227;border-radius:28px;background:linear-gradient(145deg,#fff,#f4f8fc);box-shadow:0 16px 38px rgba(10,35,66,.10)}
+.rev-receita h3{margin:0 0 8px;color:#0a2342;font-size:24px}.rev-receita p{color:#475569;line-height:1.5}
+.rev-receita-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+.rev-receita label{font-weight:700;color:#0a2342;font-size:13px}.rev-receita input,.rev-receita select{width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border:1px solid #cbd5e1;border-radius:12px;background:#fff}
+.rev-receita-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.rev-receita-actions button{border-radius:999px;padding:13px 18px;font-weight:800;cursor:pointer}
+.rev-receita-primary{background:#0a2342;color:#fff;border:2px solid #c9a227}.rev-receita-clean{background:#fff;color:#0a2342;border:2px solid #c9a227}
+.rev-receita-alert{padding:13px 15px;border-radius:14px;background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;margin:12px 0}
+.rev-receita-ok{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}.rev-receita-row{display:grid;grid-template-columns:auto 1.2fr .8fr 1fr 1fr auto;gap:10px;align-items:center;padding:13px;margin:10px 0;background:#fff;border:1px solid #e2e8f0;border-radius:18px}
+.rev-receita-row small{color:#64748b}.rev-receita-row .warn{color:#b91c1c;font-weight:800}.rev-receita-row .done{color:#047857;font-weight:800}
+.rev-receita-steps{background:#0a2342;color:#fff;border-radius:18px;padding:16px 18px;margin-top:16px}.rev-receita-steps li{margin:7px 0;line-height:1.45}.rev-receita-steps a{color:#f6d365;font-weight:800}
+@media(max-width:760px){.rev-receita{padding:16px}.rev-receita-row{grid-template-columns:auto 1fr}.rev-receita-row>*{min-width:0}.rev-receita-actions button{width:100%}}
 </style>
 </head>
 <body>
@@ -1067,6 +1080,40 @@ td{padding:13px 14px}
       <!-- FINANCEIRO-INTUITIVO-PANEL-START -->
       <div class="rev-fin" id="revFinPanel"></div>
       <!-- FINANCEIRO-INTUITIVO-PANEL-END -->
+
+      <!-- RECEITA-SAUDE-LOTE-START -->
+      <div class="rev-receita" id="revReceitaSaude">
+        <h3>🧾 Receita Saúde em lote</h3>
+        <p>Um arquivo único com os pagamentos recebidos que você selecionar. O REVARA prepara o CSV oficial do Carnê-Leão; a emissão acontece no e-CAC, com a sua conta gov.br. <strong>Nunca informe sua senha gov.br aqui.</strong></p>
+        <div class="rev-receita-grid">
+          <label>De<input type="date" id="revReceitaFrom" onchange="revReceitaRefresh()"></label>
+          <label>Até<input type="date" id="revReceitaTo" onchange="revReceitaRefresh()"></label>
+          <label>Paciente<select id="revReceitaPatient" onchange="revReceitaRefresh()"><option value="">Todos os pacientes</option></select></label>
+          <label>Ocupação no Carnê-Leão<select id="revReceitaOccupation">
+            <option value="231">231 · Fisioterapeuta</option><option value="225">225 · Médico</option>
+            <option value="226">226 · Odontólogo</option><option value="230">230 · Fonoaudiólogo</option>
+            <option value="232">232 · Terapeuta ocupacional</option><option value="255">255 · Psicólogo</option>
+          </select></label>
+          <label>CPF do profissional<input id="revReceitaProfessionalCpf" inputmode="numeric" placeholder="Somente números" oninput="revReceitaRefresh()"></label>
+          <label>Registro profissional<input id="revReceitaRegistry" placeholder="Ex.: 000000-F" oninput="revReceitaRefresh()"></label>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="revReceitaIncludeEmitted" onchange="revReceitaRefresh()" style="width:auto;margin:0"> Mostrar também os já marcados como emitidos</label>
+        <div id="revReceitaSummary"></div>
+        <div id="revReceitaList"></div>
+        <div class="rev-receita-actions">
+          <button class="rev-receita-primary" onclick="revReceitaDownload()">⬇ Gerar arquivo CSV oficial</button>
+          <button class="rev-receita-clean" onclick="revReceitaMarkEmitted()">✓ Marcar selecionados como emitidos</button>
+          <button class="rev-receita-clean" onclick="revReceitaUnmarkEmitted()">Desmarcar emissão</button>
+        </div>
+        <div class="rev-receita-steps"><strong>Depois de gerar o arquivo</strong><ol>
+          <li>Entre no Portal e-CAC com sua conta gov.br prata ou ouro e abra o Carnê-Leão Web.</li>
+          <li>Confira se sua ocupação e registro profissional estão cadastrados no Carnê-Leão.</li>
+          <li>Vá em <strong>Escrituração → Importar Escrituração</strong>, selecione o CSV e clique em <strong>Analisar Arquivo</strong>.</li>
+          <li>Corrija qualquer erro apontado. Sem erros, clique em <strong>Importar</strong>: os recibos do Receita Saúde são emitidos e numerados.</li>
+          <li>Volte ao REVARA e marque os pagamentos selecionados como emitidos para não importar de novo.</li>
+        </ol><a href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/pagamento/carne-leao/manual/formato-arquivo" target="_blank" rel="noopener">Conferir o formato oficial na Receita Federal</a></div>
+      </div>
+      <!-- RECEITA-SAUDE-LOTE-END -->
       <div style="margin-bottom:15px;display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn btn-whatsapp" onclick="sendSelectedPendingWhatsApp()" id="btnCobrarSelecionados" style="display:none">📱 Cobrar Selecionados (<span id="selectedCount">0</span>)</button>
         <button class="btn btn-primary" onclick="selectAllPending()">✓ Selecionar Todos Pendentes</button>
@@ -6341,6 +6388,106 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
  setInterval(()=>{revCardStyleLoad();},1500);
 })();
 /* ETAPA-DASH-JS-END */
+</script>
+
+<script>
+/* RECEITA-SAUDE-LOTE-JS */
+(function(){
+ const $=id=>document.getElementById(id);
+ const digits=v=>String(v||'').replace(/\D/g,'');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const money=v=>'R$ '+(parseFloat(v||0)||0).toFixed(2).replace('.',',');
+ const validCpf=v=>{const c=digits(v);if(c.length!==11||/^(\d)\1+$/.test(c))return false;for(const n of [9,10]){let sum=0;for(let i=0;i<n;i++)sum+=Number(c[i])*(n+1-i);let d=(sum*10)%11;if(d===10)d=0;if(d!==Number(c[n]))return false;}return true;};
+ const payDate=a=>String(a.paidAt||a.paymentDate||a.date||'').slice(0,10);
+ const patientOf=a=>(patients||[]).find(p=>String(p.id)===String(a.patientId))||{};
+ const payerCpf=(a,p)=>digits(a.payerCpf||p.payerCpf||p.cpf);
+ const beneficiaryCpf=p=>digits(p.cpf);
+ const occupation=()=>{const prof=String((config||{}).profession||'').toLowerCase();
+   if(prof.includes('fono'))return'230';if(prof.includes('terapia ocupacional')||prof.includes('terapeuta ocupacional'))return'232';
+   if(prof.includes('psic'))return'255';if(prof.includes('odonto')||prof.includes('dent'))return'226';
+   if(prof.includes('med')||prof.includes('méd'))return'225';return'231';};
+ function rows(){
+   const from=$('revReceitaFrom')?.value||'',to=$('revReceitaTo')?.value||'',pid=$('revReceitaPatient')?.value||'';
+   const include=$('revReceitaIncludeEmitted')?.checked;
+   return (appointments||[]).filter(a=>a.paid&&!a.cancelled&&String(a.userId)===String(currentUserId)
+     &&(!pid||String(a.patientId)===String(pid))&&(!from||payDate(a)>=from)&&(!to||payDate(a)<=to)
+     &&(include||!a.receitaSaudeEmittedAt)).sort((a,b)=>payDate(a).localeCompare(payDate(b)));
+ }
+ function issues(a){
+   const p=patientOf(a),out=[];
+   if(!validCpf(payerCpf(a,p)))out.push('CPF do pagador ausente ou inválido');
+   if(!validCpf(beneficiaryCpf(p)))out.push('CPF do beneficiário ausente ou inválido');
+   if(!(parseFloat(a.value||0)>0))out.push('valor inválido');
+   if(!payDate(a))out.push('data do pagamento ausente');
+   return out;
+ }
+ function selected(){return rows().filter(a=>document.querySelector('.rev-receita-check[data-id="'+CSS.escape(String(a.id))+'"]')?.checked);}
+ window.revReceitaRefresh=function(){
+   const box=$('revReceitaList'),sum=$('revReceitaSummary');if(!box||!sum)return;
+   const sel=$('revReceitaPatient');const current=sel.value;
+   sel.innerHTML='<option value="">Todos os pacientes</option>'+[...(patients||[])].sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt-BR')).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
+   sel.value=current;
+   if(!$('revReceitaProfessionalCpf').value)$('revReceitaProfessionalCpf').value=digits((config||{}).cpf||currentUserCPF);
+   if(!$('revReceitaRegistry').value)$('revReceitaRegistry').value=(config||{}).registry||'';
+   if(!$('revReceitaOccupation').dataset.touched)$('revReceitaOccupation').value=occupation();
+   const list=rows(),bad=list.filter(a=>issues(a).length),total=list.reduce((n,a)=>n+(parseFloat(a.value||0)||0),0);
+   const profOk=validCpf($('revReceitaProfessionalCpf').value);
+   sum.innerHTML='<div class="rev-receita-alert '+(bad.length||!profOk?'':'rev-receita-ok')+'"><strong>'+list.length+' pagamento(s) recebido(s) · '+money(total)+'</strong>'
+     +(bad.length?'<br>⚠️ '+bad.length+' com pendência de CPF/valor/data. Corrija antes de gerar; eles não entram no arquivo.':'<br>✓ CPFs dos pagamentos conferidos.')
+     +(!profOk?'<br>⚠️ Informe um CPF válido do profissional, o mesmo usado no Carnê-Leão.':'')+'</div>';
+   box.innerHTML=list.length?list.map(a=>{const p=patientOf(a),err=issues(a);return '<div class="rev-receita-row">'
+     +'<input type="checkbox" class="rev-receita-check" data-id="'+esc(a.id)+'" '+(err.length?'disabled':'checked')+' aria-label="Selecionar pagamento">'
+     +'<div><strong>'+esc(p.name||a.patientName||'Paciente')+'</strong><br><small>'+esc(a.typeName||a.type||'Atendimento')+' em '+esc(String(a.date||'').split('-').reverse().join('/'))+'</small>'
+     +(a.receitaSaudeEmittedAt?'<br><span class="done">✓ Receita Saúde emitido'+(a.receitaSaudeReceiptNumber?' · nº '+esc(a.receitaSaudeReceiptNumber):'')+'</span>':'')
+     +(err.length?'<br><span class="warn">⚠️ '+esc(err.join('; '))+'</span>':'')+'</div>'
+     +'<label>Pagamento<input type="date" value="'+esc(payDate(a))+'" onchange="revReceitaSetPaymentDate(\''+esc(a.id)+'\',this.value)"></label>'
+     +'<label>CPF de quem pagou<input inputmode="numeric" value="'+esc(payerCpf(a,p))+'" placeholder="11 números" onchange="revReceitaSetPayerCpf(\''+esc(a.id)+'\',this.value)"></label>'
+     +'<div><small>Beneficiário</small><br>'+esc(beneficiaryCpf(p)||'sem CPF')+'</div>'
+     +'<strong>'+money(a.value)+'</strong></div>';}).join('')
+     :'<div class="rev-receita-alert">Nenhum pagamento recebido neste período/paciente. Marque o atendimento como recebido no financeiro para ele aparecer aqui.</div>';
+ };
+ $('revReceitaOccupation')?.addEventListener('change',e=>e.target.dataset.touched='1');
+ async function save(){if(typeof saveDataToFirebase==='function')await saveDataToFirebase();revReceitaRefresh();}
+ window.revReceitaSetPayerCpf=async function(id,value){const a=(appointments||[]).find(x=>String(x.id)===String(id));if(!a)return;a.payerCpf=digits(value);await save();};
+ window.revReceitaSetPaymentDate=async function(id,value){const a=(appointments||[]).find(x=>String(x.id)===String(id));if(!a)return;a.paymentDate=value;await save();};
+ function csvLine(a){
+   const p=patientOf(a),d=payDate(a).split('-').reverse().join('/');
+   const desc=('Serviço de saúde - '+(a.typeName||a.type||'atendimento')+' em '+String(a.date||'').split('-').reverse().join('/')).replace(/[;\r\n]/g,' ').slice(0,255);
+   return [d,'R01.001.001',$('revReceitaOccupation').value,(parseFloat(a.value)||0).toFixed(2).replace('.',','),'',desc,'PF',payerCpf(a,p),beneficiaryCpf(p),'','','','', 'S',digits($('revReceitaProfessionalCpf').value),String($('revReceitaRegistry').value||'').replace(/[;\r\n]/g,' ').slice(0,15)].join(';');
+ }
+ window.revReceitaBuildCsv=function(){return selected().filter(a=>!issues(a).length).map(csvLine).join('\r\n')+'\r\n';};
+ window.revReceitaDownload=function(){
+   const list=selected().filter(a=>!issues(a).length);
+   if(!validCpf($('revReceitaProfessionalCpf').value)){alert('Informe o CPF válido do profissional, o mesmo usado para acessar o Carnê-Leão.');return;}
+   if(!list.length){alert('Selecione pelo menos um pagamento recebido sem pendência de CPF.');return;}
+   const years=[...new Set(list.map(a=>payDate(a).slice(0,4)))];
+   if(years.length!==1){alert('O arquivo oficial aceita pagamentos de um único ano. Ajuste o período para '+years.join(' ou ')+'.');return;}
+   if(list.length>1000){alert('O arquivo oficial aceita até 1.000 recibos. Reduza o período ou selecione um paciente.');return;}
+   if(list.some(a=>a.receitaSaudeEmittedAt)&&!confirm('Há pagamento já marcado como emitido na seleção. Gerar mesmo assim pode duplicar recibo no e-CAC. Continuar?'))return;
+   const blob=new Blob([revReceitaBuildCsv()],{type:'text/csv;charset=utf-8'});
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+   a.download='receita-saude-'+years[0]+'-'+list.length+'-recibos.csv';document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+   alert('Arquivo gerado com '+list.length+' recibo(s). Agora importe no e-CAC: Carnê-Leão Web → Escrituração → Importar Escrituração → Analisar Arquivo → Importar. Depois volte e marque como emitidos.');
+ };
+ window.revReceitaMarkEmitted=async function(){
+   const list=selected();if(!list.length){alert('Selecione os pagamentos já importados no e-CAC.');return;}
+   if(!confirm('Marcar '+list.length+' pagamento(s) como Receita Saúde emitido? Faça isso somente depois de importar o arquivo no e-CAC.'))return;
+   const number=prompt('Número do recibo (opcional). Se forem vários, deixe em branco e confira a lista no Histórico da Escrituração do e-CAC.','')||'';
+   list.forEach(a=>{a.receitaSaudeEmittedAt=new Date().toISOString();if(number&&list.length===1)a.receitaSaudeReceiptNumber=number.trim();});
+   await save();alert('Marcado como emitido. Esses pagamentos saem da lista padrão para não duplicar.');
+ };
+ window.revReceitaUnmarkEmitted=async function(){
+   const list=selected().filter(a=>a.receitaSaudeEmittedAt);
+   if(!list.length){alert('Mostre os já emitidos e selecione quais deseja desmarcar.');return;}
+   if(!confirm('Desmarcar a emissão de '+list.length+' pagamento(s)?'))return;
+   list.forEach(a=>{delete a.receitaSaudeEmittedAt;delete a.receitaSaudeReceiptNumber;});await save();
+ };
+ const oldShow=window.showSection;
+ if(typeof oldShow==='function'&&!oldShow._revReceita){const wrapped=function(section){oldShow(section);if(section==='financeiro')setTimeout(revReceitaRefresh,250);};wrapped._revReceita=true;window.showSection=wrapped;}
+ document.addEventListener('DOMContentLoaded',()=>setTimeout(revReceitaRefresh,900));
+ setInterval(()=>{if(document.getElementById('financeiro')?.classList.contains('active')&&!document.getElementById('revReceitaList')?.children.length)revReceitaRefresh();},2500);
+})();
 </script>
 </body>
 </html>
