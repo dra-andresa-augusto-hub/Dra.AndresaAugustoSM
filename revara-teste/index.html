@@ -736,7 +736,6 @@ td{padding:13px 14px}
     <button class="active" onclick="showSection('dashboard')">📊 Dashboard</button>
     <button onclick="showSection('agenda')">📅 Agenda</button>
     <button onclick="showSection('pacientes')">👥 Pacientes</button>
-    <button onclick="showSection('gestao')">🌻 Gestão de atendimentos</button>
     <button onclick="showSection('financeiro')">💰 Financeiro</button>
     <button onclick="showSection('fluxo')">📊 Fluxo de Caixa</button>
     <button onclick="showSection('relatorios')">📈 Relatórios</button>
@@ -755,11 +754,23 @@ td{padding:13px 14px}
           <button class="rev-dash-btn" onclick="revDashToggle('graficos',this)">📈 Gráficos</button>
           <button class="rev-dash-btn" onclick="revDashToggle('aniversarios',this)">🎂 Aniversários</button>
           <button class="rev-dash-btn" onclick="revDashToggle('confirmar',this)">📅 Confirmar agenda</button>
+          <button class="rev-dash-btn" onclick="revDashToggle('assinatura',this)">✍️ Assinatura de presença</button>
           <button class="rev-dash-btn" onclick="revDashToggle('cobrancas',this)">💰 Cobranças</button>
           <button class="rev-dash-btn" onclick="revDashToggle('sumiu',this)">🔎 Quem sumiu</button>
           <button class="rev-dash-btn" onclick="revDashToggle('previsao',this)">🔮 Previsão</button>
         </div>
         <div class="rev-dash-panel" id="revPanel-confirmar"><div class="rev-venda-card wide"><h4>Próximos atendimentos — lembrar e confirmar</h4><p>Um toque envia o card ou o texto original de confirmação. Quando a pessoa responder, marque confirmado aqui e fica na agenda.</p><div class="rev-venda-list" id="revVendaUpcoming"></div></div></div>
+        <div class="rev-dash-panel" id="revPanel-assinatura"><div class="rev-venda-card wide"><h4>✍️ Assinatura de presença</h4><p>Selecione o paciente e o atendimento, entregue o celular e a pessoa assina com o dedo confirmando que veio. No fim do mês, gere o PDF com todas as assinaturas como comprovação, principalmente para quem paga por mês.</p>
+            <label style="display:block;font-weight:700;color:#0a2342;margin:10px 0 4px">Paciente</label>
+            <select id="revSigPatient" onchange="revSigPatientChange()"></select>
+            <label style="display:block;font-weight:700;color:#0a2342;margin:12px 0 4px">Atendimento que ele veio</label>
+            <select id="revSigAppt"></select>
+            <div style="height:12px"></div><canvas class="rev-sig-canvas" id="revSigCanvas" width="700" height="300"></canvas>
+            <div class="rev-venda-actions"><button class="rev-venda-btn" onclick="revVendaSigClear()">Limpar</button><button class="rev-venda-btn navy" onclick="revVendaSigSave()">Salvar assinatura</button></div>
+            <label style="display:block;font-weight:700;color:#0a2342;margin:16px 0 4px">Comprovação do mês</label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input type="month" id="revSigMonth" onchange="revSigMonthChange()" style="max-width:220px"><button class="rev-venda-btn navy" onclick="revSigPdfMonth()">📕 Gerar PDF do mês</button></div>
+            <div style="height:14px"></div><div class="rev-venda-list" id="revVendaSignatures"></div>
+          </div></div>
         <div class="rev-dash-panel" id="revPanel-sumiu"><div class="rev-venda-grid">
           <div class="rev-venda-card"><h4>Quem faltou</h4><p>Para chamar de volta sem caçar na agenda.</p><div class="rev-venda-list" id="revVendaMissed"></div></div>
           <div class="rev-venda-card"><h4>Sumiu há 30 dias ou mais</h4><p>Sem atendimento recente e sem retorno marcado.</p><div class="rev-venda-list" id="revVendaGone"></div></div>
@@ -809,28 +820,6 @@ td{padding:13px 14px}
         <h3>📅 Desempenho Mensal</h3>
         <div class="chart-container" style="height:250px"><canvas id="chartMonthly"></canvas></div>
       </div></div></div>
-    
-    <!-- GESTÃO DE ATENDIMENTOS -->
-    <div id="gestao" class="section">
-      <h2>🌻 Gestão de atendimentos</h2>
-      <p style="color:#66788c;margin:0 0 16px">Assinatura de presença, evolução e o que está sendo trabalhado no plano do paciente, tudo junto e fora do dashboard.</p>
-      <div class="rev-venda"><div class="rev-venda-grid">
-          <div class="rev-venda-card"><h4>Assinatura de presença</h4><p>Escolha o atendimento, entregue o celular e a pessoa assina com o dedo.</p>
-            <select id="revSigAppt"></select>
-            <div style="height:12px"></div><canvas class="rev-sig-canvas" id="revSigCanvas" width="700" height="300"></canvas>
-            <div class="rev-venda-actions"><button class="rev-venda-btn" onclick="revVendaSigClear()">Limpar</button><button class="rev-venda-btn navy" onclick="revVendaSigSave()">Salvar assinatura</button></div>
-            <div style="height:14px"></div><div class="rev-venda-list" id="revVendaSignatures"></div>
-          </div>
-          <div class="rev-venda-card"><h4>Plano do paciente + agenda</h4><p>Simulação da integração: o que o paciente marca no plano cai na agenda e no relatório; a evolução escrita aqui é a mesma do plano.</p>
-            <select id="revPlanPatient" onchange="revVendaPlanRefresh()"></select>
-            <div style="height:12px"></div><div id="revPlanSummary"></div>
-            <div class="rev-venda-actions"><button class="rev-venda-btn wa" onclick="revVendaPlanMark('sim')">Sim, fui</button><button class="rev-venda-btn red" onclick="revVendaPlanMark('nao')">Não fui</button><button class="rev-venda-btn" onclick="revVendaPlanMark('reagendar')">Reagendamos</button></div>
-            <div style="height:12px"></div><textarea id="revPlanEvolution" rows="3" placeholder="Escreva a evolução aqui. Ela entra na ficha e no relatório do plano."></textarea>
-            <div class="rev-venda-actions"><button class="rev-venda-btn navy" onclick="revVendaPlanEvolution()">Salvar evolução compartilhada</button></div>
-            <div style="height:12px"></div><div class="rev-venda-report" id="revPlanReport"></div>
-          </div>
-        </div></div>
-    </div>
     
     <!-- CONFIGURAÇÕES -->
     <div id="configuracoes" class="section">
@@ -6119,11 +6108,17 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
   +'<div class="rev-venda-stat"><small>Em aberto passado</small><strong>'+money(debt)+'</strong></div></div>';
  }
  function signatures(){try{return JSON.parse(localStorage.getItem('asm_teste_assinaturas_v1')||'[]');}catch(e){return[];}}
+ function sigMonth(){const e=document.getElementById('revSigMonth');return (e&&e.value)||today().slice(0,7);}
+ function sigPatientId(){const e=document.getElementById('revSigPatient');return e?e.value:'';}
+ function sigOfMonth(pid,month){return signatures().filter(x=>x.patientId===pid&&String(x.apptDate||x.date||'').slice(0,7)===month).sort((a,b)=>String(a.apptDate||a.date).localeCompare(String(b.apptDate||b.date)));}
  function signaturesHTML(){
-  const list=signatures().slice().reverse().slice(0,6);
+  const pid=sigPatientId(),month=sigMonth();
+  const list=pid?sigOfMonth(pid,month).slice().reverse():signatures().slice().reverse().slice(0,6);
   if(!list.length)return empty('Nenhuma assinatura salva ainda neste teste.');
-  return list.map(s=>item(s.patientName,fmt(s.date)+' às '+esc(s.time)+' · presença assinada','<img alt="Assinatura" src="'+s.image+'" style="width:110px;height:48px;object-fit:contain;background:#fff;border-radius:12px;border:1px solid #e3ebf4">')).join('');
+  return list.map(x=>item(x.patientName,'Veio em '+fmt(x.apptDate||x.date)+' às '+esc(x.apptTime||x.time)+(x.therapistName?' · '+esc(x.therapistName):'')+' · assinado em '+fmt(x.date)+' às '+esc(x.time),'<img alt="Assinatura" src="'+x.image+'" style="width:110px;height:48px;object-fit:contain;background:#fff;border-radius:12px;border:1px solid #e3ebf4">')).join('');
  }
+ window.revSigMonthChange=function(){const e=document.getElementById('revVendaSignatures');if(e)e.innerHTML=signaturesHTML();};
+ window.revSigPatientChange=function(){fillSelects();const e=document.getElementById('revVendaSignatures');if(e)e.innerHTML=signaturesHTML();};
  let sigDrawing=false,sigHas=false;
  function sigInit(){
   const canvas=document.getElementById('revSigCanvas');if(!canvas||canvas._revInit)return;canvas._revInit=true;
@@ -6139,7 +6134,9 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
   if(!a){alert('Escolha um atendimento para assinar.');return;}
   if(!sigHas){alert('Peça para a pessoa assinar com o dedo no quadro.');return;}
   const now=new Date();const p=patientOf(a);
-  const list=signatures();list.push({id:'sig_'+Date.now(),appointmentId:a.id,patientId:p.id,patientName:p.name,date:today(),time:pad(now.getHours())+':'+pad(now.getMinutes()),image:document.getElementById('revSigCanvas').toDataURL('image/png')});
+  let list=signatures();
+  if(list.some(x=>x.appointmentId===a.id)){if(!confirm('Este atendimento já tem assinatura salva. Substituir pela nova?'))return;list=list.filter(x=>x.appointmentId!==a.id);}
+  list.push({id:'sig_'+Date.now(),appointmentId:a.id,patientId:p.id,patientName:p.name,apptDate:a.date,apptTime:a.time,therapistName:therapistOf(a),date:today(),time:pad(now.getHours())+':'+pad(now.getMinutes()),image:(()=>{const src=document.getElementById('revSigCanvas');const c=document.createElement('canvas');c.width=350;c.height=150;const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,350,150);x.drawImage(src,0,0,350,150);return c.toDataURL('image/png');})()});
   localStorage.setItem('asm_teste_assinaturas_v1',JSON.stringify(list));
   a.attendanceStatus='presente';a.confirmationStatus='confirmado';
   if(typeof saveDataToFirebase==='function')await saveDataToFirebase();
@@ -6147,47 +6144,69 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
   if(typeof revFinToast==='function')revFinToast('Assinatura salva e presença marcada.');
  };
  function fillSelects(){
+  const pat=document.getElementById('revSigPatient');
+  if(pat){const old=pat.value;const ps=(patients||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
+   pat.innerHTML=ps.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('');
+   if(old&&ps.some(p=>p.id===old))pat.value=old;}
+  const month=document.getElementById('revSigMonth');if(month&&!month.value)month.value=today().slice(0,7);
   const sig=document.getElementById('revSigAppt');
-  if(sig){const old=sig.value;const list=(appointments||[]).filter(a=>!a.cancelled).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,20);
-   sig.innerHTML=list.map(a=>'<option value="'+a.id+'">'+esc(patientOf(a).name)+' · '+fmt(a.date)+' '+esc(a.time)+'</option>').join('');if(old&&list.some(a=>a.id===old))sig.value=old;}
-  const plan=document.getElementById('revPlanPatient');
-  if(plan){const old=plan.value||'pac_teste_1';plan.innerHTML=(patients||[]).map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('');if((patients||[]).some(p=>p.id===old))plan.value=old;}
+  if(sig){const old=sig.value;const pid=sigPatientId();const t=today();
+   const mine=(appointments||[]).filter(a=>!a.cancelled&&a.patientId===pid);
+   const list=mine.filter(a=>a.date===t).sort((a,b)=>a.time.localeCompare(b.time))
+     .concat(mine.filter(a=>a.date<t).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)))
+     .concat(mine.filter(a=>a.date>t).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))).slice(0,40);
+   const signed=new Set(signatures().map(x=>x.appointmentId));
+   sig.innerHTML=list.length?list.map(a=>'<option value="'+a.id+'">'+fmt(a.date)+' às '+esc(a.time)+' · '+esc(therapistOf(a))+(signed.has(a.id)?' · já assinado ✓':'')+'</option>').join(''):'<option value="">Sem atendimento marcado para este paciente</option>';
+   if(old&&list.some(a=>a.id===old))sig.value=old;}
  }
- function planPatient(){const id=document.getElementById('revPlanPatient')?.value;return (patients||[]).find(p=>p.id===id)||(patients||[])[0];}
- function planAppointments(p){return (appointments||[]).filter(a=>a.patientId===p.id&&!a.cancelled).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));}
- window.revVendaPlanRefresh=function(){
-  const p=planPatient();const box=document.getElementById('revPlanSummary'),report=document.getElementById('revPlanReport');
-  if(!p||!box||!report)return;
-  const list=planAppointments(p);const present=list.filter(a=>a.attendanceStatus==='presente').length;
-  const next=list.find(a=>a.date>=today()&&!['presente','absent_justified','absent_unjustified','reagendado'].includes(a.attendanceStatus));
-  const pct=list.length?Math.round(present/list.length*100):0;
-  box.innerHTML='<div class="rev-plan-sun">🌻<strong>'+present+' de '+list.length+' pétalas · '+pct+'%</strong><small>'+(next?'Próximo no plano e na agenda: '+fmt(next.date)+' às '+esc(next.time):'Sem próximo atendimento marcado')+'</small></div>';
-  const evos=(evolutions||[]).filter(e=>e.patientId===p.id).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
-  const status=a=>a.attendanceStatus==='presente'?'Sim, fui':['absent_justified','absent_unjustified'].includes(a.attendanceStatus)?'Não fui':a.attendanceStatus==='reagendado'?'Reagendamos':a.confirmationStatus==='confirmado'?'Confirmado':'Aguardando';
-  report.innerHTML='<strong>Relatório compartilhado — '+esc(p.name)+'</strong><br>'
-   +(list.length?list.map(a=>'• '+fmt(a.date)+' '+esc(a.time)+' — '+status(a)).join('<br>'):'Sem atendimentos.')
-   +'<br><br><strong>Evoluções</strong><br>'+(evos.length?evos.map(e=>'• '+fmt(e.date)+' '+esc(e.time||'')+' — '+esc(e.text)).join('<br>'):'Nenhuma evolução registrada ainda.');
- };
- window.revVendaPlanMark=async function(kind){
-  const p=planPatient();if(!p)return;
-  const next=planAppointments(p).find(a=>a.date>=today()&&!['presente','absent_justified','absent_unjustified','reagendado'].includes(a.attendanceStatus));
-  if(!next){alert('Não há próximo atendimento marcado para este paciente.');return;}
-  if(kind==='sim'){next.attendanceStatus='presente';next.confirmationStatus='confirmado';}
-  if(kind==='nao'){next.attendanceStatus='absent_unjustified';next.confirmationStatus='';}
-  if(kind==='reagendar'){next.attendanceStatus='reagendado';next.confirmationStatus='';}
-  next.planMarkAt=new Date().toISOString();
-  if(typeof saveDataToFirebase==='function')await saveDataToFirebase();
-  if(typeof renderCalendar==='function')renderCalendar();revVendaRefresh();
-  if(typeof revFinToast==='function')revFinToast('Marcação do plano caiu na agenda e no relatório.');
- };
- window.revVendaPlanEvolution=async function(){
-  const p=planPatient();const field=document.getElementById('revPlanEvolution');const text=(field.value||'').trim();
-  if(!p||!text){alert('Escreva a evolução antes de salvar.');return;}
-  const now=new Date();const mine=(evolutions||[]).filter(e=>e.patientId===p.id);
-  evolutions.push({id:'evo_plano_'+Date.now(),patientId:p.id,session:mine.length+1,date:today(),time:pad(now.getHours())+':'+pad(now.getMinutes()),text,userId:currentUserId,userName:(typeof config!=='undefined'&&config.name)||'Profissional',userRegistry:(typeof config!=='undefined'&&config.registry)||''});
-  field.value='';
-  if(typeof saveDataToFirebase==='function')await saveDataToFirebase();
-  revVendaRefresh();if(typeof revFinToast==='function')revFinToast('Evolução salva na ficha, no plano e no relatório.');
+ // PDF de comprovacao mensal: todas as vezes que o paciente veio e assinou no mes.
+ window.revSigPdfMonth=async function(){
+  const pid=sigPatientId(),month=sigMonth();
+  const p=(patients||[]).find(x=>x.id===pid);
+  if(!p){alert('Selecione o paciente primeiro.');return;}
+  const list=sigOfMonth(pid,month);
+  if(!list.length){alert('Nenhuma assinatura de '+p.name+' neste mês ainda.');return;}
+  if(!window.jspdf){alert('Gerador de PDF ainda carregando. Tente de novo em instantes.');return;}
+  const {jsPDF}=window.jspdf;const doc=new jsPDF();
+  const clinic=(typeof clinicConfig!=='undefined'&&clinicConfig.clinicName)||(typeof config!=='undefined'&&config.clinic)||'Sua clínica';
+  const prof=(typeof config!=='undefined'&&config.name)||'';
+  const registry=(typeof config!=='undefined'&&config.registry)||'';
+  const monthLabel=new Date(month+'-15T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const header=()=>{
+   doc.setFillColor(10,35,66);doc.rect(0,0,210,42,'F');
+   doc.setDrawColor(201,162,39);doc.setLineWidth(1.2);doc.line(0,42,210,42);
+   const logo=(typeof clinicConfig!=='undefined'&&clinicConfig.logoDataUrl)||'';
+   if(logo){try{doc.addImage(logo,'PNG',12,7,28,28);}catch(e){}}
+   doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(17);
+   doc.text('Comprovação de presença',logo?48:14,19);
+   doc.setFont('helvetica','normal');doc.setFontSize(12);doc.text(clinic,logo?48:14,28);
+   doc.setFontSize(10);doc.text('REVARA Pro',logo?48:14,35);
+  };
+  header();
+  doc.setTextColor(20,35,55);doc.setFont('helvetica','bold');doc.setFontSize(13);
+  doc.text(p.name,14,56);
+  doc.setFont('helvetica','normal');doc.setFontSize(11);
+  doc.text('Atendimentos assinados em '+monthLabel+': '+list.length+(list.length===1?' vez':' vezes'),14,64);
+  let y=76;
+  list.forEach((x,i)=>{
+   if(y>252){doc.addPage();header();y=56;}
+   doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(20,35,55);
+   doc.text((i+1)+'. Veio em '+fmt(x.apptDate||x.date)+' às '+(x.apptTime||x.time),14,y);
+   doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90,105,125);
+   doc.text((x.therapistName?'Terapeuta: '+x.therapistName+' · ':'')+'Assinado em '+fmt(x.date)+' às '+x.time,14,y+6);
+   try{doc.addImage(x.image,'PNG',132,y-8,62,27);}catch(e){}
+   doc.setDrawColor(220,228,238);doc.setLineWidth(.4);doc.line(14,y+22,196,y+22);
+   y+=30;
+  });
+  if(y>262){doc.addPage();header();y=56;}
+  doc.setFontSize(10);doc.setTextColor(90,105,125);
+  doc.text('Documento gerado em '+new Date().toLocaleDateString('pt-BR')+(prof?' · '+prof:'')+(registry?' · '+registry:''),14,y+6);
+  const filename='assinaturas-'+p.name.replace(/\s+/g,'_')+'-'+month+'.pdf';
+  const blob=doc.output('blob');const file=new File([blob],filename,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:'Comprovação de presença — '+p.name});return;}catch(e){if(e&&e.name==='AbortError')return;}
+  }
+  doc.save(filename);
  };
 
  // Card de confirmação no padrão Andresa: ondas azul-marinho, logo, girassóis, dia/hora e local da clínica.
@@ -6245,7 +6264,7 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
   const set=(id,html)=>{const e=document.getElementById(id);if(e)e.innerHTML=html;};
   set('revVendaUpcoming',upcomingHTML());set('revVendaMissed',missedHTML());set('revVendaGone',goneHTML());
   set('revVendaBirthdays',birthdaysHTML());set('revVendaDebt',debtHTML());set('revVendaForecast',forecastHTML());
-  set('revVendaSignatures',signaturesHTML());revVendaPlanRefresh();revAddCardButtonToAppointment();
+  set('revVendaSignatures',signaturesHTML());revAddCardButtonToAppointment();
  };
  let started=false;
  async function start(){if(started)return;started=true;await seedDemo();revVendaRefresh();}
