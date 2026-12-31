@@ -970,7 +970,7 @@ td{padding:13px 14px}
       <div id="configTipos" class="tab-content">
         <div class="settings-box" style="background:#f0fff4;border-left-color:#38a169">
           <h3 style="color:#276749;margin-bottom:15px">🏷️ Tipos de Consulta e Valores</h3>
-          <p style="font-size:13px;color:#718096;margin-bottom:15px">Configure os tipos de atendimento e seus valores padrão</p>
+          <p style="font-size:13px;color:#718096;margin-bottom:15px">Este é o <strong>valor padrão da clínica</strong> por tipo de atendimento. Se o paciente tiver valor próprio ou pacote no cadastro dele, a agenda usa o dele; senão, usa este daqui.</p>
           <div id="consultationTypesList"></div>
           <button class="btn btn-success" onclick="addConsultationType()" style="margin-top:10px">+ Adicionar Tipo</button>
         </div>
@@ -3049,7 +3049,8 @@ async function savePatient() {
     birthDate: document.getElementById('patientBirthDate').value,
     phone: document.getElementById('patientPhone').value.trim(),
     email: document.getElementById('patientEmail').value.trim(),
-    defaultValue: document.getElementById('patientValue').value
+    defaultValue: document.getElementById('patientValue').value,
+    billingMode: (document.querySelector('input[name="revBillingMode"]:checked')||{}).value || 'avulsa'
   };
   
   if (!data.name || !data.phone || !data.cpf || !data.birthDate) { 
@@ -7060,7 +7061,7 @@ document.addEventListener('DOMContentLoaded', function() {
  }
  window.revSavePackage=async function(){
    const p=patient();if(!p){alert('Salve o paciente primeiro.');return;}
-   p.package={total:Number($('revPackTotal').value)||0,value:Number($('revPackValue').value)||0,paid:Number($('revPackPaid').value)||0,updatedAt:new Date().toISOString()};
+   p.billingMode='pacote';p.package={total:Number($('revPackTotal').value)||0,value:Number($('revPackValue').value)||0,paid:Number($('revPackPaid').value)||0,updatedAt:new Date().toISOString()};
    audit('Pacote atualizado',p.name);await saveDataToFirebase();renderPlus();alert('Pacote salvo 🌻');
  };
  function renderPackage(){
@@ -7707,5 +7708,127 @@ input,select,textarea{max-width:100%}
  window.addEventListener('resize',navActiveVisible);
 })();
 </script>
-<script>window.REVARA_BUILD="2026-12-31-padrao-responsivo-17";</script></body>
+
+<style>/* REVARA_VALOR_PADRAO_PACOTE_V1 — Andresa 31/12: valor padrao no lugar certo, pacote ou avulsa, agenda puxa */
+.rev-billing{background:linear-gradient(180deg,#fffaf0,#fff);border:1.5px solid #f0dcb2;border-radius:20px;padding:16px;margin:6px 0 18px}
+.rev-billing h4{margin:0 0 4px;color:#173a5e;font-size:17px}
+.rev-billing p{margin:0 0 12px;color:#66788c;font-size:13.5px;line-height:1.5}
+.rev-billing-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#eef2f7;padding:6px;border-radius:999px}
+.rev-billing-seg label{border-radius:999px;padding:12px 8px;text-align:center;font-weight:800;color:#52657a;cursor:pointer;font-size:15px}
+.rev-billing-seg input{display:none}
+.rev-billing-seg label:has(input:checked){background:#173a5e;color:#fff;box-shadow:0 4px 14px rgba(23,58,94,.25)}
+.rev-billing .rev-billing-hint{margin:12px 2px 0;color:#5b6f84;font-size:13.5px;line-height:1.55}
+.rev-billing .rev-billing-btn{margin-top:12px;width:100%;border:none;border-radius:999px;padding:13px;background:linear-gradient(135deg,#f2c14e,#e8a93d);color:#173a5e;font-weight:900;font-size:15px;cursor:pointer}
+.rev-value-source{margin:8px 2px 0;font-size:13px;line-height:1.5;color:#5b6f84;background:#f4f8fc;border:1px solid #e3ebf3;border-radius:14px;padding:10px 12px}
+.rev-value-source b{color:#173a5e}
+</style>
+<script>/* REVARA_VALOR_PADRAO_PACOTE_V1 */
+(function(){
+ const $=id=>document.getElementById(id);
+ const money=v=>'R$ '+(Number(v)||0).toFixed(2).replace('.',',');
+ function modeOf(p){if(!p)return 'avulsa';if(p.billingMode==='pacote'||p.billingMode==='avulsa')return p.billingMode;return (p.package&&Number(p.package.total)>0)?'pacote':'avulsa';}
+ function packRemaining(p){const total=Number((p.package||{}).total)||0;const today=new Date().toISOString().slice(0,10);const used=((typeof appointments!=='undefined'?appointments:[])||[]).filter(a=>String(a.patientId)===String(p.id)&&!a.cancelled&&a.date<=today&&a.attendanceStatus!=='absent_justified'&&a.attendanceStatus!=='absent_unjustified').length;return Math.max(0,total-used);}
+ // regra unica do valor: pacote rateado > valor do paciente > valor padrao da clinica (tipo de consulta)
+ window.revResolveSessionValue=function(patientId,typeId){
+  const p=((typeof patients!=='undefined'?patients:[])||[]).find(x=>String(x.id)===String(patientId));
+  const type=((typeof consultationTypes!=='undefined'?consultationTypes:[])||[]).find(t=>t.id===typeId)||((typeof consultationTypes!=='undefined'?consultationTypes:[])||[])[0];
+  if(p&&modeOf(p)==='pacote'&&p.package&&Number(p.package.total)>0&&Number(p.package.value)>0){
+   const per=Math.round((Number(p.package.value)/Number(p.package.total))*100)/100;
+   return {value:per,source:'📦 <b>Pacote deste paciente:</b> '+money(p.package.value)+' ÷ '+p.package.total+' sessões = <b>'+money(per)+' por sessão</b> · faltam '+packRemaining(p)+' sessão(ões). Pode mudar o valor aqui se este atendimento for diferente.'};
+  }
+  if(p&&parseFloat(p.defaultValue)>0)return {value:parseFloat(p.defaultValue),source:'🌻 <b>Valor padrão deste paciente</b> ('+money(p.defaultValue)+'), do cadastro dele. Pode mudar aqui se este atendimento for diferente.'};
+  if(type&&parseFloat(type.value)>0)return {value:parseFloat(type.value),source:'🏢 <b>Valor padrão da clínica</b> para “'+type.name+'” ('+money(type.value)+'), de Configurações → Tipos de Consulta. Para este paciente pagar outro valor, coloque no cadastro dele.'};
+  return {value:0,source:'⚠️ Nenhum valor padrão encontrado. Coloque o valor deste atendimento aqui, ou cadastre o valor padrão do paciente / da clínica.'};
+ };
+ function applyTo(valueId,hintId,patientId,typeId){
+  const r=revResolveSessionValue(patientId,typeId);
+  if($(valueId))$(valueId).value=r.value||'';
+  if($(hintId))$(hintId).innerHTML=r.source;
+  return r;
+ }
+ function ensureHints(){
+  [['apptValue','revApptValueSource'],['recValue','revRecValueSource']].forEach(function(pair){
+   const input=$(pair[0]);if(!input||$(pair[1]))return;
+   const hint=document.createElement('p');hint.className='rev-value-source';hint.id=pair[1];
+   input.parentNode.appendChild(hint);
+  });
+ }
+ function bindAgenda(){
+  ensureHints();
+  const ap=$('apptPatient'),rp=$('recPatient');
+  if(ap&&!ap.__revValue){ap.__revValue=true;ap.addEventListener('change',function(){applyTo('apptValue','revApptValueSource',ap.value,$('apptType')&&$('apptType').value);});}
+  if(rp&&!rp.__revValue){rp.__revValue=true;rp.addEventListener('change',function(){applyTo('recValue','revRecValueSource',rp.value,$('recType')&&$('recType').value);});}
+ }
+ // trocar o tipo de consulta nao apaga o valor do paciente/pacote
+ const _updA=window.updateApptValue;
+ if(typeof _updA==='function'&&!_updA.__revValue){const w=function(){bindAgenda();applyTo('apptValue','revApptValueSource',$('apptPatient')&&$('apptPatient').value,$('apptType')&&$('apptType').value);};w.__revValue=true;window.updateApptValue=w;}
+ const _updR=window.updateRecValue;
+ if(typeof _updR==='function'&&!_updR.__revValue){const w=function(){bindAgenda();applyTo('recValue','revRecValueSource',$('recPatient')&&$('recPatient').value,$('recType')&&$('recType').value);};w.__revValue=true;window.updateRecValue=w;}
+ const _openA=window.openAppointmentModal;
+ if(typeof _openA==='function'&&!_openA.__revValue){const w=function(){const r=_openA.apply(this,arguments);bindAgenda();applyTo('apptValue','revApptValueSource','',$('apptType')&&$('apptType').value);return r;};w.__revValue=true;window.openAppointmentModal=w;}
+ const _editA=window.editAppointment;
+ if(typeof _editA==='function'&&!_editA.__revValue){const w=function(){const r=_editA.apply(this,arguments);bindAgenda();const h=$('revApptValueSource');if(h)h.innerHTML='✏️ <b>Valor já lançado neste agendamento.</b> Trocar o paciente ou o tipo recalcula pelo valor padrão.';return r;};w.__revValue=true;window.editAppointment=w;}
+ const _openR=window.openRecurrenceModal;
+ if(typeof _openR==='function'&&!_openR.__revValue){const w=function(){const r=_openR.apply(this,arguments);bindAgenda();applyTo('recValue','revRecValueSource','',$('recType')&&$('recType').value);return r;};w.__revValue=true;window.openRecurrenceModal=w;}
+ // falar agenda: sem valor falado, puxa do paciente/pacote/clinica
+ const _parse=window.revVoiceParse;
+ if(typeof _parse==='function'&&!_parse.__revValue){const w=function(text){const r=_parse.apply(this,arguments);if(r&&!r.error&&r.patient&&!/r\$/i.test(String(text||''))){const resolved=revResolveSessionValue(r.patient.id,r.typeId);r.value=resolved.value;r.valueSource=resolved.source.replace(/<[^>]+>/g,'');}return r;};w.__revValue=true;window.revVoiceParse=w;}
+ // ---- cartao na ficha do paciente ----
+ function ensureBillingCard(){
+  const input=$('patientValue');if(!input||$('revBillingCard'))return;
+  const group=input.closest('.form-group')||input.parentNode;
+  const label=group.querySelector('label');
+  if(label)label.textContent='Valor da sessão deste paciente (R$)';
+  const card=document.createElement('div');card.className='rev-billing';card.id='revBillingCard';
+  card.innerHTML='<h4>💰 Como este paciente paga?</h4>'
+   +'<p>É aqui que fica o valor padrão dele. A agenda puxa daqui sozinha — você não digita de novo a cada atendimento.</p>'
+   +'<div class="rev-billing-seg">'
+   +'<label><input type="radio" name="revBillingMode" value="avulsa" onchange="revBillingModeChange()">Sessão avulsa</label>'
+   +'<label><input type="radio" name="revBillingMode" value="pacote" onchange="revBillingModeChange()">📦 Pacote</label>'
+   +'</div><p class="rev-billing-hint" id="revBillingHint"></p>'
+   +'<button type="button" class="rev-billing-btn" id="revBillingPackBtn" onclick="revBillingGoPackage()">Configurar o pacote (sessões, valor e já pago)</button>';
+  group.parentNode.insertBefore(card,group);
+  const note=document.createElement('p');note.className='rev-billing-hint';note.style.cssText='color:#66788c;font-size:13px;line-height:1.5;margin-top:8px';
+  note.textContent='Deixe vazio para usar o valor padrão da clínica (Configurações → Tipos de Consulta e Valores).';
+  group.appendChild(note);
+ }
+ window.revBillingModeChange=function(){
+  const mode=(document.querySelector('input[name="revBillingMode"]:checked')||{}).value||'avulsa';
+  const hint=$('revBillingHint'),btn=$('revBillingPackBtn'),input=$('patientValue');
+  const group=input?(input.closest('.form-group')||input.parentNode):null;
+  if(mode==='pacote'){
+   if(hint)hint.innerHTML='Na agenda, cada sessão entra pelo <b>valor do pacote dividido pelo total de sessões</b>, e o sistema conta quantas faltam.';
+   if(btn)btn.style.display='block';
+   if(group)group.style.display='none';
+  }else{
+   if(hint)hint.innerHTML='Na agenda, cada atendimento entra pelo <b>valor da sessão abaixo</b>. Se deixar vazio, usa o valor padrão da clínica.';
+   if(btn)btn.style.display='none';
+   if(group)group.style.display='';
+  }
+ };
+ window.revBillingGoPackage=function(){
+  if(typeof window.revPatientPick==='function')window.revPatientPick('financeiro');
+  else if(typeof window.showPatientModalTab==='function')window.showPatientModalTab('financeiro');
+ };
+ function syncBillingCard(){
+  ensureBillingCard();
+  const pid=$('patientId')&&$('patientId').value;
+  const p=((typeof patients!=='undefined'?patients:[])||[]).find(x=>String(x.id)===String(pid));
+  const mode=modeOf(p);
+  document.querySelectorAll('input[name="revBillingMode"]').forEach(r=>{r.checked=(r.value===mode);});
+  revBillingModeChange();
+  if(mode==='pacote'&&p&&p.package&&Number(p.package.total)>0){
+   const per=Number(p.package.value)/Number(p.package.total);
+   const hint=$('revBillingHint');
+   if(hint)hint.innerHTML='Pacote atual: <b>'+money(p.package.value)+' em '+p.package.total+' sessões</b> ('+money(per)+' por sessão) · faltam <b>'+packRemaining(p)+'</b>. Na agenda entra o valor rateado.';
+  }
+ }
+ const _openP=window.openPatientModal;
+ if(typeof _openP==='function'&&!_openP.__revValue){const w=function(){const r=_openP.apply(this,arguments);setTimeout(syncBillingCard,30);return r;};w.__revValue=true;window.openPatientModal=w;}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){bindAgenda();ensureBillingCard();});
+ else{bindAgenda();ensureBillingCard();}
+ setInterval(bindAgenda,3000);
+})();
+</script>
+<script>window.REVARA_BUILD="2026-12-31-valor-padrao-pacote-18";</script></body>
 </html>
