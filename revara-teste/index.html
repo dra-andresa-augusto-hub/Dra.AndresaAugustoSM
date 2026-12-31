@@ -439,6 +439,86 @@ tbody tr:hover{background:#f6f9fc}
 @media(max-width:430px){.summary-cards{grid-template-columns:1fr 1fr}.welcome-box{padding:30px 22px}}
 /* PREMIUM-REVARA-END */
 
+
+
+
+
+/* SUAVE-REVARA-START */
+/* Andresa 30/12 noite: menos quadrado, arredondado suave premium, girassol mantido */
+:root{--navy:#0a2342;--navy2:#1a4a82;--gold:#c9a227;--gold2:#e8c65a;--ink:#1c2b3a;--muted:#6b7d90;--line:#e6edf4;--r:30px}
+body{background:radial-gradient(760px 460px at 105% -5%,rgba(232,198,90,.30),transparent 62%),radial-gradient(640px 460px at -8% 30%,rgba(26,74,130,.16),transparent 60%),radial-gradient(560px 420px at 55% 115%,rgba(201,162,39,.14),transparent 60%),linear-gradient(165deg,#fbfaf6,#eef3f8 55%,#f7f3e9)}
+.welcome-container{background:radial-gradient(720px 430px at 88% -5%,rgba(232,198,90,.5),transparent 58%),radial-gradient(560px 420px at -5% 105%,rgba(26,74,130,.95),transparent 62%),linear-gradient(155deg,#061831,var(--navy) 55%,var(--navy2))}
+.welcome-box{border:none;border-radius:38px;padding:38px 34px;box-shadow:0 36px 90px rgba(3,17,36,.45),inset 0 1px 0 #fff}
+.welcome-box input,.code-input{border-radius:18px!important;padding:15px 17px!important;background:#f6f9fc!important;border:1.5px solid var(--line)!important}
+.login-btn{border-radius:999px;padding:16px;background:linear-gradient(120deg,var(--navy),var(--navy2));box-shadow:0 14px 30px rgba(10,35,66,.32)}
+.teste-aviso{border:none;border-radius:24px;background:linear-gradient(140deg,#fff7dd,#fdf1c8);box-shadow:inset 0 0 0 1.5px rgba(201,162,39,.4);padding:16px;text-align:center}
+.teste-aviso .pin-chip{display:block;margin:10px auto 2px;font-size:17px;font-weight:800;color:var(--navy);background:#fff;border-radius:999px;padding:9px 16px;box-shadow:0 6px 16px rgba(10,35,66,.12);width:fit-content}
+.teste-aviso button{border-radius:999px;padding:12px;background:linear-gradient(120deg,var(--gold),var(--gold2));box-shadow:0 10px 22px rgba(201,162,39,.35)}
+.header{margin:18px 18px 0;border-radius:32px;border-bottom:none;box-shadow:0 22px 48px rgba(10,35,66,.28);background:radial-gradient(420px 220px at 92% 0%,rgba(232,198,90,.45),transparent 60%),linear-gradient(120deg,#061831,var(--navy) 60%,var(--navy2));padding:20px 28px}
+.user-bar{margin:12px 18px 0;border-radius:999px;border:1px solid var(--line);box-shadow:0 10px 26px rgba(10,35,66,.07);padding:10px 22px}
+.user-bar button{border-radius:999px}
+.container{margin-top:20px}
+.section{border:none;border-radius:34px;padding:32px;box-shadow:0 24px 55px rgba(10,35,66,.09)}
+.section>h2{border-bottom:none;padding-bottom:4px}
+.section>h2:after{display:none}
+.summary-cards{gap:18px}
+.summary-card{border:none;border-top:none;border-radius:28px;padding:24px 22px 20px;box-shadow:0 18px 38px rgba(10,35,66,.10);position:relative;overflow:hidden}
+.summary-card:before{content:"";position:absolute;right:-34px;top:-34px;width:104px;height:104px;border-radius:50%;background:rgba(201,162,39,.16)}
+.summary-card.green{background:linear-gradient(140deg,#eaf7f0,#fff)!important}
+.summary-card.red{background:linear-gradient(140deg,#fdeeed,#fff)!important}
+.summary-card.purple{background:linear-gradient(140deg,#fdf3d3,#fff)!important}
+.summary-card.blue{background:linear-gradient(140deg,#e8f0fa,#fff)!important}
+.dashboard-card,.card,.patient-card-item,.user-card,.settings-box,.info-box{border:none;border-radius:28px;box-shadow:0 16px 36px rgba(10,35,66,.08);padding:24px}
+.btn{border-radius:999px;padding:11px 20px;box-shadow:0 8px 18px rgba(10,35,66,.12)}
+.btn-pdf{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.form-group input,.form-group select,.form-group textarea,.patient-search{border-radius:17px;padding:12px 15px;background:#f7fafc;border:1.5px solid var(--line)}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,162,39,.18)}
+table{border-radius:22px;box-shadow:0 12px 28px rgba(10,35,66,.07)}
+th{padding:14px}
+td{padding:13px 14px}
+.tabs{border-bottom:none;gap:8px;flex-wrap:wrap}
+.tab{border-radius:999px;padding:10px 18px;background:#f1f5f9}
+.tab.active{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-bottom:none;box-shadow:0 10px 22px rgba(10,35,66,.25)}
+.modal-content{border-radius:34px;border-top:none;padding:30px}
+.pin-display{border-radius:22px;border:none;background:#f4f8fc;box-shadow:inset 0 0 0 1.5px var(--line)}
+.pin-key{border:none;border-radius:20px;background:#f4f8fc;box-shadow:0 6px 14px rgba(10,35,66,.08)}
+.pin-key:hover{background:#fdf3d3;border-color:transparent}
+.pin-teste-aviso{margin:14px auto 4px;background:linear-gradient(140deg,#fff7dd,#fdf1c8);border-radius:22px;padding:14px 16px;color:#5c4a08;font-size:14px;line-height:1.5;box-shadow:inset 0 0 0 1.5px rgba(201,162,39,.4)}
+.pin-teste-aviso strong{font-size:19px;color:var(--navy);letter-spacing:.12em}
+.pin-teste-aviso button{display:block;width:100%;margin-top:10px;border:0;border-radius:999px;padding:12px;background:linear-gradient(120deg,var(--gold),var(--gold2));color:#231a02;font-weight:800;cursor:pointer;box-shadow:0 10px 22px rgba(201,162,39,.35)}
+#agenda{border-top:none}
+.calendar{gap:10px}
+.calendar-header{border-radius:16px;border-bottom:none;padding:13px 6px}
+.calendar-day{border:none;border-radius:22px;background:#f8fafc;box-shadow:inset 0 0 0 1px var(--line);padding:12px}
+.calendar-day:hover{box-shadow:0 14px 30px rgba(10,35,66,.12),inset 0 0 0 1.5px var(--gold)}
+.appointment{border-radius:999px;padding:7px 11px}
+.week-day{border:none;border-radius:26px;background:#f8fafc;box-shadow:inset 0 0 0 1px var(--line)}
+.week-day-header{border-radius:18px;border-bottom:none}
+.view-toggle button{border:none;background:#eef3f8;box-shadow:none}
+.view-toggle button.active{background:linear-gradient(120deg,var(--navy),var(--navy2));box-shadow:0 10px 22px rgba(10,35,66,.25)}
+.color-legend{border:none;border-radius:22px;background:#f8fafc}
+.footer{margin:0 18px 18px;border-radius:28px;border-top:none}
+@media(min-width:1024px){
+  #mainSystem{padding-left:272px}
+  .nav{left:18px;top:18px;bottom:18px;width:232px;border-radius:36px;padding:126px 16px 24px;background:radial-gradient(300px 220px at 110% 0%,rgba(232,198,90,.4),transparent 60%),linear-gradient(180deg,#061831,var(--navy) 55%,#123a68);box-shadow:0 28px 60px rgba(10,35,66,.32)}
+  .nav button{border-radius:999px;padding:13px 18px}
+  .nav button.active{background:linear-gradient(120deg,rgba(201,162,39,.32),rgba(201,162,39,.14));border-color:rgba(232,198,90,.6);box-shadow:none}
+  .header{margin:18px 22px 0 0}.user-bar{margin:12px 22px 0 0}.footer{margin:0 22px 18px 0}
+  .container{padding:0 22px 0 0}
+}
+@media(max-width:1023px){
+  .nav{left:12px;right:12px;bottom:12px;border-radius:28px;border-top:none;padding:9px;box-shadow:0 22px 48px rgba(6,24,49,.4)}
+  .nav button{border-radius:999px;padding:11px 13px}
+  .nav button.active{background:linear-gradient(120deg,rgba(201,162,39,.4),rgba(201,162,39,.2));box-shadow:none}
+  .header{margin:12px 12px 0;border-radius:28px;padding:17px 20px}
+  .user-bar{margin:10px 12px 0;padding:9px 16px}
+  .section{border-radius:30px;padding:24px 18px}
+  .container{margin-bottom:116px}
+  .modal-content{border-radius:32px 32px 0 0}
+  .footer{margin:0 12px 104px}
+}
+/* SUAVE-REVARA-END */
+
 </style>
 </head>
 <body>
@@ -467,7 +547,7 @@ tbody tr:hover{background:#f6f9fc}
     <button class="login-btn" id="activateBtn" onclick="activateSystem()" style="margin-top:10px">Acessar Sistema</button>
     
     <div class="activation-error" id="activationError"></div>
-    <div class="teste-aviso"><strong>Versão de teste isolada.</strong> Clínica fictícia, sem acesso aos dados da cliente. Use CPF <strong>111.444.777-35</strong> e código <strong>AA123456</strong>.<button type="button" onclick="preencherAcessoTeste()">Preencher acesso de teste</button></div>
+    <div class="teste-aviso"><strong>Versão de teste isolada.</strong> Clínica fictícia, sem acesso aos dados da cliente.<br>CPF <strong>111.444.777-35</strong> · código <strong>AA123456</strong><span class="pin-chip">PIN de teste: 1234</span>Use esse PIN para abrir Dashboard, Financeiro, Fluxo de Caixa e Relatórios.<button type="button" onclick="preencherAcessoTeste()">Preencher acesso de teste</button></div>
     <div class="activation-success" id="activationSuccess">Acesso autorizado! Redirecionando...</div>
     <div id="activationLoading" style="display:none;margin-top:15px"><div class="loading"></div><p style="margin-top:10px;color:#4a5568">Verificando...</p></div>
     
@@ -1239,6 +1319,7 @@ tbody tr:hover{background:#f6f9fc}
         <h3>🔒 Área Protegida</h3>
       </div>
       <p class="pin-info">Digite seu PIN de 4 dígitos para acessar<br>Dashboard, Financeiro, Fluxo de Caixa e Relatórios</p>
+      <div class="pin-teste-aviso">Nesta versão de teste, o PIN é <strong>1234</strong><button type="button" onclick="preencherPinTeste()">Preencher PIN 1234</button></div>
       
       <div class="pin-display" id="pinDisplay">••••</div>
       
@@ -5539,6 +5620,16 @@ document.addEventListener('DOMContentLoaded', function() {
 })();
 </script>
 <!-- PREMIUM-REVARA-JS-END -->
+
+
+
+
+
+<!-- SUAVE-REVARA-JS-START -->
+<script>
+function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document.getElementById('pinError');if(e)e.style.display='none';}
+</script>
+<!-- SUAVE-REVARA-JS-END -->
 
 </body>
 </html>
