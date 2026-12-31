@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ASM Gestão Clínica – REVARA Pro · Teste</title>
+<title>ASM Gestão Clínica – REVARA Pro</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -749,6 +749,7 @@ td{padding:13px 14px}
     <button onclick="showSection('agenda')">📅 Agenda</button>
     <button onclick="showSection('pacientes')">👥 Pacientes</button>
     <button onclick="showSection('financeiro')">💰 Financeiro</button>
+    <button onclick="showSection('carneleao')">🧾 Carnê-Leão</button>
     <button onclick="showSection('fluxo')">📊 Fluxo de Caixa</button>
     <button onclick="showSection('relatorios')">📈 Relatórios</button>
     <button onclick="showSection('configuracoes')">⚙️ Configurações</button>
@@ -1080,39 +1081,7 @@ td{padding:13px 14px}
       <div class="rev-fin" id="revFinPanel"></div>
       <!-- FINANCEIRO-INTUITIVO-PANEL-END -->
 
-      <!-- RECEITA-SAUDE-LOTE-START -->
-      <div class="rev-receita" id="revReceitaSaude">
-        <h3>🧾 Receita Saúde em lote</h3>
-        <p>Um arquivo único com os pagamentos recebidos que você selecionar. O REVARA prepara o CSV oficial do Carnê-Leão; a emissão acontece no e-CAC, com a sua conta gov.br. <strong>Nunca informe sua senha gov.br aqui.</strong></p>
-        <div class="rev-receita-grid">
-          <label>De<input type="date" id="revReceitaFrom" onchange="revReceitaRefresh()"></label>
-          <label>Até<input type="date" id="revReceitaTo" onchange="revReceitaRefresh()"></label>
-          <label>Paciente<select id="revReceitaPatient" onchange="revReceitaRefresh()"><option value="">Todos os pacientes</option></select></label>
-          <label>Ocupação no Carnê-Leão<select id="revReceitaOccupation">
-            <option value="231">231 · Fisioterapeuta</option><option value="225">225 · Médico</option>
-            <option value="226">226 · Odontólogo</option><option value="230">230 · Fonoaudiólogo</option>
-            <option value="232">232 · Terapeuta ocupacional</option><option value="255">255 · Psicólogo</option>
-          </select></label>
-          <label>CPF do profissional<input id="revReceitaProfessionalCpf" inputmode="numeric" placeholder="Somente números" oninput="revReceitaRefresh()"></label>
-          <label>Registro profissional<input id="revReceitaRegistry" placeholder="Ex.: 000000-F" oninput="revReceitaRefresh()"></label>
-        </div>
-        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="revReceitaIncludeEmitted" onchange="revReceitaRefresh()" style="width:auto;margin:0"> Mostrar também os já marcados como emitidos</label>
-        <div id="revReceitaSummary"></div>
-        <div id="revReceitaList"></div>
-        <div class="rev-receita-actions">
-          <button class="rev-receita-primary" onclick="revReceitaDownload()">⬇ Gerar arquivo CSV oficial</button>
-          <button class="rev-receita-clean" onclick="revReceitaMarkEmitted()">✓ Marcar selecionados como emitidos</button>
-          <button class="rev-receita-clean" onclick="revReceitaUnmarkEmitted()">Desmarcar emissão</button>
-        </div>
-        <div class="rev-receita-steps"><strong>Depois de gerar o arquivo</strong><ol>
-          <li>Entre no Portal e-CAC com sua conta gov.br prata ou ouro e abra o Carnê-Leão Web.</li>
-          <li>Confira se sua ocupação e registro profissional estão cadastrados no Carnê-Leão.</li>
-          <li>Vá em <strong>Escrituração → Importar Escrituração</strong>, selecione o CSV e clique em <strong>Analisar Arquivo</strong>.</li>
-          <li>Corrija qualquer erro apontado. Sem erros, clique em <strong>Importar</strong>: os recibos do Receita Saúde são emitidos e numerados.</li>
-          <li>Volte ao REVARA e marque os pagamentos selecionados como emitidos para não importar de novo.</li>
-        </ol><a href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/pagamento/carne-leao/manual/formato-arquivo" target="_blank" rel="noopener">Conferir o formato oficial na Receita Federal</a></div>
-      </div>
-      <!-- RECEITA-SAUDE-LOTE-END -->
+
       <div style="margin-bottom:15px;display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn btn-whatsapp" onclick="sendSelectedPendingWhatsApp()" id="btnCobrarSelecionados" style="display:none">📱 Cobrar Selecionados (<span id="selectedCount">0</span>)</button>
         <button class="btn btn-primary" onclick="selectAllPending()">✓ Selecionar Todos Pendentes</button>
@@ -1135,6 +1104,50 @@ td{padding:13px 14px}
       </table>
     </div>
     
+
+    <!-- CARNE-LEAO -->
+    <div id="carneleao" class="section">
+      <h2>🧾 Carnê-Leão</h2>
+      <!-- RECEITA-SAUDE-LOTE-START -->
+      <div class="rev-receita" id="revReceitaSaude">
+        <h3>🧾 Carnê-Leão · Receita Saúde</h3>
+        <p><strong>Começa zerado: nenhum atendimento vem pré-marcado.</strong> Clique somente nos atendimentos dos pacientes que pediram recibo. O arquivo sai só com os que você selecionar — por exemplo, se só três pacientes pediram, selecione só os deles. O período já abre a partir de 2027; atendimentos de 2026 ou anteriores só aparecem se você mudar o período de propósito e marcar um por um.</p>
+        <p>Um arquivo único com os pagamentos recebidos que você selecionar. O REVARA prepara o CSV oficial do Carnê-Leão; a emissão acontece no e-CAC, com a sua conta gov.br. <strong>Nunca informe sua senha gov.br aqui.</strong></p>
+        <div class="rev-receita-grid">
+          <label>De<input type="date" id="revReceitaFrom" value="2027-01-01" onchange="revReceitaRefresh()"></label>
+          <label>Até<input type="date" id="revReceitaTo" value="2027-12-31" onchange="revReceitaRefresh()"></label>
+          <label>Paciente<select id="revReceitaPatient" onchange="revReceitaRefresh()"><option value="">Todos os pacientes</option></select></label>
+          <label>Ocupação no Carnê-Leão<select id="revReceitaOccupation">
+            <option value="231">231 · Fisioterapeuta</option><option value="225">225 · Médico</option>
+            <option value="226">226 · Odontólogo</option><option value="230">230 · Fonoaudiólogo</option>
+            <option value="232">232 · Terapeuta ocupacional</option><option value="255">255 · Psicólogo</option>
+          </select></label>
+          <label>CPF do profissional<input id="revReceitaProfessionalCpf" inputmode="numeric" placeholder="Somente números" oninput="revReceitaRefresh()"></label>
+          <label>Registro profissional<input id="revReceitaRegistry" placeholder="Ex.: 000000-F" oninput="revReceitaRefresh()"></label>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="revReceitaIncludeEmitted" onchange="revReceitaRefresh()" style="width:auto;margin:0"> Mostrar também os já marcados como emitidos</label>
+        <div id="revReceitaSummary"></div>
+        <div id="revReceitaList"></div>
+        <div class="rev-receita-actions">
+          <button class="rev-receita-primary" onclick="revReceitaDownload()">⬇ Gerar arquivo CSV oficial</button>
+          <button class="rev-receita-clean" onclick="revReceitaMarkEmitted()">✓ Marcar selecionados como emitidos</button>
+          <button class="rev-receita-clean" onclick="revReceitaUnmarkEmitted()">Desmarcar emissão</button>
+          <button class="rev-receita-clean" onclick="revReceitaClearSelection()">Limpar seleção</button>
+        </div>
+        <div class="rev-receita-steps"><strong>Passo a passo de como usar</strong><ol>
+          <li>Confira o período (já abre em 2027) e, se quiser, escolha um paciente.</li>
+          <li>Marque <strong>somente</strong> os atendimentos de quem pediu recibo. Nada vem marcado.</li>
+          <li>Confira o CPF de quem pagou e a data do pagamento em cada linha selecionada.</li>
+          <li>Clique em <strong>Gerar arquivo CSV oficial</strong> — ele leva só os selecionados.</li>
+          <li>Entre no Portal e-CAC com sua conta gov.br prata ou ouro e abra o Carnê-Leão Web.</li>
+          <li>Confira se sua ocupação e registro profissional estão cadastrados no Carnê-Leão.</li>
+          <li>Vá em <strong>Escrituração → Importar Escrituração</strong>, selecione o CSV e clique em <strong>Analisar Arquivo</strong>.</li>
+          <li>Corrija qualquer erro apontado. Sem erros, clique em <strong>Importar</strong>: os recibos do Receita Saúde são emitidos e numerados.</li>
+          <li>Volte ao REVARA e marque os pagamentos selecionados como emitidos para não importar de novo.</li>
+        </ol><a href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/pagamento/carne-leao/manual/formato-arquivo" target="_blank" rel="noopener">Conferir o formato oficial na Receita Federal</a></div>
+      </div>
+      <!-- RECEITA-SAUDE-LOTE-END -->
+    </div>
     <!-- FLUXO DE CAIXA -->
     <div id="fluxo" class="section">
       <h2>📊 Meu Fluxo de Caixa</h2>
@@ -1484,7 +1497,7 @@ td{padding:13px 14px}
       
       <!-- MELHORIAS-EXAMES-START -->
       <div id="patientTabExames" class="patient-modal-content">
-        <div class="exam-drop"><h3 style="margin:0 0 8px">Exames e laudos do paciente</h3><p style="color:#66788c">Imagem, foto do exame ou PDF de ressonância, tomografia e laudos. Nesta etapa, o arquivo fica neste aparelho; a sincronização em nuvem entra após a prova do Storage.</p><label class="btn btn-primary" for="patientExamInput" style="display:inline-block;cursor:pointer">Anexar do celular</label><input type="file" id="patientExamInput" accept="image/*,application/pdf" multiple style="display:none" onchange="addPatientExams(event)"><p style="font-size:12px;color:#66788c;margin-top:10px">Teste isolado: guardado neste navegador, sem tocar produção. Na versão real, arquivo vai ao Firebase Storage e só metadados ao banco.</p></div>
+        <div class="exam-drop"><h3 style="margin:0 0 8px">Exames e laudos do paciente</h3><p style="color:#66788c">Imagem, foto do exame ou PDF de ressonância, tomografia e laudos. Nesta etapa, o arquivo fica neste aparelho; a sincronização em nuvem entra após a prova do Storage.</p><label class="btn btn-primary" for="patientExamInput" style="display:inline-block;cursor:pointer">Anexar do celular</label><input type="file" id="patientExamInput" accept="image/*,application/pdf" multiple style="display:none" onchange="addPatientExams(event)"><p style="font-size:12px;color:#66788c;margin-top:10px">Guardado neste aparelho. A sincronização em nuvem entra após a prova do Storage.</p></div>
         <div id="patientExamsList"></div>
       </div>
       <!-- MELHORIAS-EXAMES-END -->
@@ -2004,7 +2017,7 @@ function applyRoleRestrictions() {
   if (currentUserRole === 'secretaria') {
     navButtons.forEach(btn => {
       const onclick = btn.getAttribute('onclick');
-      if (onclick && (onclick.includes('financeiro') || onclick.includes('fluxo') || onclick.includes('relatorios') || onclick.includes('dashboard'))) {
+      if (onclick && (onclick.includes('financeiro') || onclick.includes('carneleao') || onclick.includes('fluxo') || onclick.includes('relatorios') || onclick.includes('dashboard'))) {
         btn.style.display = 'none';
       }
     });
@@ -2663,7 +2676,7 @@ function isPinVerificationValid() {
 function requiresPinVerification(section) {
   if (currentUserRole === 'secretaria') return false;
   
-  const protectedAreas = ['dashboard', 'financeiro', 'fluxo', 'relatorios'];
+  const protectedAreas = ['dashboard', 'financeiro', 'carneleao', 'fluxo', 'relatorios'];
   return protectedAreas.includes(section);
 }
 
@@ -2675,7 +2688,7 @@ function showSection(section) {
   }
   
   if (currentUserRole === 'secretaria') {
-    if (section === 'financeiro' || section === 'fluxo' || section === 'relatorios' || section === 'dashboard') {
+    if (section === 'financeiro' || section === 'carneleao' || section === 'fluxo' || section === 'relatorios' || section === 'dashboard') {
       alert('Acesso restrito. Secretária não tem permissão para acessar esta área.');
       return;
     }
@@ -5827,7 +5840,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <!-- SUAVE-REVARA-JS-START -->
 <script>
-function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document.getElementById('pinError');if(e)e.style.display='none';}
 </script>
 <!-- SUAVE-REVARA-JS-END -->
 
@@ -6433,19 +6445,22 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
  function selected(){return rows().filter(a=>document.querySelector('.rev-receita-check[data-id="'+CSS.escape(String(a.id))+'"]')?.checked);}
  window.revReceitaRefresh=function(){
    const box=$('revReceitaList'),sum=$('revReceitaSummary');if(!box||!sum)return;
+   const previouslySelected=new Set([...document.querySelectorAll('.rev-receita-check:checked')].map(x=>String(x.dataset.id)));
+   if(!$('revReceitaFrom').value)$('revReceitaFrom').value='2027-01-01';
+   if(!$('revReceitaTo').value)$('revReceitaTo').value='2027-12-31';
    const sel=$('revReceitaPatient');const current=sel.value;
    sel.innerHTML='<option value="">Todos os pacientes</option>'+[...(patients||[])].sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt-BR')).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
    sel.value=current;
    if(!$('revReceitaProfessionalCpf').value)$('revReceitaProfessionalCpf').value=digits((config||{}).cpf||currentUserCPF);
    if(!$('revReceitaRegistry').value)$('revReceitaRegistry').value=(config||{}).registry||'';
    if(!$('revReceitaOccupation').dataset.touched)$('revReceitaOccupation').value=occupation();
-   const list=rows(),bad=list.filter(a=>issues(a).length),total=list.reduce((n,a)=>n+(parseFloat(a.value||0)||0),0);
+   const list=rows(),bad=list.filter(a=>issues(a).length),total=list.reduce((n,a)=>n+(parseFloat(a.value||0)||0),0),selList=list.filter(a=>previouslySelected.has(String(a.id))&&!issues(a).length),selTotal=selList.reduce((n,a)=>n+(parseFloat(a.value||0)||0),0);
    const profOk=validCpf($('revReceitaProfessionalCpf').value);
-   sum.innerHTML='<div class="rev-receita-alert '+(bad.length||!profOk?'':'rev-receita-ok')+'"><strong>'+list.length+' pagamento(s) recebido(s) · '+money(total)+'</strong>'
+   sum.innerHTML='<div class="rev-receita-alert '+(bad.length||!profOk?'':'rev-receita-ok')+'"><strong>'+selList.length+' selecionado(s) para recibo · '+money(selTotal)+'</strong><br>'+list.length+' pagamento(s) recebido(s) no período · '+money(total)+' — nada vem pré-marcado; marque só quem pediu recibo.'
      +(bad.length?'<br>⚠️ '+bad.length+' com pendência de CPF/valor/data. Corrija antes de gerar; eles não entram no arquivo.':'<br>✓ CPFs dos pagamentos conferidos.')
      +(!profOk?'<br>⚠️ Informe um CPF válido do profissional, o mesmo usado no Carnê-Leão.':'')+'</div>';
    box.innerHTML=list.length?list.map(a=>{const p=patientOf(a),err=issues(a);return '<div class="rev-receita-row">'
-     +'<input type="checkbox" class="rev-receita-check" data-id="'+esc(a.id)+'" '+(err.length?'disabled':'checked')+' aria-label="Selecionar pagamento">'
+     +'<input type="checkbox" class="rev-receita-check" data-id="'+esc(a.id)+'" '+(err.length?'disabled':(previouslySelected.has(String(a.id))?'checked':''))+' onchange="revReceitaRefresh()"'+' aria-label="Selecionar pagamento">'
      +'<div><strong>'+esc(p.name||a.patientName||'Paciente')+'</strong><br><small>'+esc(a.typeName||a.type||'Atendimento')+' em '+esc(String(a.date||'').split('-').reverse().join('/'))+'</small>'
      +(a.receitaSaudeEmittedAt?'<br><span class="done">✓ Receita Saúde emitido'+(a.receitaSaudeReceiptNumber?' · nº '+esc(a.receitaSaudeReceiptNumber):'')+'</span>':'')
      +(err.length?'<br><span class="warn">⚠️ '+esc(err.join('; '))+'</span>':'')+'</div>'
@@ -6465,10 +6480,11 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
    return [d,'R01.001.001',$('revReceitaOccupation').value,(parseFloat(a.value)||0).toFixed(2).replace('.',','),'',desc,'PF',payerCpf(a,p),beneficiaryCpf(p),'','','','', 'S',digits($('revReceitaProfessionalCpf').value),String($('revReceitaRegistry').value||'').replace(/[;\r\n]/g,' ').slice(0,15)].join(';');
  }
  window.revReceitaBuildCsv=function(){return selected().filter(a=>!issues(a).length).map(csvLine).join('\r\n')+'\r\n';};
+ window.revReceitaClearSelection=function(){document.querySelectorAll('.rev-receita-check:checked').forEach(x=>x.checked=false);revReceitaRefresh();};
  window.revReceitaDownload=function(){
    const list=selected().filter(a=>!issues(a).length);
    if(!validCpf($('revReceitaProfessionalCpf').value)){alert('Informe o CPF válido do profissional, o mesmo usado para acessar o Carnê-Leão.');return;}
-   if(!list.length){alert('Selecione pelo menos um pagamento recebido sem pendência de CPF.');return;}
+   if(!list.length){alert('Nenhum atendimento selecionado. Marque somente os pacientes que pediram recibo.');return;}
    const years=[...new Set(list.map(a=>payDate(a).slice(0,4)))];
    if(years.length!==1){alert('O arquivo oficial aceita pagamentos de um único ano. Ajuste o período para '+years.join(' ou ')+'.');return;}
    if(list.length>1000){alert('O arquivo oficial aceita até 1.000 recibos. Reduza o período ou selecione um paciente.');return;}
@@ -6493,10 +6509,10 @@ function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document
    list.forEach(a=>{delete a.receitaSaudeEmittedAt;delete a.receitaSaudeReceiptNumber;});await save();
  };
  const oldShow=window.showSection;
- if(typeof oldShow==='function'&&!oldShow._revReceita){const wrapped=function(section){oldShow(section);if(section==='financeiro')setTimeout(revReceitaRefresh,250);};wrapped._revReceita=true;window.showSection=wrapped;}
+ if(typeof oldShow==='function'&&!oldShow._revReceita){const wrapped=function(section){oldShow(section);if(section==='carneleao')setTimeout(revReceitaRefresh,250);};wrapped._revReceita=true;window.showSection=wrapped;}
  document.addEventListener('DOMContentLoaded',()=>setTimeout(revReceitaRefresh,900));
- setInterval(()=>{if(document.getElementById('financeiro')?.classList.contains('active')&&!document.getElementById('revReceitaList')?.children.length)revReceitaRefresh();},2500);
+ setInterval(()=>{if(document.getElementById('carneleao')?.classList.contains('active')&&!document.getElementById('revReceitaList')?.children.length)revReceitaRefresh();},2500);
 })();
 </script>
-<script>window.REVARA_BUILD="2026-12-31-identidade-clinica-7";</script></body>
+<script>window.REVARA_BUILD="2026-12-31-carne-leao-aba-8";</script></body>
 </html>
