@@ -519,6 +519,32 @@ td{padding:13px 14px}
 }
 /* SUAVE-REVARA-END */
 
+
+
+
+
+
+
+
+/* MELHORIAS-REVARA-START */
+#agenda .btn,#agenda .view-toggle button,.appointment button{background:#fff!important;color:var(--navy)!important;border:1.5px solid var(--gold)!important;box-shadow:0 5px 14px rgba(10,35,66,.08)!important;transition:.18s}
+#agenda .btn:hover,#agenda .btn:focus-visible,#agenda .view-toggle button:hover{background:#f7ecd0!important;color:var(--navy)!important;transform:translateY(-1px)}
+#agenda .btn:active,#agenda .btn-primary:active,#agenda .btn-pdf:active,#agenda .btn-excel:active{background:var(--navy)!important;color:#fff!important}
+#agenda .btn-success:active{background:#1f7a4d!important;color:#fff!important}
+#agenda .btn-danger:active{background:#b42318!important;color:#fff!important}
+#agenda .view-toggle button.active{background:var(--navy)!important;color:#fff!important;border-color:var(--gold)!important}
+.clinic-logo-preview{width:96px;height:96px;border-radius:28px;border:1.5px solid var(--gold);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--navy);font-family:Georgia,serif;font-weight:700}
+.clinic-logo-preview img{width:100%;height:100%;object-fit:contain}
+.exam-drop{border:2px dashed rgba(201,162,39,.75);border-radius:26px;padding:24px;text-align:center;background:linear-gradient(145deg,#fffdf4,#f7fafc);color:var(--navy)}
+.exam-item{display:flex;gap:14px;align-items:center;background:#fff;border-radius:22px;padding:14px;margin-top:12px;box-shadow:0 10px 24px rgba(10,35,66,.08)}
+.exam-thumb{width:62px;height:62px;border-radius:18px;object-fit:cover;background:#eef3f8;display:flex;align-items:center;justify-content:center;color:var(--navy);font-weight:800;flex:0 0 auto;overflow:hidden}
+.exam-thumb img{width:100%;height:100%;object-fit:cover}.exam-meta{flex:1;min-width:0}.exam-meta strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.exam-meta small{color:#66788c}
+.exam-actions{display:flex;gap:8px;flex-wrap:wrap}.exam-actions button{border:1.5px solid var(--gold);background:#fff;color:var(--navy);border-radius:999px;padding:8px 13px;font-weight:700;cursor:pointer}.exam-actions button:active{background:var(--navy);color:#fff}.exam-actions .exam-del:active{background:#b42318}
+#configClinica .settings-box>.form-group:first-of-type{display:none}
+.patient-modal-tabs{flex-wrap:wrap}.patient-modal-tab{min-width:105px;flex:1}
+@media(max-width:640px){.exam-item{align-items:flex-start}.exam-actions{flex-direction:column}}
+/* MELHORIAS-REVARA-END */
+
 </style>
 </head>
 <body>
@@ -531,7 +557,7 @@ td{padding:13px 14px}
       <div class="asm-logo-circle">
         <span class="asm-logo-text">ASM</span>
       </div>
-      <div class="asm-logo-subtitle">Gestão Clínica – REVARA Pro</div>
+      <div class="asm-logo-subtitle" id="loginClinicName">Clínica Fictícia REVARA</div><div style="color:#66788c;font-weight:700;letter-spacing:.12em;font-size:12px;margin-top:4px">REVARA PRO</div>
     </div>
     
     <div class="form-group" style="text-align:left;margin-top:30px">
@@ -599,7 +625,7 @@ td{padding:13px 14px}
         <span class="asm-logo-text" style="font-size:18px">ASM</span>
       </div>
       <div style="text-align:left">
-        <h1 style="margin:0;font-size:24px">Gestão Clínica – REVARA Pro</h1>
+        <h1 id="clinicMainName" style="margin:0;font-size:24px">Clínica Fictícia REVARA</h1>
         <p id="headerSubtitle" style="margin:0;font-size:14px;opacity:0.9">Sistema de Gestão para Profissionais da Saúde</p>
       </div>
     </div>
@@ -815,6 +841,12 @@ td{padding:13px 14px}
             <label>Nome da Clínica</label>
             <input type="text" id="configClinic" placeholder="ASM Saúde">
           </div>
+          
+          
+          <!-- MELHORIAS-CLINICA-START -->
+          <div class="form-group"><label>Nome principal da clínica</label><input type="text" id="configClinicMain" placeholder="Nome que aparece no topo"></div>
+          <div class="form-group"><label>Logo própria da clínica</label><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="clinic-logo-preview" id="clinicLogoPreview">Logo</div><div><label class="btn btn-primary" for="clinicLogoInput" style="display:inline-block;cursor:pointer">Escolher logo do celular</label><input type="file" id="clinicLogoInput" accept="image/*" style="display:none" onchange="previewClinicLogo(event)"><button type="button" class="btn" onclick="removeClinicLogo()">Remover logo</button><p style="font-size:12px;color:#66788c;margin-top:8px">Aparece no login, no topo e nos PDFs. No teste fica guardada neste navegador/clínica fictícia.</p></div></div></div>
+          <!-- MELHORIAS-CLINICA-END -->
           <button class="btn btn-primary" onclick="saveClinicConfig()">💾 Salvar</button>
         </div>
         <div style="margin-top:30px;padding:20px;background:#f7fafc;border-radius:8px">
@@ -1174,6 +1206,9 @@ td{padding:13px 14px}
           <span class="icon">📋</span>
           <span class="title">Evolução</span>
         </div>
+        
+        
+        <!-- MELHORIAS-EXAMES-TAB-START --><div class="patient-modal-tab" onclick="showPatientModalTab('exames')" id="tabBtnExames"><span class="icon">🩻</span><span class="title">Exames</span></div><!-- MELHORIAS-EXAMES-TAB-END -->
         <div class="patient-modal-tab" onclick="showPatientModalTab('relatorio')" id="tabBtnRelatorio">
           <span class="icon">📄</span>
           <span class="title">Relatório</span>
@@ -1253,6 +1288,14 @@ td{padding:13px 14px}
         <div id="evolutionsList" class="evolution-list"></div>
       </div>
       
+      
+      
+      <!-- MELHORIAS-EXAMES-START -->
+      <div id="patientTabExames" class="patient-modal-content">
+        <div class="exam-drop"><h3 style="margin:0 0 8px">Exames e laudos do paciente</h3><p style="color:#66788c">Imagem, foto do exame ou PDF de ressonância, tomografia e laudos.</p><label class="btn btn-primary" for="patientExamInput" style="display:inline-block;cursor:pointer">Anexar do celular</label><input type="file" id="patientExamInput" accept="image/*,application/pdf" multiple style="display:none" onchange="addPatientExams(event)"><p style="font-size:12px;color:#66788c;margin-top:10px">Teste isolado: guardado neste navegador, sem tocar produção. Na versão real, arquivo vai ao Firebase Storage e só metadados ao banco.</p></div>
+        <div id="patientExamsList"></div>
+      </div>
+      <!-- MELHORIAS-EXAMES-END -->
       <div id="patientTabRelatorio" class="patient-modal-content">
         <div class="form-group">
           <label>Mês/Ano do Relatório</label>
@@ -5630,6 +5673,50 @@ document.addEventListener('DOMContentLoaded', function() {
 function preencherPinTeste(){currentPin='1234';updatePinDisplay();var e=document.getElementById('pinError');if(e)e.style.display='none';}
 </script>
 <!-- SUAVE-REVARA-JS-END -->
+
+
+
+
+
+
+
+
+<!-- MELHORIAS-REVARA-JS-START -->
+<script>
+(function(){
+ let pendingLogo=null;
+ function clinicName(){return (typeof clinicConfig!=='undefined'&&clinicConfig.clinicName)||localStorage.getItem('asm_teste_clinic_name')||'Clínica Fictícia REVARA';}
+ function clinicLogo(){return (typeof clinicConfig!=='undefined'&&clinicConfig.logoDataUrl)||localStorage.getItem('asm_teste_clinic_logo')||'';}
+ window.applyClinicIdentity=function(){
+  const name=clinicName(),logo=clinicLogo();
+  ['clinicMainName','loginClinicName'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=name;});
+  const inp=document.getElementById('configClinicMain');if(inp&&document.activeElement!==inp)inp.value=name;
+  const old=document.getElementById('configClinic');if(old&&document.activeElement!==old)old.value=name;
+  const prev=document.getElementById('clinicLogoPreview');if(prev)prev.innerHTML=logo?'<img alt="Logo da clínica" src="'+logo+'">':'Logo';
+  if(logo)document.querySelectorAll('.asm-logo-circle').forEach(el=>{el.innerHTML='<img alt="Logo da clínica" src="'+logo+'">';});
+  const sub=document.getElementById('headerSubtitle');if(sub){const prof=(typeof config!=='undefined'&&config.name)?' · '+config.name:'';sub.textContent='REVARA Pro'+prof;}
+ };
+ window.previewClinicLogo=function(ev){const file=ev.target.files[0];if(!file)return;const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const c=document.createElement('canvas');const scale=Math.min(1,512/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);pendingLogo=c.toDataURL('image/png');URL.revokeObjectURL(url);const p=document.getElementById('clinicLogoPreview');if(p)p.innerHTML='<img alt="Logo da clínica" src="'+pendingLogo+'">';};img.src=url;};
+ window.removeClinicLogo=function(){pendingLogo='';const p=document.getElementById('clinicLogoPreview');if(p)p.textContent='Logo';};
+ const oldSaveClinic=window.saveClinicConfig;
+ window.saveClinicConfig=async function(){const name=(document.getElementById('configClinicMain').value||'').trim()||'Clínica Fictícia REVARA';document.getElementById('configClinic').value=name;clinicConfig.clinicName=name;config.clinic=name;localStorage.setItem('asm_teste_clinic_name',name);if(pendingLogo!==null){clinicConfig.logoDataUrl=pendingLogo;if(pendingLogo)localStorage.setItem('asm_teste_clinic_logo',pendingLogo);else localStorage.removeItem('asm_teste_clinic_logo');pendingLogo=null;}await saveDataToFirebase();applyClinicIdentity();alert('Nome e logo da clínica salvos!');};
+ const oldUpdateHeader=window.updateHeader;window.updateHeader=function(){if(oldUpdateHeader)oldUpdateHeader();applyClinicIdentity();};
+ const oldLoadConfig=window.loadConfig;window.loadConfig=function(){if(oldLoadConfig)oldLoadConfig();applyClinicIdentity();};
+ // Logo/nome nos PDFs gerados pelo jsPDF
+ function patchPDF(){try{const J=window.jspdf&&window.jspdf.jsPDF;if(!J||J.prototype.__revaraPatched)return;const oldSave=J.prototype.save;J.prototype.save=function(){try{const logo=clinicLogo();if(logo)this.addImage(logo,'PNG',178,8,22,22);this.setFontSize(8);this.setTextColor(10,35,66);this.text(clinicName()+' · REVARA Pro',14,287);}catch(e){}return oldSave.apply(this,arguments);};J.prototype.__revaraPatched=true;}catch(e){}}
+ setInterval(patchPDF,1000);patchPDF();
+ // Exames locais isolados (IndexedDB)
+ function db(){return new Promise((res,rej)=>{const r=indexedDB.open('asm-revara-teste-exames',1);r.onupgradeneeded=()=>r.result.createObjectStore('exames',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+ async function tx(mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('exames',mode);const req=fn(t.objectStore('exames'));req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error);});}
+ window.addPatientExams=async function(ev){if(!currentPatientId){alert('Salve o paciente primeiro, depois anexe o exame.');return;}for(const file of ev.target.files){if(file.size>25*1024*1024){alert(file.name+' passou de 25 MB.');continue;}await tx('readwrite',s=>s.put({id:'exam_'+Date.now()+'_'+Math.random().toString(16).slice(2),patientId:currentPatientId,name:file.name,type:file.type,size:file.size,createdAt:new Date().toISOString(),blob:file}));}ev.target.value='';renderPatientExams();};
+ window.renderPatientExams=async function(){const box=document.getElementById('patientExamsList');if(!box)return;if(!currentPatientId){box.innerHTML='<p style="text-align:center;color:#66788c;padding:18px">Salve o paciente para anexar exames.</p>';return;}const all=await tx('readonly',s=>s.getAll());const list=all.filter(x=>x.patientId===currentPatientId).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));box.innerHTML=list.length?list.map(x=>{const url=URL.createObjectURL(x.blob);const thumb=x.type.startsWith('image/')?'<img src="'+url+'">':'PDF';return '<div class="exam-item"><div class="exam-thumb">'+thumb+'</div><div class="exam-meta"><strong>'+x.name.replace(/</g,'&lt;')+'</strong><small>'+new Date(x.createdAt).toLocaleString('pt-BR')+' · '+(x.size/1024).toFixed(0)+' KB</small></div><div class="exam-actions"><button onclick="openPatientExam(\''+x.id+'\')">Abrir</button><button class="exam-del" onclick="deletePatientExam(\''+x.id+'\')">Excluir</button></div></div>';}).join(''):'<p style="text-align:center;color:#66788c;padding:18px">Nenhum exame anexado ainda.</p>';};
+ window.openPatientExam=async function(id){const x=await tx('readonly',s=>s.get(id));if(x)window.open(URL.createObjectURL(x.blob),'_blank');};
+ window.deletePatientExam=async function(id){if(confirm('Excluir este exame do teste?')){await tx('readwrite',s=>s.delete(id));renderPatientExams();}};
+ const oldShowTab=window.showPatientModalTab;window.showPatientModalTab=function(tab){oldShowTab(tab);if(tab==='exames')renderPatientExams();};
+ document.addEventListener('DOMContentLoaded',applyClinicIdentity);setTimeout(applyClinicIdentity,500);setInterval(applyClinicIdentity,2500);
+})();
+</script>
+<!-- MELHORIAS-REVARA-JS-END -->
 
 </body>
 </html>
