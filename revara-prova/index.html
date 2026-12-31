@@ -6892,7 +6892,7 @@ document.addEventListener('DOMContentLoaded', function() {
     conflict:conflictFor(patient.id,a.userId||currentUserId,targetDate,nt,a.id)};})};
  }
 
- /* REVARA_FALAR_AGENDA_EXCLUIR_MASSA_V1 — paciente/ano/mes/todos, previa + EXCLUIR */
+ /* REVARA_FALAR_AGENDA_EXCLUIR_MASSA_V1 — paciente/ano/mes/todos, previa + botoes de confirmacao */
  function spokenYear(t){
   const units={zero:0,um:1,dois:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90};
   const m=t.match(/\bdois mil(?: e (vinte|trinta)(?: e (um|dois|tres|quatro|cinco|seis|sete|oito|nove))?)?\b/);
@@ -6970,7 +6970,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const titles={create:'Confira antes de marcar',delete:'Confira antes de excluir',move:'Confira antes de mudar',encaixe:'Confira o encaixe'};
   const summaries={
    create:'<strong>'+esc(parsed.patient.name)+'</strong> · toda '+weekdayNames[parsed.weekday]+' às <strong>'+parsed.time+'</strong> · <strong>'+parsed.weeks+' semana(s)</strong>'+(parsed.value?' · R$ '+parsed.value.toFixed(2).replace('.',','):''),
-   delete:'Excluir <strong>'+parsed.dates.length+' agendamento(s) '+esc(parsed.scopeLabel||('de '+parsed.patient.name))+'</strong>. Confira a lista: só exclui os marcados, depois da confirmação forte.',
+   delete:'Excluir <strong>'+parsed.dates.length+' agendamento(s) '+esc(parsed.scopeLabel||('de '+parsed.patient.name))+'</strong>. Confira a lista: só exclui os marcados, depois de apertar os botões de confirmação.',
    move:'Mudar atendimento(s) de <strong>'+esc(parsed.patient.name)+'</strong>. Só muda os que ficarem marcados, depois da confirmação.',
    encaixe:'Encaixar <strong>'+esc(parsed.patient.name)+'</strong> em <strong>'+formatDate(parsed.dates[0].date)+' às '+parsed.dates[0].time+'</strong>'+(parsed.value?' · R$ '+parsed.value.toFixed(2).replace('.',','):'')+'.'};
   const buttons={create:'✅ Confirmar e marcar selecionadas',delete:'🗑️ Confirmar e excluir selecionados',move:'🔁 Confirmar e mudar selecionados',encaixe:'📌 Confirmar encaixe'};
@@ -6988,7 +6988,7 @@ document.addEventListener('DOMContentLoaded', function() {
    <div style="max-height:46vh;overflow:auto;padding-right:2px">${parsed.dates.map((d,i)=>`<label style="display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid ${d.conflict?'#f2c879':'#e6edf4'};border-radius:16px;padding:12px;margin-top:9px">
      <input type="checkbox" class="rev-voice-date" data-i="${i}" ${(d.conflict&&act!=='encaixe')?'':'checked'} style="width:22px;height:22px">
      <span>${rowMain(d)}</span></label>`).join('')}</div>
-   ${parsed.strong?`<div style="background:#fff5f4;border:1.5px solid #f3d2cf;border-radius:16px;padding:14px;margin-top:14px"><label style="font-weight:800;color:#b42318">Confirmação forte: digite EXCLUIR para liberar</label><input id="revVoiceStrong" autocomplete="off" autocapitalize="characters" placeholder="EXCLUIR" style="width:100%;box-sizing:border-box;margin-top:9px;padding:14px;border-radius:14px;border:1.5px solid #e6b8b3;font-size:18px;font-weight:800;letter-spacing:.08em" oninput="document.getElementById('revVoiceConfirmBtn').disabled=this.value.trim().toUpperCase()!=='EXCLUIR'"></div>`:''}
+   ${parsed.strong?`<div style="background:#fff5f4;border:1.5px solid #f3d2cf;border-radius:16px;padding:14px;margin-top:14px"><div style="font-weight:800;color:#b42318">Confirmação: aperte o botão abaixo para liberar a exclusão</div><button type="button" id="revVoiceUnlockBtn" class="btn btn-danger" style="width:100%;margin-top:12px;padding:15px" onclick="this.dataset.unlocked='1';this.disabled=true;this.textContent='Exclusão liberada ✓';document.getElementById('revVoiceConfirmBtn').disabled=false">Liberar exclusão</button></div>`:''}
    <button id="revVoiceConfirmBtn" ${parsed.strong?'disabled':''} class="btn ${act==='delete'?'btn-danger':'btn-success'}" style="width:100%;margin-top:16px;padding:15px" onclick="revVoiceConfirm()">${buttons[act]}</button>
    <p style="font-size:13px;color:#718096;text-align:center">Só faz depois deste toque. Desmarque o que não quiser.</p></div>`;
  };
@@ -6997,7 +6997,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const act=parsed.action||'create';
   const chosen=[...document.querySelectorAll('.rev-voice-date:checked')].map(x=>parsed.dates[+x.dataset.i]);
   if(!chosen.length){alert('Nada selecionado. Marque pelo menos um ou feche sem fazer.');return;}
-  if(parsed.strong){const strong=document.getElementById('revVoiceStrong');if(!strong||strong.value.trim().toUpperCase()!=='EXCLUIR'){alert('Para excluir em massa, digite EXCLUIR na confirmação forte. Nada foi excluído.');return;}}
+  if(parsed.strong){const unlock=document.getElementById('revVoiceUnlockBtn');if(!unlock||unlock.dataset.unlocked!=='1'){alert('Aperte o botão Liberar exclusão para confirmar. Nada foi excluído.');return;}}
   const asks={
    create:'Marcar '+chosen.length+' atendimento(s) de '+parsed.patient.name+' às '+parsed.time+'?',
    delete:'Excluir de vez '+chosen.length+' agendamento(s) '+(parsed.scopeLabel||('de '+parsed.patient.name))+'? Não tem desfazer.',
@@ -8565,6 +8565,7 @@ tbody tr:hover{background:#f7f9fd}
 #appointmentModal #btnDeleteAppt:hover{background:#fdecea!important;color:#b42318!important}
 @media(max-width:520px){#appointmentModal .whatsapp-actions,#appointmentModal .rev-appt-actions{grid-template-columns:1fr 1fr}}
 </style>
-<!-- build 2026-12-31-falar-agenda-excluir-massa-38 -->
+<!-- REVARA_EXCLUIR_MASSA_SO_BOTOES_V1 -->
+<!-- build 2026-12-31-excluir-massa-so-botoes-39 -->
 </body>
 </html>
