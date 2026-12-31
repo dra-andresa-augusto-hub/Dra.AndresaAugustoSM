@@ -1525,6 +1525,7 @@ td{padding:13px 14px}
       
       <div class="modal-footer-actions">
         <button class="btn-delete-patient" id="btnDeletePatient" onclick="deletePatient()" style="display:none">🗑 Excluir Paciente</button>
+        <button class="btn" id="btnArchivePatient" onclick="toggleArchiveCurrentPatient()" style="display:none;background:#eef2f7;color:#173a5e;border:1.5px solid #d7e1ec">🗂️ Arquivar</button>
         <button class="btn-save-patient" onclick="savePatient()">💾 Salvar Paciente</button>
       </div>
     </div>
@@ -2900,7 +2901,7 @@ async function deletePatientFromList(patientId) {
     loadRecurrenceSelect();
     loadCancelRecurrenceSelect();
     checkBirthdays();
-    loadReportPatientFilter(); // NOVO: Atualiza filtro de paciente
+    if(typeof loadReportPatientFilter==='function')loadReportPatientFilter();
   } catch (error) {
     alert('Erro ao excluir paciente: ' + error.message);
   }
@@ -3002,7 +3003,7 @@ async function savePatient() {
   
   if (id) {
     const idx = patients.findIndex(p => p.id === id);
-    patients[idx] = data;
+    patients[idx] = {...patients[idx], ...data};
   } else { 
     patients.push(data); 
   }
@@ -3014,7 +3015,7 @@ async function savePatient() {
   loadRecurrenceSelect();
   loadCancelRecurrenceSelect();
   checkBirthdays();
-  loadReportPatientFilter(); // NOVO: Atualiza filtro de paciente
+  if(typeof loadReportPatientFilter==='function')loadReportPatientFilter();
 }
 
 async function deletePatient() {
@@ -3048,7 +3049,7 @@ async function deletePatient() {
     loadRecurrenceSelect();
     loadCancelRecurrenceSelect();
     checkBirthdays();
-    loadReportPatientFilter(); // NOVO: Atualiza filtro de paciente
+    if(typeof loadReportPatientFilter==='function')loadReportPatientFilter();
   } catch (error) {
     alert('Erro ao excluir paciente: ' + error.message);
   }
@@ -6564,7 +6565,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
  function findPatient(text){
   const t=' '+norm(text)+' ';
-  const matches=(patients||[]).map(p=>{
+  const matches=(patients||[]).filter(p=>!p.archived).map(p=>{
     const full=norm(p.name), first=full.split(' ')[0];
     let score=0;if(full&&t.includes(' '+full+' '))score=100+full.length;else if(first&&first.length>2&&!['paciente','dona','senhor','senhora','doutor','doutora'].includes(first)&&t.includes(' '+first+' '))score=first.length;
     return {p,score};
@@ -6658,5 +6659,177 @@ document.addEventListener('DOMContentLoaded', function() {
  };
 })();
 </script>
-<script>window.REVARA_BUILD="2026-12-31-falar-agenda-9";</script></body>
+
+<style>
+/* REVARA_PACIENTES_ARQUIVAR_V1 */
+#pacientes .rev-pat-hero{background:linear-gradient(135deg,#102f4d,#1d4e79 62%,#2a6a9e);border-radius:28px;padding:22px;color:#fff;position:relative;overflow:hidden;margin-bottom:16px;box-shadow:0 14px 34px rgba(16,47,77,.22)}
+#pacientes .rev-pat-hero:after{content:"🌻";position:absolute;right:8px;bottom:-18px;font-size:96px;opacity:.16;transform:rotate(-12deg)}
+#pacientes .rev-pat-hero h2{color:#fff;margin:0 0 4px;font-size:28px}
+#pacientes .rev-pat-hero p{margin:0;color:#dbeafe;line-height:1.45;max-width:560px}
+#pacientes .rev-pat-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;position:relative;z-index:1}
+#pacientes .rev-pat-stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:12px}
+#pacientes .rev-pat-stat b{display:block;font-size:22px}
+#pacientes .rev-pat-stat span{font-size:12px;color:#dbeafe}
+#pacientes .rev-pat-add{background:linear-gradient(135deg,#f2c14e,#e8a93d);color:#173a5e;border:none;border-radius:999px;padding:14px 20px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 8px 20px rgba(232,169,61,.35);position:relative;z-index:1}
+#pacientes .rev-pat-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#e8eef5;padding:6px;border-radius:999px;margin:14px 0}
+#pacientes .rev-pat-tab{border:none;background:transparent;padding:13px;border-radius:999px;font-weight:800;font-size:15px;color:#52657a;cursor:pointer}
+#pacientes .rev-pat-tab.active{background:#fff;color:#173a5e;box-shadow:0 4px 14px rgba(23,58,94,.14)}
+#pacientes .patient-search{border-radius:999px!important;padding:15px 20px!important;border:1.5px solid #d7e1ec!important;background:#fff;box-shadow:0 4px 14px rgba(23,58,94,.06)}
+#pacientes .patient-card-list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+#pacientes .rev-pat-card{background:#fff;border:1.5px solid #e3ebf3;border-radius:24px;padding:18px;cursor:pointer;position:relative;overflow:hidden;transition:.2s;box-shadow:0 6px 18px rgba(23,58,94,.06)}
+#pacientes .rev-pat-card:hover{transform:translateY(-3px);border-color:#f2c14e;box-shadow:0 14px 28px rgba(23,58,94,.13)}
+#pacientes .rev-pat-card.archived{opacity:.82;background:linear-gradient(180deg,#fbfcfe,#f2f5f9)}
+#pacientes .rev-pat-top{display:flex;gap:13px;align-items:center}
+#pacientes .rev-pat-avatar{width:56px;height:56px;flex:0 0 56px;border-radius:19px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:20px;background:linear-gradient(135deg,#173a5e,#2a6a9e);box-shadow:inset 0 -10px 18px rgba(0,0,0,.18)}
+#pacientes .rev-pat-card.archived .rev-pat-avatar{background:linear-gradient(135deg,#7b8a9c,#a7b4c2)}
+#pacientes .rev-pat-name{font-size:18px;font-weight:900;color:#173a5e;line-height:1.2;word-break:break-word}
+#pacientes .rev-pat-sub{color:#66788c;font-size:13px;margin-top:3px}
+#pacientes .rev-pat-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+#pacientes .rev-chip{background:#eef4fa;color:#315a7d;border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:700}
+#pacientes .rev-chip.gold{background:#fff3d6;color:#8a5b00}
+#pacientes .rev-chip.red{background:#fdecec;color:#b42318}
+#pacientes .rev-chip.green{background:#e7f6ee;color:#16794c}
+#pacientes .rev-pat-actions{display:flex;gap:8px;margin-top:16px}
+#pacientes .rev-pat-actions button{flex:1;border-radius:14px;padding:11px 8px;font-weight:800;cursor:pointer;border:1.5px solid #d7e1ec;background:#fff;color:#173a5e}
+#pacientes .rev-pat-actions .archive{background:#173a5e;color:#fff;border-color:#173a5e}
+#pacientes .rev-pat-actions .restore{background:#16794c;color:#fff;border-color:#16794c}
+#pacientes .rev-pat-actions .del{flex:0 0 48px;color:#b42318}
+#pacientes .rev-pat-new{border:2px dashed #e8a93d;background:#fffaf0;border-radius:24px;min-height:172px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:#8a5b00;font-weight:900;font-size:17px}
+#pacientes .rev-pat-new span{font-size:42px;line-height:1}
+#pacientes .rev-pat-empty{grid-column:1/-1;text-align:center;padding:42px 20px;color:#66788c;background:#fff;border:1.5px dashed #d7e1ec;border-radius:24px;line-height:1.55}
+@media(max-width:560px){#pacientes .rev-pat-stats{grid-template-columns:1fr 1fr}#pacientes .rev-pat-hero h2{font-size:24px}#pacientes .patient-card-list{grid-template-columns:1fr}}
+</style>
+<script>
+/* REVARA_PACIENTES_ARQUIVAR_V1 — arquivar sem excluir: agenda, evoluções e financeiro preservados */
+(function(){
+ const $=id=>document.getElementById(id);
+ const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const money=v=>'R$ '+Number(v||0).toFixed(2).replace('.',',');
+ let tab='ativos', term='';
+ const isArchived=p=>!!(p&&p.archived);
+ const initials=n=>{const a=String(n||'?').trim().split(/\s+/);return ((a[0]||'?')[0]+(a.length>1?a[a.length-1][0]:'')).toUpperCase();};
+ function ensureUI(){
+  const sec=$('pacientes');if(!sec||$('revPatHero'))return;
+  const oldHead=sec.querySelector('div');
+  const hero=document.createElement('div');hero.className='rev-pat-hero';hero.id='revPatHero';
+  hero.innerHTML='<div style="display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap;position:relative;z-index:1"><div><h2>👥 Meus pacientes</h2><p>Quem está em atendimento fica aqui na frente. Quem parou, você <strong>arquiva</strong> — sai da lista, mas agenda, evoluções e financeiro continuam guardados.</p></div><button class="rev-pat-add" onclick="openPatientModal()">＋ Novo paciente</button></div><div class="rev-pat-stats" id="revPatStats"></div>';
+  sec.insertBefore(hero,sec.firstChild);
+  if(oldHead)oldHead.style.display='none';
+  const tabs=document.createElement('div');tabs.className='rev-pat-tabs';tabs.id='revPatTabs';
+  tabs.innerHTML='<button class="rev-pat-tab active" id="revPatTabAtivos" onclick="revPatSetTab(\'ativos\')">🌻 Em atendimento <span id="revPatCountAtivos"></span></button><button class="rev-pat-tab" id="revPatTabArquivados" onclick="revPatSetTab(\'arquivados\')">🗂️ Arquivados <span id="revPatCountArquivados"></span></button>';
+  const search=$('patientSearchInput');
+  if(search){search.placeholder='🔍 Buscar por nome, telefone ou CPF…';sec.insertBefore(tabs,search);}else sec.appendChild(tabs);
+ }
+ window.revPatSetTab=function(t){tab=t;renderPatientsList();};
+ function stats(){
+  const ativos=(patients||[]).filter(p=>!isArchived(p)), arq=(patients||[]).filter(isArchived);
+  const today=new Date();today.setHours(0,0,0,0);
+  const in7=new Date(today);in7.setDate(in7.getDate()+7);
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const pend=(appointments||[]).filter(a=>!a.cancelled&&!a.paid&&String(a.userId)===String(currentUserId));
+  const next=(appointments||[]).filter(a=>!a.cancelled&&a.date>=iso(today)&&a.date<=iso(in7)&&String(a.userId)===String(currentUserId));
+  const box=$('revPatStats');if(box)box.innerHTML=
+   '<div class="rev-pat-stat"><b>'+ativos.length+'</b><span>em atendimento</span></div>'+
+   '<div class="rev-pat-stat"><b>'+next.length+'</b><span>atendimentos em 7 dias</span></div>'+
+   '<div class="rev-pat-stat"><b>'+pend.length+'</b><span>pendente(s) de pagamento</span></div>'+
+   '<div class="rev-pat-stat"><b>'+arq.length+'</b><span>arquivado(s), tudo guardado</span></div>';
+  const ca=$('revPatCountAtivos'),cq=$('revPatCountArquivados');
+  if(ca)ca.textContent='('+ativos.length+')';if(cq)cq.textContent='('+arq.length+')';
+  const ta=$('revPatTabAtivos'),tq=$('revPatTabArquivados');
+  if(ta)ta.classList.toggle('active',tab==='ativos');if(tq)tq.classList.toggle('active',tab==='arquivados');
+ }
+ function card(p){
+  const mine=(appointments||[]).filter(a=>String(a.patientId)===String(p.id)&&!a.cancelled&&String(a.userId)===String(currentUserId));
+  const today=new Date();const isoToday=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  const future=mine.filter(a=>a.date>=isoToday).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
+  const past=mine.filter(a=>a.date<isoToday).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))[0];
+  const pend=mine.filter(a=>!a.paid), pendVal=pend.reduce((s,a)=>s+parseFloat(a.value||0),0);
+  const d=document.createElement('div');d.className='rev-pat-card'+(isArchived(p)?' archived':'');d.dataset.patientId=p.id;
+  let chips='';
+  if(p.phone)chips+='<span class="rev-chip">📱 '+esc(p.phone)+'</span>';
+  if(p.defaultValue&&parseFloat(p.defaultValue)>0)chips+='<span class="rev-chip gold">💰 '+money(p.defaultValue)+'</span>';
+  if(future)chips+='<span class="rev-chip green">📅 Próximo: '+esc(formatDate(future.date))+' às '+esc(future.time||'')+'</span>';
+  else if(past)chips+='<span class="rev-chip">Último: '+esc(formatDate(past.date))+'</span>';
+  if(pend.length)chips+='<span class="rev-chip red">⚠️ '+pend.length+' pendente(s) · '+money(pendVal)+'</span>';
+  if(isArchived(p)&&p.archivedAt)chips+='<span class="rev-chip">🗂️ Arquivado em '+esc(new Date(p.archivedAt).toLocaleDateString('pt-BR'))+'</span>';
+  d.innerHTML='<div class="rev-pat-top"><div class="rev-pat-avatar">'+esc(initials(p.name))+'</div><div><div class="rev-pat-name">'+esc(p.name)+'</div><div class="rev-pat-sub">'+(isArchived(p)?'Arquivado · histórico preservado':'Em atendimento · toque para abrir a ficha')+'</div></div></div>'+
+   '<div class="rev-pat-chips">'+chips+'</div>'+
+   '<div class="rev-pat-actions">'+
+   (isArchived(p)
+     ? '<button class="restore" onclick="event.stopPropagation();restorePatient(\''+p.id+'\')">↩️ Restaurar</button><button class="del" title="Excluir de vez" onclick="event.stopPropagation();deletePatientFromList(\''+p.id+'\')">🗑️</button>'
+     : '<button class="archive" onclick="event.stopPropagation();archivePatient(\''+p.id+'\')">🗂️ Arquivar</button>')+
+   '</div>';
+  d.onclick=()=>openPatientModal(p.id);
+  return d;
+ }
+ window.renderPatientsList=function(){
+  ensureUI();stats();
+  const container=$('patientsListContainer'),noMsg=$('noPatientsMsg');if(!container)return;
+  if(noMsg)noMsg.style.display='none';container.style.display='grid';container.innerHTML='';
+  const q=norm(term);
+  let list=(patients||[]).filter(p=>tab==='arquivados'?isArchived(p):!isArchived(p));
+  if(q)list=list.filter(p=>norm(p.name).includes(q)||norm(p.phone).replace(/\D/g,'').includes(q.replace(/\D/g,''))&&q.replace(/\D/g,'')||norm(p.cpf).replace(/\D/g,'').includes(q.replace(/\D/g,''))&&q.replace(/\D/g,''));
+  list=[...list].sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt-BR'));
+  if(tab==='ativos'&&!q){
+   const add=document.createElement('div');add.className='rev-pat-new';add.innerHTML='<span>＋</span>Novo paciente<small style="font-weight:600">toque para cadastrar</small>';
+   add.onclick=()=>openPatientModal();container.appendChild(add);
+  }
+  if(!list.length){
+   const e=document.createElement('div');e.className='rev-pat-empty';
+   e.innerHTML=q?'🔍<br><strong>Nenhum paciente encontrado para “'+esc(term)+'”</strong><br>Confira a busca ou troque de aba.'
+     :(tab==='arquivados'?'🗂️<br><strong>Nenhum paciente arquivado</strong><br>Quando alguém parar de vir, arquive: sai da lista principal e tudo fica guardado aqui.'
+       :'🌻<br><strong>Nenhum paciente em atendimento</strong><br>Toque em “＋ Novo paciente” para cadastrar o primeiro.');
+   container.appendChild(e);return;
+  }
+  list.forEach(p=>container.appendChild(card(p)));
+ };
+ window.searchPatients=function(t){term=t||'';renderPatientsList();};
+ async function setArchived(id,value){
+  const p=(patients||[]).find(x=>String(x.id)===String(id));if(!p)return;
+  if(value&&!confirm('Arquivar '+p.name+'?\n\nEle sai da lista principal, mas NADA é excluído: agenda, evoluções e financeiro continuam guardados. Você restaura quando quiser, na aba Arquivados.'))return;
+  p.archived=value;p.archivedAt=value?new Date().toISOString():null;
+  await saveDataToFirebase();
+  renderPatientsList();
+  if(typeof loadPatientSelect==='function')loadPatientSelect();
+  alert(value?p.name+' arquivado. Saiu da lista principal e tudo ficou guardado. 🗂️':p.name+' voltou para a lista de pacientes em atendimento. 🌻');
+ }
+ window.archivePatient=id=>setArchived(id,true);
+ window.restorePatient=id=>setArchived(id,false);
+ window.toggleArchiveCurrentPatient=async function(){
+  if(!currentPatientId)return;
+  const p=(patients||[]).find(x=>String(x.id)===String(currentPatientId));if(!p)return;
+  const was=isArchived(p);
+  await setArchived(currentPatientId,!was);
+  closeModal('patientModal');
+  if(was)tab='ativos';
+  renderPatientsList();
+ };
+ const oldOpen=window.openPatientModal;
+ if(typeof oldOpen==='function'){
+  window.openPatientModal=function(id){
+   oldOpen(id);
+   const btn=$('btnArchivePatient');if(!btn)return;
+   if(!id){btn.style.display='none';return;}
+   const p=(patients||[]).find(x=>String(x.id)===String(id));
+   btn.style.display='flex';
+   btn.textContent=p&&isArchived(p)?'↩️ Restaurar paciente':'🗂️ Arquivar paciente';
+  };
+ }
+ const oldLoad=window.loadPatientSelect;
+ if(typeof oldLoad==='function'){
+  window.loadPatientSelect=function(){
+   const select=$('apptPatient');if(!select){oldLoad();return;}
+   const keep=select.value;
+   select.innerHTML='<option value="">Selecione...</option>';
+   [...(patients||[])].filter(p=>!isArchived(p)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt-BR')).forEach(p=>{
+    const opt=document.createElement('option');opt.value=p.id;opt.textContent=p.name;select.appendChild(opt);
+   });
+   if(keep)select.value=keep;
+  };
+ }
+ document.addEventListener('DOMContentLoaded',()=>{ensureUI();});
+})();
+</script>
+<script>window.REVARA_BUILD="2026-12-31-pacientes-arquivar-10";</script></body>
 </html>
