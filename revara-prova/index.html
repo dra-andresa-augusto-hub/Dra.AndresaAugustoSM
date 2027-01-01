@@ -2255,14 +2255,21 @@ function checkBirthdays() {
   const today = new Date();
   const currentMonth = today.getMonth() + 1;
   const currentDay = today.getDate();
+  // Data de nascimento e dia do calendario, sem hora nem fuso:
+  // ler ano/mes/dia do texto (AAAA-MM-DD) e montar local.
+  // new Date('2025-01-19') e meia-noite UTC = dia 18 no Brasil.
+  const parseBirthDateLocal = value => {
+    const parts = String(value || '').split('-').map(Number);
+    return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+  };
   
   const birthdayPatients = patients.filter(p => {
     if (!p.birthDate) return false;
-    const birthDate = new Date(p.birthDate);
+    const birthDate = parseBirthDateLocal(p.birthDate);
     return (birthDate.getMonth() + 1) === currentMonth;
   }).sort((a, b) => {
-    const dateA = new Date(a.birthDate);
-    const dateB = new Date(b.birthDate);
+    const dateA = parseBirthDateLocal(a.birthDate);
+    const dateB = parseBirthDateLocal(b.birthDate);
     return dateA.getDate() - dateB.getDate();
   });
   
@@ -2278,7 +2285,7 @@ function checkBirthdays() {
   birthdayList.innerHTML = '';
   
   birthdayPatients.forEach(p => {
-    const birthDate = new Date(p.birthDate);
+    const birthDate = parseBirthDateLocal(p.birthDate);
     const day = birthDate.getDate();
     const isToday = day === currentDay;
     
@@ -8616,6 +8623,7 @@ tbody tr:hover{background:#f7f9fd}
 @media(min-width:1100px){#configuracoes .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 <!-- REVARA_CONFIG_CARDS_PEQUENOS_V1 -->
-<!-- build 2026-12-31-configuracoes-cards-pequenos-42 -->
+<!-- REVARA_ANIVERSARIOS_DATA_LOCAL_V1 -->
+<!-- build 2027-01-01-aniversarios-data-local-43 -->
 </body>
 </html>
